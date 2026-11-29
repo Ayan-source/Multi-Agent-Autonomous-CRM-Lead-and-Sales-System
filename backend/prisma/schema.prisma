@@ -1,0 +1,77 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           String    @id @default(uuid()) @db.Uuid
+  email        String    @unique
+  passwordHash String    @map("password_hash")
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  sessions     Session[]
+
+  @@map("users")
+}
+
+model Session {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique @map("token_hash") @db.Char(64)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+model Company {
+  id             String    @id @default(uuid()) @db.Uuid
+  domain         String    @unique
+  name           String?
+  industry       String?
+  country        String?
+  headcount      String?
+  provider       String
+  sourceKey      String?   @map("source_key")
+  sourceEvidence Json?     @map("source_evidence")
+  retrievedAt    DateTime? @map("retrieved_at") @db.Timestamptz(3)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  leads          Lead[]
+
+  @@unique([provider, sourceKey])
+  @@map("companies")
+}
+
+model Lead {
+  id                 String    @id @default(uuid()) @db.Uuid
+  provider           String
+  sourceKey          String?   @map("source_key")
+  companyId          String?   @map("company_id") @db.Uuid
+  company            Company?  @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  contactName        String?   @map("contact_name")
+  email              String    @unique
+  country            String?
+  industry           String?
+  jobTitle           String?   @map("job_title")
+  confidence         Int?
+  sourceEvidence     Json?     @map("source_evidence")
+  retrievedAt        DateTime? @map("retrieved_at") @db.Timestamptz(3)
+  verificationStatus String?   @map("verification_status")
+  verifiedAt         DateTime? @map("verified_at") @db.Timestamptz(3)
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([provider, sourceKey])
+  @@index([companyId])
+  @@map("leads")
+}

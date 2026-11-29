@@ -8,17 +8,33 @@
     "build": "tsc -p tsconfig.json",
     "start": "node dist/src/server.js",
     "test": "npm run build && node --test dist/test/*.test.js",
-    "check": "tsc --noEmit -p tsconfig.json"
+    "check": "tsc --noEmit -p tsconfig.json",
+    "db:generate": "prisma generate --config prisma7.config.ts",
+    "db:validate": "prisma validate --config prisma7.config.ts",
+    "db:check": "node --experimental-strip-types src/db-check.ts",
+    "postinstall": "npm run db:generate",
+    "prebuild": "npm run db:generate",
+    "precheck": "npm run db:generate",
+    "db:migrate": "prisma migrate deploy --config prisma7.config.ts",
+    "db:status": "prisma migrate status --config prisma7.config.ts",
+    "db:seed": "node --experimental-strip-types src/db-seed.ts",
+    "db:seed:preview": "node --experimental-strip-types src/db-seed.ts --dry-run",
+    "test:db": "npm run build && node dist/src/test-db.js",
+    "auth:seed": "node --experimental-strip-types src/auth-seed.ts"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=22.12"
   },
   "dependencies": {
-    "express": "^5.2.1"
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "express": "^5.2.1",
+    "pg": "8.23.1"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
     "@types/node": "^22.0.0",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "prisma": "7.10.1"
   }
 }

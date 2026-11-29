@@ -1,0 +1,38 @@
+services:
+  db:
+    image: pgvector/pgvector:0.8.2-pg17-bookworm
+    environment:
+      POSTGRES_DB: salesgenie
+      POSTGRES_USER: salesgenie
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-salesgenie_dev}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+
+  db-test:
+    image: pgvector/pgvector:0.8.2-pg17-bookworm
+    profiles: ["test"]
+    environment:
+      POSTGRES_DB: salesgenie_test
+      POSTGRES_USER: salesgenie_test
+      POSTGRES_PASSWORD: salesgenie_test_dev
+    ports:
+      - "127.0.0.1:5434:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+
+volumes:
+  postgres_data:

@@ -34,7 +34,49 @@ npm run dev --prefix frontend
 
 Open the frontend URL printed in its terminal (normally <http://127.0.0.1:5173>). The overview checks the Express health route through the Vite proxy. The API can also be checked directly at <http://127.0.0.1:3000/health>. `.env` contains local backend settings and is ignored by Git; commit only `backend/.env.example` with placeholders.
 
+## Start the local database
+
+Start Docker Desktop in Linux container mode. From the project root, run:
+
+```powershell
+docker compose up -d --wait db
+docker compose ps db
+docker compose logs --tail 50 db
+docker compose stop db
+```
+
+The container runs PostgreSQL on port 5432 and publishes it on `127.0.0.1:5433` so it can run alongside a local PostgreSQL installation. Set `POSTGRES_PORT` if you need a different host port. Set `POSTGRES_PASSWORD` before the first start if you want to change the local development password. `docker compose stop db` preserves the data volume.
+
+In pgAdmin, choose **Register → Server**. Name it **SalesGenie Docker**, then enter these settings on the **Connection** tab:
+
+| Field | Value |
+| --- | --- |
+| Host name/address | `127.0.0.1` |
+| Port | `5433` |
+| Maintenance database | `salesgenie` |
+| Username | `salesgenie` |
+| Password | `salesgenie_dev` |
+
+Expand **Databases → salesgenie → Schemas → public → Tables**. CRM tables appear after migrations. The image contains PostgreSQL and the pgvector extension. An upcoming migration will enable pgvector in the same database.
+
 ## Check the code
+
+The backend uses Prisma for database access. `npm install` generates its client, and the build regenerates it after schema changes. Keep `DATABASE_URL` in `backend/.env` aligned with your Docker port and password. The example URL uses the local development defaults.
+
+```powershell
+npm run db:validate --prefix backend
+npm run db:check --prefix backend
+```
+
+The connection check executes a read-only query and reports success or a configuration/connection error. D04 defines the leads table and its migration. With Docker PostgreSQL running:
+
+```powershell
+npm run db:migrate --prefix backend
+npm run db:status --prefix backend
+Get-Content .\backend\prisma\checks\leads.sql | docker compose exec -T db psql -U salesgenie -d salesgenie -v ON_ERROR_STOP=1
+```
+
+The SQL check verifies company/contact relationships, missing contact fields, duplicate rejection, and normalized email storage, then rolls back its records. Refresh pgAdmin's table list to see `companies` and `leads`. Records store their provider, optional provider key, available evidence, and retrieval time.
 
 ```powershell
 npm run check --prefix backend
@@ -43,8 +85,30 @@ npm run build --prefix backend
 npm run build --prefix frontend
 ```
 
-`backend/src/server.ts` starts Express; `backend/src/app.ts` defines its routes and error handling. `backend/src/lead-mapping.ts` converts a parsed CSV row to validated input; it does not read the CSV file. `frontend/src/` contains the React interface. More feature screens will be added alongside the backend tasks so each can be tried in the browser.
+`backend/src/server.ts` starts Express, and `backend/src/app.ts` defines its routes and error handling. The planned Hunter integration fetches application companies and contacts through its API. `backend/evaluation/lead-mapping.ts` maps CSV rows for the separate evaluation workflow. `frontend/src/` contains the React interface.
 
-The supplied contact CSV is ignored by Git and has not been imported into the application. Its license remains unconfirmed, so development uses synthetic examples.
+The supplied contact CSV is reserved for evaluation and ignored by Git. Confirm permitted use before evaluation. Development and automated tests use synthetic API-shaped fixtures, and the live demo fetches records through Hunter. Evaluation records stay outside the application CRM.
+
+The Hunter Domain Search response mapper is in `backend/src/integrations/hunter-mapping.ts`. It validates provider data, normalizes email, preserves missing fields, and returns rejected contact indexes with safe field errors. The live API integration is planned.
+
+Preview the synthetic seed without database writes:
+
+```powershell
+npm run db:seed:preview --prefix backend
+```
+
+After starting PostgreSQL and applying migrations, use `npm run db:seed --prefix backend`. This creates two companies and three contacts on reserved `.test` domains, labeled with `provider = synthetic`. Reruns skip existing records. Writes run in a transaction, and the summary reports inserted, skipped, and rejected contacts.
 
 See [product requirements](docs/PRD.md), [architecture](docs/ARCHITECTURE.md), [roadmap](docs/ROADMAP.md), [implementation checklist](docs/TASKS.md), and [progress log](progress.md).
+
+## Database integration checks
+
+Set `TEST_DATABASE_URL` in `backend/.env` using the example value, then run:
+
+```powershell
+docker compose --profile test up -d --wait db-test
+npm run test:db --prefix backend
+docker compose stop db-test
+```
+
+The test service has its own `salesgenie_test` database and user on `127.0.0.1:5434`. Its temporary storage is cleared when the container stops. The runner validates the test URL and database identity, applies migrations twice, and runs checks for seed reruns, duplicate rejection, transaction rollback, and fixture cleanup. The integration suite is separate from the checks run by `npm test`.

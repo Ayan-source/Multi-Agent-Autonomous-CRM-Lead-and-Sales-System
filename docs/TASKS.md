@@ -4,9 +4,11 @@
 
 **Stack:** Node.js + Express + TypeScript API, PostgreSQL, React + Tailwind frontend (PERN). LangChain JS will handle model prompts, structured output, and retrieval tools. LangGraph JS will coordinate the multi-step workflow. Neither AI library is installed yet.
 
-**Docker decision:** Run PostgreSQL with pgvector in Docker Compose. Run Express and React locally with npm. Docker configuration is planned in DB01; no container has been configured yet.
+**Data sources:** The application fetches leads through Hunter. The supplied CSV is reserved for an isolated evaluation workflow. Synthetic API-shaped fixtures support development and automated tests. Company and contact schemas follow the provider's available data, preserving missing fields.
 
-**Status:** `[x]` completed; `[ ]` still to do. **C02 starts and builds locally. Review it in a browser before DB01.** The raw LeadsBlue CSV is ignored by Git and its license is unconfirmed. Use synthetic lead records until its permitted use is known.
+**Docker decision:** Run PostgreSQL with pgvector using the root `compose.yaml`. Run Express and React locally with npm.
+
+**Status:** `[x]` completed; `[ ]` still to do. **DB01 is configured. Container health and persistence still need verification.** The raw LeadsBlue CSV is reserved for evaluation and ignored by Git, with permitted use still to be confirmed. Development checks use synthetic API-shaped fixtures.
 
 
 **Frontend rule:** Build each screen alongside its backend feature. Each UI task below is a separate commit/review checkpoint. Follow the explicit order in each phase, and stop at **Your browser test** for the user's review. Backend-only tasks use automated/API checks; their dependent UI task is the browser checkpoint.
@@ -61,9 +63,9 @@ The backend development script uses Node's watch mode and runs the TypeScript so
 
 **Acceptance:** `docs/DATASET_AUDIT.md` contains the observations and the unresolved license.
 
-### D02: Map one lead row [x]
+### D02: Map one evaluation dataset row [x]
 
-- [x] Define `LeadInput` from the five observed fields.
+- [x] Define evaluation-only `LeadInput` from the five observed fields, in `backend/evaluation/lead-mapping.ts`.
 - [x] Trim values, normalize email, and keep missing industry as unknown.
 - [x] Return field-level errors for unusable data.
 - [x] Test with synthetic valid and invalid rows.
@@ -121,7 +123,7 @@ git check-ignore globalb2bdataset.csv
 
 **Acceptance:** Malformed JSON returns 400, oversized bodies return 413, unknown paths return 404, and unexpected errors return a generic 500. All four HTTP checks pass.
 
-### C02: React frontend and visual foundation [ ]
+### C02: React frontend and visual foundation [x]
 
 - [x] Create a `frontend/` React + TypeScript app with its own npm scripts.
 - [x] Add routing, a shared API client, and a development proxy forwarding `/api` and `/health` to Express with session cookies.
@@ -157,119 +159,279 @@ npm run build --prefix frontend
 
 ### DB01: Docker database [ ]
 
-- [ ] Confirm Docker Desktop and Docker Compose are available on the user's machine.
-- [ ] Add `compose.yaml` with a `db` service using an explicitly versioned pgvector/PostgreSQL image.
-- [ ] Configure placeholder environment settings, a localhost database port, a named data volume, and a database health check.
-- [ ] Document start, status, logs, and stop commands; stop without deleting the volume.
+- [x] Confirm Docker and Compose are installed.
+- [x] Add `compose.yaml` with a `db` service using an explicitly versioned pgvector/PostgreSQL image.
+- [x] Configure a local development password, a localhost database port, a named data volume, and a database health check.
+- [x] Document start, status, logs, and stop commands.
+- [ ] Verify the container becomes healthy, pgvector is available, and data survives a stop/start cycle.
 
 **Acceptance:** Container becomes healthy and a test record survives a stop/start cycle.
 
+```powershell
+docker compose up -d --wait db
+docker compose exec -T db psql -U salesgenie -d salesgenie -v ON_ERROR_STOP=1 -c "SELECT name, default_version FROM pg_available_extensions WHERE name = 'vector'; CREATE TABLE IF NOT EXISTS db01_smoke_check (id integer PRIMARY KEY); INSERT INTO db01_smoke_check VALUES (1) ON CONFLICT DO NOTHING;"
+docker compose stop db
+docker compose up -d --wait db
+docker compose exec -T db psql -U salesgenie -d salesgenie -v ON_ERROR_STOP=1 -c "SELECT id FROM db01_smoke_check;"
+```
+
+Expect a `vector` version and a row with `id = 1`. After verification, drop `db01_smoke_check` and stop the service if you are finished.
+
 ### D03: Connect PostgreSQL [ ]
 
-- [ ] Install the PostgreSQL client dependency and add `DATABASE_URL` to `backend/.env.example`.
-- [ ] Create a connection pool in one backend module.
-- [ ] Add a read-only `db:check` script and a clear error for a bad URL.
+- [x] Set up Prisma with the PostgreSQL adapter and add `DATABASE_URL` to `backend/.env.example` using the Docker host port.
+- [x] Create one shared Prisma client in the backend.
+- [x] Add a read-only `db:check` script and a clear error for a bad URL.
+- [ ] Verify a successful live connection with Docker PostgreSQL running.
 
 **Acceptance:** The check connects to a local database and rejects an invalid URL.
 
+```powershell
+docker compose up -d --wait db
+npm run db:validate --prefix backend
+npm run db:check --prefix backend
+```
+
+Expect `Database connection OK.` before marking D03 complete.
+
 ### D04: Create the leads table [ ]
 
-- [ ] Add a SQL migration for ID, source key, name, email, country, industry, job title, and timestamps.
-- [ ] Add a uniqueness rule based on the real source key or normalized email.
-- [ ] Add a `db:migrate` script and test a duplicate insert.
+- [x] Define API-oriented company and contact models with provider identity, optional provider key, evidence, retrieval times, and missing-field support, then generate a Prisma migration.
+- [x] Add unique source keys and normalized emails, preserving unknown industry.
+- [x] Add `db:migrate`, `db:status`, and a SQL verification script that rolls back its check records.
+- [ ] Apply the migration to Docker PostgreSQL and run the duplicate insert checks.
 
 **Acceptance:** Migration succeeds on an empty database and duplicate handling is clear.
 
-### D05: Seed safe demo leads [ ]
+```powershell
+npm run db:migrate --prefix backend
+npm run db:status --prefix backend
+Get-Content .\backend\prisma\checks\leads.sql | docker compose exec -T db psql -U salesgenie -d salesgenie -v ON_ERROR_STOP=1
+```
 
-- [ ] Make a tiny synthetic or anonymized fixture.
-- [ ] Pass each row through `mapLeadRow` before writing it.
-- [ ] Add `db:seed`; report inserted and rejected counts; make reruns safe.
+Expect `Lead checks passed`. In pgAdmin, refresh `salesgenie → Schemas → public → Tables` to see `leads`.
 
-**Acceptance:** Seeded leads can be queried and rerunning does not duplicate them.
+### D05: Seed synthetic API-shaped development records [ ]
+
+- [x] Make tiny synthetic Hunter-shaped company and contact fixtures, labeled as synthetic.
+- [x] Validate provider-shaped input through an application mapper before writing it. Keep the CSV mapper in the evaluation workflow.
+- [x] Add transactional `db:seed` with duplicate skipping and inserted/rejected counts.
+- [x] Add `db:seed:preview` to validate fixtures without database writes.
+- [ ] Run the real seed twice against migrated Docker PostgreSQL and confirm the second run inserts zero duplicates.
+
+**Acceptance:** Synthetic development records can be queried and rerunning does not duplicate them. The application demo fetches real records through the API. The reserved CSV stays in evaluation.
+
+```powershell
+npm run db:seed:preview --prefix backend
+# After PostgreSQL is running and db:migrate has succeeded:
+npm run db:seed --prefix backend
+npm run db:seed --prefix backend
+```
+
+The preview reports 2 companies, 3 valid leads, and 0 rejected contacts. On an empty migrated database, the first seed inserts these records, and the second reports 0 inserted leads and 3 existing leads skipped. In pgAdmin, inspect `companies` and `leads` and confirm `provider = synthetic`.
 
 ### DB02: Database integration test setup [ ]
 
-- [ ] Configure a separate test database and a `test:db` script.
-- [ ] Apply migrations and seed synthetic fixtures in that database only.
-- [ ] Test migration reruns and cleanup without touching development data.
+- [x] Configure the `db-test` Compose service on port 5434, with its own user, database, and temporary storage.
+- [x] Add `TEST_DATABASE_URL`, a guarded test Prisma configuration, and a `test:db` runner.
+- [x] Add migration reruns, shared synthetic seed checks, duplicate rejection, rollback, and scoped cleanup to the integration suite.
+- [x] Validate database URL isolation with checks that run without PostgreSQL.
+- [ ] Run the PostgreSQL integration suite with Docker available and confirm the live results.
 
 **Acceptance:** Database tests are repeatable and cannot reset the development database.
 
+```powershell
+docker compose --profile test up -d --wait db-test
+npm run test:db --prefix backend
+docker compose stop db-test
+```
+
+Set `TEST_DATABASE_URL` from `backend/.env.example`. The runner accepts only the dedicated test user/database on `127.0.0.1:5434` and checks server identity before applying migrations. It applies migrations twice and runs fixture tests with scoped cleanup. The test service uses temporary storage that is cleared when it stops. Integration tests live under `backend/test/database/` and run through `test:db`.
+
 ### AU01: User and session tables [ ]
 
-- [ ] Migrate `users` and `sessions` tables.
-- [ ] Store password hashes and session token hashes, never plaintext values.
-- [ ] Test create, lookup, expiration, and deletion at the repository layer.
+- [x] Add the `users` and `sessions` migration with normalized-email, token-hash, expiry, and cascade constraints.
+- [x] Add password hashing, email normalization, and session create/lookup/delete helpers; store only password/token hashes.
+- [x] Add unit tests and isolated PostgreSQL integration tests for account creation, session lookup, expiry, deletion, and cascade cleanup.
+- [ ] Apply the migration and run the integration tests against the isolated Docker test database.
 
 **Acceptance:** Expired and deleted sessions cannot identify a user.
 
+```powershell
+npm test --prefix backend
+npm run db:validate --prefix backend
+docker compose --profile test up -d --wait db-test
+npm run test:db --prefix backend
+docker compose stop db-test
+```
+
+The PostgreSQL checks target only `salesgenie_test` on port 5434. AU01 adds storage helpers only; login routes and the browser check are AU03/UI01.
+
 ### AU02: Seed one manager [ ]
 
-- [ ] Add `auth:seed` reading the initial password from an environment variable.
-- [ ] Hash the password and insert one manager email.
-- [ ] Make reruns safe and keep the password out of logs/Git.
+- [x] Add `auth:seed` reading the initial password from an environment variable.
+- [x] Hash the password and insert one manager email.
+- [x] Make reruns safe and keep the password out of logs/Git.
 
 **Acceptance:** One manager exists after repeated seed runs.
 
+- [ ] Complete live PostgreSQL/browser verification (deferred by user).
+
+**Commands after AU02 (repository root):**
+
+```powershell
+# Set MANAGER_EMAIL and MANAGER_PASSWORD in backend/.env first (12-128 character password).
+docker compose up -d --wait db
+npm run db:migrate --prefix backend
+npm run auth:seed --prefix backend
+npm run auth:seed --prefix backend
+git diff -- backend/src/auth-seed.ts backend/src/auth/users.ts backend/package.json backend/.env.example
+```
+
+**Commit checkpoint:** Inspect `git diff` and stage only this task's changes, then run `git commit -m "AU02: seed manager account"`. Commit writes are blocked in the agent environment. Push manually after review and successful checks using `git push`.
+
 ### AU03: Login [ ]
 
-- [ ] Add `POST /api/auth/login` accepting email and password.
-- [ ] Verify the hash and create a server-side session.
-- [ ] Set an HTTP-only session cookie; return a generic error for invalid credentials.
-- [ ] Test success, wrong password, missing fields, and cookie properties.
+- [x] Add `POST /api/auth/login` accepting email and password.
+- [x] Verify the hash and create a server-side session.
+- [x] Set an HTTP-only session cookie; return a generic error for invalid credentials.
+- [x] Test success, wrong password, missing fields, and cookie properties.
 
 **Acceptance:** Correct credentials produce a usable session; other requests do not.
 
+- [ ] Complete live PostgreSQL/browser verification (deferred by user).
+
+**Commands after AU03 (repository root):**
+
+```powershell
+npm test --prefix backend
+npm run dev --prefix backend
+# Keep this terminal running. Test login through UI01 below.
+```
+
+**Commit checkpoint:** Inspect `git diff` and stage only this task's changes, then run `git commit -m "AU03: add login route"`. Commit writes are blocked in the agent environment. Push manually after review and successful checks using `git push`.
+
 ### UI01: Login screen [ ]
 
-- [ ] Build `/login` with labeled email/password fields and a single sign-in action.
-- [ ] Connect to the login route; show validation, submitting, and invalid-credential states.
-- [ ] Show a minimal signed-in landing screen after success.
+- [x] Build `/login` with labeled email/password fields and a single sign-in action.
+- [x] Connect to the login route; show validation, submitting, and invalid-credential states.
+- [x] Show a minimal signed-in landing screen after success.
 
 **Acceptance / Your browser test:** Try empty fields, wrong password, and correct credentials. Errors must be readable; success opens the signed-in screen. Refresh/session behavior follows in UI02.
 
+- [ ] Complete the browser review described above (deferred by user).
+
+**Commands after UI01 (repository root):**
+
+```powershell
+npm run build --prefix frontend
+npm run dev --prefix frontend
+# Backend must also be running. Open http://127.0.0.1:5173/login
+# Try empty inputs, wrong password, then the seeded manager credentials.
+```
+
+**Commit checkpoint:** Inspect `git diff` and stage only this task's changes, then run `git commit -m "UI01: add login screen"`. Commit writes are blocked in the agent environment. Push manually after review and successful checks using `git push`.
 
 ### AU04: Current session [ ]
 
-- [ ] Add `GET /api/auth/me`.
-- [ ] Look up the session from the cookie and return safe manager fields.
-- [ ] Test valid, missing, expired, and deleted sessions.
+- [x] Add `GET /api/auth/me`.
+- [x] Look up the session from the cookie and return safe manager fields.
+- [x] Test valid, missing, expired, and deleted sessions.
 
 **Acceptance:** Invalid sessions return 401.
 
+- [ ] Complete live PostgreSQL/browser verification (deferred by user).
+
+**Commands after AU04 (repository root):**
+
+```powershell
+npm test --prefix backend
+# With both dev servers running, sign in and open http://127.0.0.1:5173/api/auth/me
+# Expect only user id/email; in a private window expect 401.
+```
+
+**Commit checkpoint:** Inspect `git diff` and stage only this task's changes, then run `git commit -m "AU04: restore current session"`. Commit writes are blocked in the agent environment. Push manually after review and successful checks using `git push`.
+
 ### UI02: Restore and protect browser sessions [ ]
 
-- [ ] Call `/api/auth/me` on app load and show a short session-loading state.
-- [ ] Add the protected workspace layout and redirect expired sessions to login.
+- [x] Call `/api/auth/me` on app load and show a short session-loading state.
+- [x] Add the protected workspace layout and redirect expired sessions to login.
 
 **Acceptance / Your browser test:** Log in and refresh: stay signed in. Open a protected URL in a private window: return to login without showing CRM data.
 
+- [ ] Complete the browser review described above (deferred by user).
+
+**Commands after UI02 (repository root):**
+
+```powershell
+npm run build --prefix frontend
+npm run dev --prefix frontend
+# Sign in, refresh, then open / in a private window and confirm the login redirect.
+```
+
+**Commit checkpoint:** Inspect `git diff` and stage only this task's changes, then run `git commit -m "UI02: protect browser workspace"`. Commit writes are blocked in the agent environment. Push manually after review and successful checks using `git push`.
 
 ### AU05: Logout [ ]
 
-- [ ] Add `POST /api/auth/logout`.
-- [ ] Delete the server-side session and clear the cookie.
-- [ ] Test that the old cookie fails on `/api/auth/me`.
+- [x] Add `POST /api/auth/logout`.
+- [x] Delete the server-side session and clear the cookie.
+- [x] Test that the old cookie fails on `/api/auth/me`.
 
 **Acceptance:** Logout immediately revokes access.
 
+- [ ] Complete live PostgreSQL/browser verification (deferred by user).
+
+**Commands after AU05 (repository root):**
+
+```powershell
+npm test --prefix backend
+# Use Sign out in the frontend, then reopen /api/auth/me: expect 401.
+```
+
+**Commit checkpoint:** Inspect `git diff` and stage only this task's changes, then run `git commit -m "AU05: revoke sessions on logout"`. Commit writes are blocked in the agent environment. Push manually after review and successful checks using `git push`.
+
 ### UI03: Logout control [ ]
 
-- [ ] Add logout to the workspace navigation.
-- [ ] Call the logout route, clear user/cached CRM state, and return to login.
+- [x] Add logout to the workspace navigation.
+- [x] Call the logout route, clear user/cached CRM state, and return to login.
 
 **Acceptance / Your browser test:** Log out, refresh, and use browser Back. Protected data must remain inaccessible; signing in again must work.
 
+- [ ] Complete the browser review described above (deferred by user).
+
+**Commands after UI03 (repository root):**
+
+```powershell
+npm run build --prefix frontend
+npm run dev --prefix frontend
+# Sign out, refresh, press Back, then sign in again.
+```
+
+**Commit checkpoint:** Inspect `git diff` and stage only this task's changes, then run `git commit -m "UI03: add sign-out control"`. Commit writes are blocked in the agent environment. Push manually after review and successful checks using `git push`.
 
 ### AU06: Protect CRM routes [ ]
 
-- [ ] Add an Express session middleware for `/api/leads` and future CRM routes.
-- [ ] Keep `/health` public; register the guard before adding D06-D10 routes.
-- [ ] Add login attempt limiting and cookie settings for local versus hosted use; validate request origin for cookie-authenticated writes.
-- [ ] Test anonymous and authenticated calls.
+- [x] Add an Express session middleware for `/api/leads` and future CRM routes.
+- [x] Keep `/health` public; register the guard before adding D06-D10 routes.
+- [x] Add login attempt limiting and cookie settings for local versus hosted use; validate request origin for cookie-authenticated writes.
+- [x] Test anonymous and authenticated calls.
 
 **Acceptance:** Anonymous CRM requests return 401.
+
+- [ ] Complete live PostgreSQL/browser verification (deferred by user).
+
+**Commands after AU06 (repository root):**
+
+```powershell
+npm test --prefix backend
+npm run check --prefix backend
+npm run build --prefix frontend
+# Anonymous GET /api/leads must return 401.
+# Signed-in GET /api/leads currently returns 404 because D06 is still pending.
+# Writes require Origin matching APP_ORIGIN; production uses Secure cookies over HTTPS.
+```
+
+**Commit checkpoint:** Inspect `git diff` and stage only this task's changes, then run `git commit -m "AU06: protect API routes"`. Commit writes are blocked in the agent environment. Push manually after review and successful checks using `git push`.
 
 ### D06: List leads [ ]
 
@@ -298,7 +460,7 @@ npm run build --prefix frontend
 ### UI05: Lead details [ ]
 
 - [ ] Link each lead row to `/leads/:leadId`.
-- [ ] Show known fields and mark missing industry as unknown; handle 404.
+- [ ] Show company, provider, known contact fields, and source evidence. Mark absent values as unknown and handle 404.
 
 **Acceptance / Your browser test:** Open a lead and compare it with the list. Open an unknown ID and confirm a useful missing-lead message.
 
@@ -391,7 +553,7 @@ npm run build --prefix frontend
 
 ### I03: LangChain model adapter [ ]
 
-- [ ] Install LangChain JS and the chosen provider adapter; document required environment variables.
+- [ ] Install LangChain JS and a Groq adapter, documenting the API key, model setting, and free-tier limits. A local Hugging Face generation model is an alternative subject to hardware and tool-calling checks.
 - [ ] Create one model-calling function behind an interface.
 - [ ] Inject a fake model for tests; do not call a paid API during tests.
 - [ ] Set timeout and a bounded output size.
@@ -448,9 +610,49 @@ npm run build --prefix frontend
 
 **Goal:** Show candidate leads with explainable fit scores and uncertainty.
 
+**Order:** EX01 -> EX02 -> EX03 -> EX04 -> L01 onward. Fetch through Hunter and evaluate the saved API results against the ICP.
+
+**External tools:** Use Hunter as the primary provider for company discovery, business contact lookup, and email verification. Confirm available filters, API permissions, and free credits with the actual account before implementation. Tavily remains optional for additional web research. Provider records require review before saving to the CRM, with absent fields preserved as unknown.
+
+### EX01: External company search service [ ]
+
+- [ ] Add a Hunter adapter using a server-side `HUNTER_API_KEY` and verify account access with a small real request.
+- [ ] Implement `searchCompanies(criteria, limit)` using supported Hunter Discover filters, with validated inputs, bounded results, timeout, and request limits.
+- [ ] Return company suggestions with provider IDs, company domains, available evidence, and retrieval time. Preserve unknown fields.
+- [ ] Store search evidence separately from confirmed lead data and deduplicate suggestions by company domain when available.
+- [ ] Use fixed provider responses in automated checks and verify one real search with a configured key.
+
+**Acceptance:** A real API request returns traceable company suggestions. Missing credentials, rate limits, and provider errors produce clear results.
+
+### EX02: Company research route and screen [ ]
+
+- [ ] Add authenticated `POST /api/company-searches` accepting search criteria and a result limit.
+- [ ] Add a company search panel with source links, loading, empty, and provider error states.
+- [ ] Add a review action to save a selected suggestion through a validated company/prospect record. Keep required contact fields out of this company-only action.
+- [ ] Show whether evidence came from a live request or a saved result.
+
+**Acceptance / Your browser test:** Search for companies matching an ICP, inspect source links, save one reviewed suggestion, and confirm repeated saves do not duplicate it. Complete EX01 and EX02 before L01.
+
+### EX03: Business contact lookup [ ]
+
+- [ ] Implement `findBusinessContacts(domain, limit)` using Hunter Domain Search.
+- [ ] Retain available sources and provider confidence, and normalize returned fields through validation.
+- [ ] Show contacts on the company detail screen and allow selected records to be reviewed before import.
+- [ ] Display empty results, missing fields, and exhausted credits clearly. Cache lookups and limit requests per run.
+
+**Acceptance / Your browser test:** Look up one company domain, inspect returned contact evidence, and import a selected valid record without creating duplicates.
+
+### EX04: Email verification [ ]
+
+- [ ] Implement `verifyBusinessEmail(email)` using Hunter Email Verifier.
+- [ ] Store provider status and check time, preserving uncertain and catch-all outcomes.
+- [ ] Show verification state on lead details and distinguish verification from outreach approval.
+
+**Acceptance / Your browser test:** Verify a permitted demo address and confirm the provider status appears with its check time.
+
 ### L01: Match leads to ICP [ ]
 
-- [ ] Compare only fields actually present in the stored lead and ICP.
+- [ ] Compare only fields actually present in the API-sourced company/contact and ICP.
 - [ ] Return matched and excluded IDs with reasons.
 - [ ] Test missing industry and region mismatches.
 
@@ -555,7 +757,8 @@ npm run build --prefix frontend
 ### R03: pgvector and embeddings [ ]
 
 - [ ] Enable pgvector in the chosen PostgreSQL environment.
-- [ ] Add an embeddings table and a LangChain-compatible embedding adapter.
+- [ ] Download and cache a small Hugging Face embedding model locally using Transformers.js. Start by evaluating quantized `Xenova/all-MiniLM-L6-v2`.
+- [ ] Add an embeddings table and a LangChain-compatible embedding adapter, recording model revision and vector dimensions. Use the same model for document and query embeddings.
 - [ ] Add `knowledge:ingest` using fake embeddings in tests.
 - [ ] Test dimension errors and retry-safe ingestion.
 
@@ -627,6 +830,9 @@ npm run build --prefix frontend
 ### G04: Agent tools [ ]
 
 - [ ] Expose validated `findLeads`, `scoreLead`, `retrieveKnowledge`, and `saveCrmActivity` tools.
+- [ ] Expose `searchCompanies` as an external API tool for LeadFinderAgent. Let the model select it when public company research is needed within the graph's limits.
+- [ ] Expose `findBusinessContacts` and `verifyBusinessEmail` with bounded calls and provider credit handling.
+- [ ] Record the real tool call, arguments, source URLs, result, and time in the run history. Treat retrieved text as data and validate model output before writes.
 - [ ] Give each tool a small input/output schema.
 - [ ] Test malformed inputs, normal outputs, and repeated CRM writes.
 
@@ -837,7 +1043,9 @@ npm run build --prefix frontend
 
 ### E01: Label and measure lead fit [ ]
 
-- [ ] Label a small synthetic or permitted lead sample; separate development and test labels.
+- [ ] Load a permitted sample of the reserved CSV using `backend/evaluation/lead-mapping.ts` in an isolated evaluation workflow.
+- [ ] Label lead fit against explicit ICPs, keeping development and held-out evaluation labels separate. Record that the CSV lacks company attributes.
+- [ ] Keep CSV evaluation records out of the application CRM, API discovery, and outreach workflows.
 - [ ] Add an `eval:leads` script calculating precision, recall, F1, and accuracy.
 - [ ] Compare rule-only and full flow on the same held-out set.
 
@@ -854,7 +1062,7 @@ npm run build --prefix frontend
 ### E03: Security and privacy review [ ]
 
 - [ ] Verify protected routes, session expiry, validation, secret handling, and safe logs.
-- [ ] Check raw dataset handling and permitted use before any import.
+- [ ] Check raw dataset handling and permitted use before offline evaluation.
 - [ ] Fix issues or document a concrete limitation.
 
 **Acceptance:** Sensitive endpoints and personal data have an explicit review result.

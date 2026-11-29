@@ -13,7 +13,7 @@ Deliver frontend screens incrementally with the corresponding backend features s
 ### Required capabilities
 
 1. Accept a business/product description and target industries, regions, company sizes, and other relevant customer traits. Produce a structured ICP that later steps can use.
-2. Find candidate leads in an inspected, locally available B2B dataset. Record the dataset source and observed fields; do not assume the proposed LeadsBlue sample contains any particular column until inspected.
+2. Fetch live company and contact candidates through the Hunter API, with provider evidence, retrieval times, deduplication, and human review. Reserve the supplied B2B CSV for offline evaluation in an isolated workflow.
 3. Score leads against the ICP with explainable rules, then add LLM reasoning where it improves a decision. Return a score, High/Medium/Low Fit category, and evidence or uncertainty. Route borderline or conflicting results to human review.
 4. Generate professional, personalized outreach **drafts** grounded in known lead and business facts. Present them for review; the prototype must not send real email or SMS as part of the default workflow.
 5. Classify simulated replies as Interested, Not Interested, Follow-up Required, or Unsubscribe. Treat unclear replies as requiring review. An opt-out prevents later outreach.
@@ -24,7 +24,7 @@ Deliver frontend screens incrementally with the corresponding backend features s
 
 ### Evaluation and quality
 
-- Evaluate qualification against a labeled set with precision, recall, F1, and accuracy; compare it with a simple rule-based baseline.
+- Evaluate qualification against a permitted, labeled sample of the reserved CSV with precision, recall, F1, and accuracy, comparing it with a simple rule-based baseline. Keep evaluation records separate from the application CRM. Evaluate only attributes present in the dataset and record missing company information as a limitation.
 - Review a sample of drafts for relevance, personalization, factual support, tone, and useful call to action.
 - Record workflow failures, recovery behavior, time per lead, number of LLM calls, and estimated cost. Label synthetic funnel results as simulated.
 - Validate user input and structured model output. Keep secrets out of code and logs, use synthetic or authorized demonstration contacts, respect dataset terms, and prevent repeated or unwanted outreach.
@@ -36,7 +36,7 @@ Live outreach, contact scraping, HubSpot/SendGrid/Twilio integration, model fine
 
 ## Acceptance criteria
 
-The final course demo is acceptable when a sales manager can sign in, enter a business profile, obtain a structured ICP, inspect dataset-sourced candidates and their reasons for qualification, review grounded outreach drafts, submit simulated replies including an unsubscribe, and see correct CRM records and dashboard counts. A rerun must avoid duplicate actions; an opted-out contact must remain suppressed. Anonymous requests must not expose CRM data. The project must include reproducible tests, a labeled qualification evaluation, and a report that separates simulated outcomes from real observations.
+The final course demo is acceptable when a sales manager can sign in, enter a business profile, obtain a structured ICP, fetch API-sourced candidates and inspect qualification evidence, review grounded outreach drafts, submit simulated replies including an unsubscribe, and see correct CRM records and dashboard counts. A rerun must avoid duplicate actions. An opted-out contact must remain suppressed. Anonymous requests must not expose CRM data. The project must include reproducible tests, a separate labeled dataset evaluation, and a report that distinguishes simulated outcomes from real observations.
 
 ## Current state and source of truth
 

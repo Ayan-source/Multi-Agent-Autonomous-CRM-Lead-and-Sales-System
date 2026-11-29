@@ -1,4 +1,5 @@
 import express, { type ErrorRequestHandler, type RequestHandler } from "express";
+import { authRouter, requireSession, type AuthStore } from "./auth/http.ts";
 
 const requestNotFound: RequestHandler = (_request, response) => {
   response.status(404).json({
@@ -33,7 +34,7 @@ const requestError: ErrorRequestHandler = (error: unknown, _request, response, _
 
 export { requestError as apiErrorHandler, requestNotFound as apiNotFoundHandler };
 
-export function buildApp() {
+export function buildApp(store?: AuthStore) {
   const app = express();
 
   app.use(express.json({ limit: "100kb" }));
@@ -41,6 +42,9 @@ export function buildApp() {
   app.get("/health", (_request, response) => {
     response.json({ status: "ok" });
   });
+
+  app.use("/api/auth", authRouter(store));
+  app.use("/api", requireSession(store));
 
   app.use(requestNotFound);
   app.use(requestError);

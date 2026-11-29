@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { BrowserRouter, Link, Route, Routes } from "react-router-dom";
 import { checkApiHealth } from "./api/client";
+import { AccountControl, AuthProvider, Login, Protected } from "./Auth";
 
 type ConnectionState = "checking" | "connected" | "offline";
 
@@ -82,7 +83,7 @@ function Workspace() {
       <main className="ml-[248px] min-h-screen max-[820px]:ml-[210px] max-[620px]:ml-0">
         <header className="flex h-[66px] items-center justify-between border-b border-[#e8e9e4] bg-[#fffefa]/70 px-12 max-[820px]:px-7 max-[620px]:h-[52px] max-[620px]:px-[18px]">
           <span className="text-[11px] text-[#71807a]">Workspace <span className="px-2 text-[#b4bcb5]" aria-hidden="true">/</span> Overview</span>
-          <span className="rounded-[5px] border border-[#d9e3d9] px-[9px] py-1.5 text-[9px] font-bold tracking-[.09em] text-[#54705f] max-[620px]:text-[8px]">UNIVERSITY PROJECT</span>
+          <AccountControl />
         </header>
 
         <div className="mx-auto w-full max-w-[1080px] px-12 pt-[62px] pb-7 max-[820px]:px-7 max-[820px]:pt-12 max-[620px]:px-[18px] max-[620px]:pt-9">
@@ -164,10 +165,13 @@ const indicatorStyles: Record<ConnectionState, string> = {
 export default function App() {
   return (
     <BrowserRouter>
+      <AuthProvider>
       <Routes>
-        <Route path="/" element={<Workspace />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/" element={<Protected><Workspace /></Protected>} />
         <Route path="*" element={<MissingPage />} />
       </Routes>
+      </AuthProvider>
     </BrowserRouter>
   );
 }

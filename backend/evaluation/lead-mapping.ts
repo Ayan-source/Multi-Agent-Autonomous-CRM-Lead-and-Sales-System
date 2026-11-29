@@ -1,3 +1,4 @@
+// Evaluation-only mapping for the reserved CSV dataset.
 export type LeadInput = {
   contactName: string;
   jobTitle: string;

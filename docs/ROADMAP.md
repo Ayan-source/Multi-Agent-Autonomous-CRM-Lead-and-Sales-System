@@ -8,15 +8,15 @@ Commit after every mini task. After a successful commit and user review, remind 
 
 | Phase | Outcome | Status | Key dependency |
 | --- | --- | --- | --- |
-| 0. Audit | Inspect proposals and supplied dataset; define lead input mapping. | Complete | Dataset license still unconfirmed |
-| 1. Foundation | Runnable API, React shell, basic visual styles, and development checks. | In progress | C02 browser review |
-| 2. Data, access, and CRM API | Docker PostgreSQL, isolated tests, login/logout screens, and protected lead CRUD screens. | Planned | Docker Desktop/Compose, package access |
+| 0. Audit | Inspect proposals and evaluation dataset, and define its evaluation mapper. | Complete | Dataset license still unconfirmed |
+| 1. Foundation | Runnable API, React shell, basic visual styles, and development checks. | Complete | C02 committed |
+| 2. Data, access, and CRM API | Docker PostgreSQL, isolated tests, login/logout screens, and protected lead CRUD screens. | In progress | Docker engine for DB01 verification |
 | 3. Business profile and ICP | Accept profile and generate validated ICP. | Planned | CRM foundation and LLM access |
-| 4. Discovery and qualification | Find and explain suitable leads; flag uncertainty. | Planned | Verified dataset fields and ICP |
+| 4. Discovery and qualification | Fetch companies and contacts through Hunter, explain fit, and flag uncertainty. | Planned | Hunter API key/access and ICP |
 | 5. Retrieval and memory | Retrieve relevant business facts for grounded generation. | Planned | Business documents, embeddings, pgvector |
 | 6. Workflow orchestration | Connect steps with shared state and review routing. | Planned | Tested individual steps |
 | 7. Outreach and replies | Draft messages, simulate responses, enforce opt-outs. | Planned | Qualification, retrieval, review flow |
 | 8. Dashboard and polish | Add activity timeline, summary dashboard, and polish the screens built earlier. | Planned | Existing feature screens, CRM records, and workflow events |
 | 9. Evaluation and final demo | Measure quality, reliability, cost, and baseline results; rehearse a reproducible demo and decide deployment. | Planned | Working end-to-end flow |
 
-**Current milestone:** F01-F05 (API foundation, project documents, Express/TypeScript, environment configuration, and API errors), D01 (CSV schema/quality audit), and D02 (validated lead input mapping) are complete. C02 has a separate React frontend shell, but its dependencies and browser behavior still need the user's local check. Finish and review C02 before DB01 (Docker PostgreSQL). The Kaggle dataset's license is still unconfirmed, so the supplied raw contact records must not be imported or used in the demo. Database, authentication, model, multi-agent workflow, and outreach are not yet implemented.
+**Current milestone:** DB01 has a Compose configuration for PostgreSQL with pgvector. Verify container health and persistence before D03 connects the API. The Kaggle dataset's license is still unconfirmed, so the supplied raw contact records must not be imported or used in the demo. Authentication, model integration, workflow orchestration, and outreach remain planned.

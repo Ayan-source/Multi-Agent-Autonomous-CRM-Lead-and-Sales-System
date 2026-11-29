@@ -2,15 +2,23 @@
 
 ## Current implementation
 
-`backend/src/app.ts` defines an Express app with `GET /health`, a 100 KB JSON body limit, and consistent JSON errors for malformed input, unknown paths, oversized bodies, and unexpected errors. `backend/src/server.ts` loads `.env` when present, validates the port, and starts the server on localhost. `backend/src/lead-mapping.ts` maps the five observed CSV fields to a validated `LeadInput` using only synthetic test fixtures. HTTP tests check routes and error handling; `backend/test/lead-mapping.test.ts` checks the mapper, and `backend/test/config.test.ts` checks port settings. The repository has separate npm projects in `backend/` and `frontend/`, each with its own dependencies and scripts. The frontend uses React, Vite, React Router, and Tailwind for a responsive overview with routing and a live health check. There is no database connection, model call, agent framework, authentication, or production deployment.
+D03 adds a Prisma 7 client with the PostgreSQL adapter, generated from `backend/prisma/schema.prisma`. `backend/src/database.ts` owns the shared client. `npm run db:check --prefix backend` validates the configured URL and executes a read-only connection query. D04 defines API-oriented `Company` and `Lead` models with provider provenance, source evidence, retrieval times, nullable contact attributes, and email verification state. Live database verification and migration application remain pending.
+
+`backend/src/app.ts` defines an Express app with `GET /health`, a 100 KB JSON body limit, and consistent JSON errors for malformed input, unknown paths, oversized bodies, and unexpected errors. `backend/src/server.ts` loads `.env` when present, validates the port, and starts the server on localhost. `backend/evaluation/lead-mapping.ts` maps the reserved CSV fields for evaluation using synthetic test fixtures. HTTP tests check routes and error handling; `backend/test/lead-mapping.test.ts` checks the mapper, and `backend/test/config.test.ts` checks port settings. The repository has separate npm projects in `backend/` and `frontend/`, each with its own dependencies and scripts. The frontend uses React, Vite, React Router, and Tailwind for a responsive overview with routing and a live health check. PostgreSQL models and migrations now include companies, leads, users, and sessions. AU01-AU06 add password/session storage, manager seeding, authentication routes, and the API guard; UI01-UI03 add browser authentication. No model call or agent framework is implemented yet.
 
 ## Intended system
 
+AU02-AU06 now provide manager seeding, login/current-user/logout routes, and an authenticated `/api` boundary. The seed is idempotent and preserves an existing password. Login uses an HTTP-only, SameSite=Lax cookie with an eight-hour expiry; production adds Secure and requires HTTPS. Writes require the exact configured `APP_ORIGIN` (local default `http://127.0.0.1:5173`). Login is limited to ten attempts per IP per fifteen minutes and two concurrent password verifications per process. These limits are in memory and reset on restart; a multi-instance deployment needs a shared limiter. Express does not trust forwarded IP headers by default.
+
+The React app checks `/api/auth/me` before displaying the workspace, restores sessions after reload, rechecks on focus and every minute, and clears its user state after logout. UI01-UI03 provide the login form and sign-out control. Automated HTTP checks use an injected store; PostgreSQL integration and browser reviews remain pending. All future CRM routers must be registered after the `/api` session guard and before the final 404 handler.
+
 ### Local development decision
 
-Use Docker Compose for PostgreSQL with pgvector, with a versioned image, named persistent volume, localhost port, and health check. Express and React run locally through npm. DB01 introduces `compose.yaml`; D03 connects the backend. Docker setup is approved but not implemented. The Compose command workflow follows the [Docker documentation](https://docs.docker.com/compose/gettingstarted/), and image selection will follow the [pgvector Docker instructions](https://github.com/pgvector/pgvector#docker).
+The root `compose.yaml` defines PostgreSQL with pgvector, a versioned image, a named data volume, a localhost port, and a health check. Express and React run locally through npm. DB01 verifies the container, and D03 connects the backend.
 
-Use a separate database for integration tests. Run migrations before seeding; record applied migrations and avoid resetting development data during tests.
+Use Prisma for relational queries and migrations. Enable pgvector with a SQL migration and use parameterized SQL for vector search. Use a separate database for integration tests. Run migrations before seeding, record applied migrations, and avoid resetting development data during tests.
+
+DB02 defines the `db-test` Compose service with temporary storage, a dedicated database/user, and host port 5434. The `test:db` runner requires an explicit test URL, rejects the development target and URL options, and verifies the database name and user before applying migrations. It deploys migrations twice and runs integration checks using the same synthetic seed service as the development command. Cleanup targets only the suite's synthetic fixtures. Live integration verification remains pending where Docker is unavailable.
 
 Build the React shell in phase 1 and add each feature screen alongside its backend routes. Login, session restoration, logout, and lead CRUD become browser-testable in phase 2; subsequent phases add their own screens. Use a shared API client and a Vite development proxy from the frontend to the backend so session cookies work through the frontend origin. Each UI task includes a user browser checkpoint; phase 8 completes the dashboard and visual polish. Tailwind utilities provide the warm neutral surfaces, dark text, deep teal accent, focused forms, practical tables, and consistent spacing. Support keyboard navigation and narrow screens from the initial shell.
 
@@ -30,9 +38,9 @@ pgvector business-document retrieval for grounded drafts (planned)
 
 Use one Node/TypeScript backend for routes, validation, authentication, deterministic business logic, and model/tool adapters. The React frontend uses Vite and React Router; its feature screens are added alongside backend routes. PostgreSQL with pgvector is the selected storage direction: relational tables hold authoritative CRM state, while vector search later retrieves relevant business text. Do not put ordinary lead status or workflow state into embeddings. PostgreSQL setup and extension availability still need verification.
 
-The demo will have one seeded sales-manager account, password hashes, and server-side sessions carried by an HTTP-only cookie. Planned routes are `POST /api/auth/login`, `GET /api/auth/me`, and `POST /api/auth/logout`; CRM and workflow routes require a session. There is no public registration route. This is a proposed design, not implemented authentication.
+The demo will have one seeded sales-manager account and server-side sessions carried by an HTTP-only cookie. AU01 implements password hashing and stores only session-token hashes, with an eight-hour session lifetime. AU02-AU06 implement manager seeding and routes `POST /api/auth/login`, `GET /api/auth/me`, and `POST /api/auth/logout`; CRM and workflow routes require a session. There is no public registration route.
 
-Start the flow as plain functions and explicit data structures. Add LangGraph JS when branching, shared state, retries, and pause/resume for human review are implemented. A graph node should have one clear responsibility and return validated state updates. The LLM provider and model remain undecided until a task needs them; external calls should sit behind small adapters so tests can use fixed responses.
+Start the flow as plain functions and explicit data structures. Add LangGraph JS when branching, shared state, retries, and pause/resume for human review are implemented. A graph node should have one clear responsibility and return validated state updates. The preferred LLM provider is Groq's free API tier, with a small local Hugging Face model as an alternative pending hardware and tool-calling checks. Select the exact generation model when implementing the adapter. Use a downloaded Hugging Face embedding model locally. The initial candidate is the quantized ONNX version of `Xenova/all-MiniLM-L6-v2` through Transformers.js, with 384-dimensional embeddings. Confirm retrieval quality before fixing the embedding schema. Keep provider calls behind small adapters so tests can use fixed responses.
 
 The graph must eventually connect all six responsibilities below, including outreach, reply classification, and CRM updates. O06-O08 complete those connections after their services exist. Persist graph checkpoints and run records in PostgreSQL. Starting a run returns its ID promptly; execution continues independently of the HTTP response, with bounded steps/model calls and restart recovery. A resume request references a stored human decision and must be safe to repeat. Record actual tool calls and decisions so the demo can show how agents cooperate.
 
@@ -41,7 +49,7 @@ The graph must eventually connect all six responsibilities below, including outr
 | Component | Input | Output and responsibility |
 | --- | --- | --- |
 | BusinessProfileAgent | Submitted business profile | Structured, validated ICP; ask for review if key information is absent. |
-| LeadFinderAgent | ICP and inspected local dataset | Candidate lead references and matched attributes. |
+| LeadFinderAgent | ICP and Hunter discovery/contact API tools | API-sourced company and contact candidates with evidence for review. |
 | QualifierAgent | ICP and candidate | Explainable rule score, category, evidence, uncertainty; use LLM reasoning only where useful. |
 | OutreachAgent | Approved lead, business facts, retrieved context | Factual draft and supporting context for human review. |
 | ResponseAgent | Simulated reply | Response category or review flag; opt-out signal takes priority. |
@@ -52,13 +60,15 @@ The workflow carries the profile, ICP, lead ID, candidate facts, score and expla
 
 ## Data model direction
 
-Planned relational concepts are users/sessions, businesses/profiles, ICP versions, source leads, qualification results, activities and drafts, responses, suppression records, opportunities, review items, and workflow runs/events. Use stable IDs and uniqueness rules for imported leads and retried actions; determine exact columns and keys after inspecting the real dataset. RAG documents will have source metadata and embedding records in pgvector when relevant business material exists. No schema or migration exists yet.
+Hunter is the planned primary external provider for `searchCompanies`, `findBusinessContacts`, and `verifyBusinessEmail` LangChain tools. Verify account permissions, supported discovery filters, and credit limits before implementation. Tavily is optional for additional web research. Store available source evidence, provider IDs, retrieval times, verification status, and tool-call history so the frontend can show evidence of live requests. Keep company suggestions separate from validated contacts and preserve unknown contact information. Provider keys stay in the backend. An MCP server is optional for sharing these capabilities with other clients.
+
+The application schema follows API-sourced company and contact records. Company domains are unique, contacts have normalized unique emails, and provider/key pairs identify external records where supplied. Store source evidence, retrieval times, and email verification state. Keep absent contact attributes nullable. RAG documents will have source metadata and embedding records in pgvector when relevant business material exists. The reserved CSV and its mapper live in the evaluation workflow, with evaluation records isolated from the application CRM. Later migrations add users, sessions, qualifications, activities, drafts, responses, suppression records, opportunities, reviews, and workflow history.
 
 ## Boundaries and operational rules
 
 - API validation checks user input and model-produced structures before database writes or routing.
 - Database writes and status transitions are explicit application operations, with an audit trail and retry-safe behavior.
-- Lead data and logs should contain only the personal information required for the demo. Use synthetic or authorized contacts and record dataset license findings before import.
+- Lead data and logs should contain only the personal information required for the demo. Fetch application contacts through the external API, and confirm permitted use before isolated dataset evaluation.
 - The default workflow previews or simulates outreach. Live email/SMS requires a separate design and explicit approval.
 - Tests use deterministic fixtures and mocked LLM/external adapters; evaluation reports identify simulated data.
 

@@ -20,6 +20,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
   useEffect(() => { void restore(); }, []);
   useEffect(() => {
+    const expire = () => setUser(null);
+    window.addEventListener("session-expired", expire);
+    return () => window.removeEventListener("session-expired", expire);
+  }, []);
+  useEffect(() => {
     const check = () => { void refresh().catch(() => setError(true)); };
     window.addEventListener("focus", check);
     const timer = window.setInterval(check, 60000);

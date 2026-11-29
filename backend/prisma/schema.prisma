@@ -16,6 +16,7 @@ model User {
   createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt    DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
   sessions     Session[]
+  businessProfiles BusinessProfile[]
 
   @@map("users")
 }
@@ -53,6 +54,7 @@ model Company {
 }
 
 model Lead {
+  activities         Activity[]
   id                 String    @id @default(uuid()) @db.Uuid
   provider           String
   sourceKey          String?   @map("source_key")
@@ -74,4 +76,46 @@ model Lead {
   @@unique([provider, sourceKey])
   @@index([companyId])
   @@map("leads")
+}
+
+model Activity {
+  id String @id @default(uuid()) @db.Uuid
+  leadId String @map("lead_id") @db.Uuid
+  lead Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  type String
+  details Json
+  idempotencyKey String @unique @map("idempotency_key")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  @@index([leadId, createdAt])
+  @@map("activities")
+}
+
+model BusinessProfile {
+  icps Icp[]
+  selectedIcpId String? @map("selected_icp_id") @db.Uuid
+  id String @id @default(uuid()) @db.Uuid
+  ownerId String @map("owner_id") @db.Uuid
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  description String
+  targetIndustries String[] @map("target_industries")
+  regions String[]
+  companySize String @map("company_size")
+  notes String?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  @@index([ownerId])
+  @@map("business_profiles")
+}
+
+model Icp {
+  id String @id @default(uuid()) @db.Uuid
+  profileId String @map("profile_id") @db.Uuid
+  profile BusinessProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  content Json
+  promptVersion String @map("prompt_version")
+  modelVersion String @map("model_version")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  @@unique([id, profileId])
+  @@index([profileId, createdAt])
+  @@map("icps")
 }

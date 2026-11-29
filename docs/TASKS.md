@@ -8,7 +8,7 @@
 
 **Docker decision:** Run PostgreSQL with pgvector using the root `compose.yaml`. Run Express and React locally with npm.
 
-**Status:** `[x]` completed; `[ ]` still to do. **DB01 is configured. Container health and persistence still need verification.** The raw LeadsBlue CSV is reserved for evaluation and ignored by Git, with permitted use still to be confirmed. Development checks use synthetic API-shaped fixtures.
+**Status:** `[x]` completed; `[ ]` still to do. **DB01 is verified by the user: container health, pgvector availability, and persistence passed.** The raw LeadsBlue CSV is reserved for evaluation and ignored by Git, with permitted use still to be confirmed. Development checks use synthetic API-shaped fixtures.
 
 
 **Frontend rule:** Build each screen alongside its backend feature. Each UI task below is a separate commit/review checkpoint. Follow the explicit order in each phase, and stop at **Your browser test** for the user's review. Backend-only tasks use automated/API checks; their dependent UI task is the browser checkpoint.
@@ -157,13 +157,13 @@ npm run build --prefix frontend
 
 **Order:** DB01 -> D03-D05 -> DB02 -> AU01-AU03 -> UI01 -> AU04 -> UI02 -> AU05 -> UI03 -> AU06 -> D06 -> UI04 -> D07 -> UI05 -> D08 -> UI06 -> D09 -> UI07 -> D10. Use this order rather than task numbering. Each UI task immediately exercises the preceding route; AU06 protects all lead routes before they are added.
 
-### DB01: Docker database [ ]
+### DB01: Docker database [x]
 
 - [x] Confirm Docker and Compose are installed.
 - [x] Add `compose.yaml` with a `db` service using an explicitly versioned pgvector/PostgreSQL image.
 - [x] Configure a local development password, a localhost database port, a named data volume, and a database health check.
 - [x] Document start, status, logs, and stop commands.
-- [ ] Verify the container becomes healthy, pgvector is available, and data survives a stop/start cycle.
+- [x] Verify the container becomes healthy, pgvector is available, and data survives a stop/start cycle (confirmed by user).
 
 **Acceptance:** Container becomes healthy and a test record survives a stop/start cycle.
 
@@ -177,12 +177,12 @@ docker compose exec -T db psql -U salesgenie -d salesgenie -v ON_ERROR_STOP=1 -c
 
 Expect a `vector` version and a row with `id = 1`. After verification, drop `db01_smoke_check` and stop the service if you are finished.
 
-### D03: Connect PostgreSQL [ ]
+### D03: Connect PostgreSQL [x]
 
 - [x] Set up Prisma with the PostgreSQL adapter and add `DATABASE_URL` to `backend/.env.example` using the Docker host port.
 - [x] Create one shared Prisma client in the backend.
 - [x] Add a read-only `db:check` script and a clear error for a bad URL.
-- [ ] Verify a successful live connection with Docker PostgreSQL running.
+- [x] Verify a successful live connection with Docker PostgreSQL running (confirmed by user).
 
 **Acceptance:** The check connects to a local database and rejects an invalid URL.
 
@@ -199,7 +199,8 @@ Expect `Database connection OK.` before marking D03 complete.
 - [x] Define API-oriented company and contact models with provider identity, optional provider key, evidence, retrieval times, and missing-field support, then generate a Prisma migration.
 - [x] Add unique source keys and normalized emails, preserving unknown industry.
 - [x] Add `db:migrate`, `db:status`, and a SQL verification script that rolls back its check records.
-- [ ] Apply the migration to Docker PostgreSQL and run the duplicate insert checks.
+- [x] Apply the prepared migrations to Docker PostgreSQL and confirm the tables exist (verified directly).
+- [ ] Run the duplicate insert checks in `prisma/checks/leads.sql`.
 
 **Acceptance:** Migration succeeds on an empty database and duplicate handling is clear.
 
@@ -435,73 +436,177 @@ npm run build --prefix frontend
 
 ### D06: List leads [ ]
 
-- [ ] Add `GET /api/leads` with a small bounded `limit` and pagination cursor/offset.
-- [ ] Return stable IDs and only intended public fields.
-- [ ] Test empty, populated, and excessive-limit requests.
+- [x] Add `GET /api/leads` with a small bounded `limit` and pagination cursor/offset.
+- [x] Return stable IDs and only intended public fields.
+- [x] Add tests for empty, populated, and excessive-limit requests.
 
 **Acceptance:** Results are paginated and the maximum page size is enforced.
 
+- [ ] Verify against live PostgreSQL where applicable (deferred by user).
+
+**Commands after D06 (repository root):**
+
+```powershell
+npm test --prefix backend
+npm run check --prefix backend
+docker compose --profile test up -d --wait db-test
+npm run test:db --prefix backend
+```
+
+**Commit checkpoint:** Review `git diff`, stage this task's files, and run `git commit -m "D06: implement lead pagination"`. Push with `git push` after review and successful checks.
+
 ### UI04: Lead list [ ]
 
-- [ ] Build `/leads` with a compact table using the list route and pagination.
-- [ ] Show loading, empty, and failed-request states without fake records.
+- [x] Build `/leads` with a compact table using the list route and pagination.
+- [x] Show loading, empty, and failed-request states without fake records.
 
 **Acceptance / Your browser test:** Sign in and open Leads. Confirm seeded records and page limits; verify an empty database shows an empty state.
 
+- [ ] Complete browser verification (deferred by user).
+
+**Commands after UI04 (repository root):**
+
+```powershell
+npm run build --prefix frontend
+npm run dev --prefix backend  # terminal 1
+npm run dev --prefix frontend # terminal 2
+# Open http://127.0.0.1:5173/leads
+# Perform the browser test above after database setup and manager seeding.
+```
+
+**Commit checkpoint:** Review `git diff`, stage this task's files, and run `git commit -m "UI04: implement lead list screen"`. Push with `git push` after review and successful checks.
 
 ### D07: Read one lead [ ]
 
-- [ ] Add `GET /api/leads/:leadId`.
-- [ ] Return 404 for an unknown ID.
-- [ ] Test a known and unknown ID.
+- [x] Add `GET /api/leads/:leadId`.
+- [x] Return 404 for an unknown ID.
+- [x] Add tests for a known and unknown ID.
 
 **Acceptance:** The route returns exactly one lead or 404.
 
+- [ ] Verify against live PostgreSQL where applicable (deferred by user).
+
+**Commands after D07 (repository root):**
+
+```powershell
+npm test --prefix backend
+npm run check --prefix backend
+docker compose --profile test up -d --wait db-test
+npm run test:db --prefix backend
+```
+
+**Commit checkpoint:** Review `git diff`, stage this task's files, and run `git commit -m "D07: implement lead detail route"`. Push with `git push` after review and successful checks.
+
 ### UI05: Lead details [ ]
 
-- [ ] Link each lead row to `/leads/:leadId`.
-- [ ] Show company, provider, known contact fields, and source evidence. Mark absent values as unknown and handle 404.
+- [x] Link each lead row to `/leads/:leadId`.
+- [x] Show company, provider, known contact fields, and source evidence. Mark absent values as unknown and handle 404.
 
 **Acceptance / Your browser test:** Open a lead and compare it with the list. Open an unknown ID and confirm a useful missing-lead message.
 
+- [ ] Complete browser verification (deferred by user).
+
+**Commands after UI05 (repository root):**
+
+```powershell
+npm run build --prefix frontend
+npm run dev --prefix backend  # terminal 1
+npm run dev --prefix frontend # terminal 2
+# Open http://127.0.0.1:5173/leads
+# Perform the browser test above after database setup and manager seeding.
+```
+
+**Commit checkpoint:** Review `git diff`, stage this task's files, and run `git commit -m "UI05: implement lead detail screen"`. Push with `git push` after review and successful checks.
 
 ### D08: Create one lead [ ]
 
-- [ ] Add `POST /api/leads` for manual demo entry.
-- [ ] Validate the body and handle duplicate email/source key.
-- [ ] Test valid, invalid, and duplicate requests.
+- [x] Add `POST /api/leads` for manual demo entry.
+- [x] Validate the body and handle duplicate email/source key.
+- [x] Add tests for valid, invalid, and duplicate requests.
 
 **Acceptance:** Valid input persists; invalid input returns 400.
 
+- [ ] Verify against live PostgreSQL where applicable (deferred by user).
+
+**Commands after D08 (repository root):**
+
+```powershell
+npm test --prefix backend
+npm run check --prefix backend
+docker compose --profile test up -d --wait db-test
+npm run test:db --prefix backend
+```
+
+**Commit checkpoint:** Review `git diff`, stage this task's files, and run `git commit -m "D08: implement manual lead creation"`. Push with `git push` after review and successful checks.
+
 ### UI06: Create lead form [ ]
 
-- [ ] Add a New lead form using the create route.
-- [ ] Show field errors and duplicate handling; return to the saved record on success.
+- [x] Add a New lead form using the create route.
+- [x] Show field errors and duplicate handling; return to the saved record on success.
 
 **Acceptance / Your browser test:** Create a synthetic lead, try an invalid email, then repeat the same email. Confirm only one valid record is stored.
 
+- [ ] Complete browser verification (deferred by user).
+
+**Commands after UI06 (repository root):**
+
+```powershell
+npm run build --prefix frontend
+npm run dev --prefix backend  # terminal 1
+npm run dev --prefix frontend # terminal 2
+# Open http://127.0.0.1:5173/leads
+# Perform the browser test above after database setup and manager seeding.
+```
+
+**Commit checkpoint:** Review `git diff`, stage this task's files, and run `git commit -m "UI06: implement new lead form"`. Push with `git push` after review and successful checks.
 
 ### D09: Edit one lead [ ]
 
-- [ ] Add `PATCH /api/leads/:leadId` for approved editable fields.
-- [ ] Validate changes and update `updated_at`.
-- [ ] Test saved changes, invalid input, and an unknown ID.
+- [x] Add `PATCH /api/leads/:leadId` for approved editable fields.
+- [x] Validate changes and update `updated_at`.
+- [x] Add tests for saved changes, invalid input, and an unknown ID.
 
 **Acceptance:** Allowed edits persist and other fields cannot be changed.
 
+- [ ] Verify against live PostgreSQL where applicable (deferred by user).
+
+**Commands after D09 (repository root):**
+
+```powershell
+npm test --prefix backend
+npm run check --prefix backend
+docker compose --profile test up -d --wait db-test
+npm run test:db --prefix backend
+```
+
+**Commit checkpoint:** Review `git diff`, stage this task's files, and run `git commit -m "D09: implement validated lead editing"`. Push with `git push` after review and successful checks.
+
 ### UI07: Edit lead form [ ]
 
-- [ ] Add edit controls for allowed fields using the patch route.
-- [ ] Preserve unsaved input when validation fails and refresh the saved record.
+- [x] Add edit controls for allowed fields using the patch route.
+- [x] Preserve unsaved input when validation fails and refresh the saved record.
 
 **Acceptance / Your browser test:** Edit a job title and refresh: it persists. Submit invalid input: show the error without losing the form.
 
+- [ ] Complete browser verification (deferred by user).
+
+**Commands after UI07 (repository root):**
+
+```powershell
+npm run build --prefix frontend
+npm run dev --prefix backend  # terminal 1
+npm run dev --prefix frontend # terminal 2
+# Open http://127.0.0.1:5173/leads
+# Perform the browser test above after database setup and manager seeding.
+```
+
+**Commit checkpoint:** Review `git diff`, stage this task's files, and run `git commit -m "UI07: implement lead editing form"`. Push with `git push` after review and successful checks.
 
 ### D10: Record a CRM activity [ ]
 
-- [ ] Migrate an `activities` table with lead ID, type, details, time, and idempotency key.
-- [ ] Add one write function for later agents and routes.
-- [ ] Test repeating the same action.
+- [x] Migrate an `activities` table with lead ID, type, details, time, and idempotency key.
+- [x] Add one write function for later agents and routes.
+- [x] Add tests for repeating the same action.
 
 **Acceptance:** A retry creates one activity row.
 
@@ -523,61 +628,151 @@ npm run build --prefix frontend
 # When finished: docker compose stop db (keeps the data volume)
 ```
 
+- [ ] Verify against live PostgreSQL where applicable (deferred by user).
+
+**Commands after D10 (repository root):**
+
+```powershell
+npm test --prefix backend
+npm run check --prefix backend
+docker compose --profile test up -d --wait db-test
+npm run test:db --prefix backend
+docker compose up -d --wait db
+npm run db:migrate --prefix backend
+```
+
+**Commit checkpoint:** Review `git diff`, stage this task's files, and run `git commit -m "D10: implement idempotent CRM activity storage"`. Push with `git push` after review and successful checks.
+
 ## Phase 3: Business profile, LangChain, and ICP
 
 **Goal:** Turn a manager's business description into a validated ICP.
 
 ### I01: Validate business profiles [ ]
 
-- [ ] Define description, target industries, regions, company size, and notes.
-- [ ] Reject empty/invalid fields with field-specific errors.
-- [ ] Test valid and incomplete examples.
+- [x] Define description, target industries, regions, company size, and notes.
+- [x] Reject empty/invalid fields with field-specific errors.
+- [x] Test valid and incomplete examples.
 
 **Acceptance:** Invalid profiles cannot enter the database.
 
+- [ ] Verify against live PostgreSQL where applicable (deferred by user).
+
+**Commands after I01 (repository root):**
+
+```powershell
+npm test --prefix backend
+npm run check --prefix backend
+```
+
+**Commit checkpoint:** Review `git diff`, stage this task's files, and run `git commit -m "I01: implement business profile validation"`. Push with `git push` after review and successful checks.
+
 ### I02: Save and read profiles [ ]
 
-- [ ] Migrate `business_profiles` with owner ID and timestamps.
-- [ ] Add `POST /api/business-profiles` and `GET /api/business-profiles/:profileId`.
-- [ ] Test owner access, validation, and unknown ID.
+- [x] Migrate `business_profiles` with owner ID and timestamps.
+- [x] Add `POST /api/business-profiles` and `GET /api/business-profiles/:profileId`.
+- [x] Add tests for owner access, validation, and unknown ID.
 
 **Acceptance:** A signed-in manager can revisit a saved profile.
 
+- [ ] Verify against live PostgreSQL where applicable (deferred by user).
+
+**Commands after I02 (repository root):**
+
+```powershell
+npm test --prefix backend
+npm run check --prefix backend
+docker compose --profile test up -d --wait db-test
+npm run test:db --prefix backend
+docker compose up -d --wait db
+npm run db:migrate --prefix backend
+```
+
+**Commit checkpoint:** Review `git diff`, stage this task's files, and run `git commit -m "I02: implement owned business profile storage"`. Push with `git push` after review and successful checks.
+
 ### UI08: Business profile form [ ]
 
-- [ ] Build profile creation and saved profile views using the profile routes.
-- [ ] Show field validation and save/error states.
+- [x] Build profile creation and saved profile views using the profile routes.
+- [x] Show field validation and save/error states.
 
 **Acceptance / Your browser test:** Submit an empty profile, then save a valid synthetic business. Refresh and confirm the saved description and targets.
 
+- [ ] Complete browser verification (deferred by user).
+
+**Commands after UI08 (repository root):**
+
+```powershell
+npm run build --prefix frontend
+npm run dev --prefix backend  # terminal 1
+npm run dev --prefix frontend # terminal 2
+# Open http://127.0.0.1:5173/business-profiles/new
+# Perform the browser test above after database setup and manager seeding.
+```
+
+**Commit checkpoint:** Review `git diff`, stage this task's files, and run `git commit -m "UI08: implement business profile screens"`. Push with `git push` after review and successful checks.
 
 ### I03: LangChain model adapter [ ]
 
-- [ ] Install LangChain JS and a Groq adapter, documenting the API key, model setting, and free-tier limits. A local Hugging Face generation model is an alternative subject to hardware and tool-calling checks.
-- [ ] Create one model-calling function behind an interface.
-- [ ] Inject a fake model for tests; do not call a paid API during tests.
-- [ ] Set timeout and a bounded output size.
+- [x] Install `@langchain/core` and `@langchain/groq`; add a Groq adapter using `GROQ_API_KEY` and `GROQ_MODEL`.
+- [x] Create one model-calling function behind an interface.
+- [x] Inject a fake model for tests; do not call a paid API during tests.
+- [x] Set a 20-second outer timeout, 18-second provider timeout, 2,000 output-token limit, 16,000-character response limit, and zero automatic provider retries.
+- [ ] Verify a real call with the user's Groq account and review the account's model availability and limits.
 
 **Acceptance:** A fixed fake response can be returned without provider credentials.
 
+**Commands after I03 (repository root):**
+
+```powershell
+npm test --prefix backend
+npm run check --prefix backend
+# For live verification later: set GROQ_API_KEY and GROQ_MODEL in backend/.env.
+# Select a JSON-capable model available to your account; never commit the key.
+npm run dev --prefix backend
+```
+
+Account limits vary by model and account; check [Groq limits](https://console.groq.com/docs/rate-limits) and [available models](https://console.groq.com/docs/models). Missing configuration returns a clear 503 when generation is requested; other application features remain usable. The [LangChain adapter reference](https://reference.langchain.com/javascript/langchain-groq) describes the installed integration. LangGraph is also installed but no workflow has been implemented.
+
 ### I04: ICP prompt [ ]
 
-- [ ] Build a prompt from a validated profile.
-- [ ] Ask for target industries, regions, size, job roles, rationale, and unknowns.
-- [ ] Instruct the model to use supplied facts and mark uncertainty.
-- [ ] Test that the prompt contains profile facts and no secrets.
+- [x] Build a prompt from a validated profile.
+- [x] Ask for target industries, regions, size, job roles, rationale, and unknowns.
+- [x] Instruct the model to use supplied facts and mark uncertainty; treat embedded profile instructions as untrusted data.
+- [x] Test that the prompt contains profile facts and no extra configuration fields or secrets.
+- [ ] User review of the prompt and automated check results.
 
 **Acceptance:** The prompt does not invent company facts before the model is called.
 
+**Commands after I04:**
+
+```powershell
+npm test --prefix backend
+Get-Content backend/src/ai/icp.ts
+```
+
 ### I05: Structured ICP output [ ]
 
-- [ ] Define and validate the model's JSON output schema.
-- [ ] Reject malformed output and unsupported traits.
-- [ ] Save the prompt/model version with each result.
+- [x] Define and validate the model's JSON output schema.
+- [x] Reject malformed output, extra fields, unsupported industries/regions, and changed company-size targets; require explicit unknowns.
+- [x] Return prompt/model versions with each validated result, ready for I06 persistence.
+- [ ] User review of valid/invalid model-output checks. Database persistence belongs to I06.
 
 **Acceptance:** Bad model output cannot enter CRM state.
 
+**Commands after I05:**
+
+```powershell
+npm test --prefix backend
+npm run check --prefix backend
+npm run build --prefix frontend
+```
+
+Review `backend/test/icp.test.ts`. Structural and target checks do not prove that free-text rationale is factually correct; generated rationale and suggested roles still require human review. **Current stop: I05, awaiting user verification.**
+
+**Commit checkpoints:** Review/stage this task's files, then use `git commit -m "I03: add bounded LangChain Groq adapter"`, `git commit -m "I04: add grounded ICP prompt"`, and `git commit -m "I05: validate structured ICP output"` for the respective changes. Push manually with `git push` after successful checks and review. The agent cannot currently write `.git/index.lock`.
+
 ### I06: Generate and manage ICP versions [ ]
+
+**Started early, retained at the user's request. Not complete or verified; parked until I05 review.** Existing files include `backend/src/ai/icp-routes.ts` and migration `20261129000400_add_icps`. Do not mark acceptance checks complete based on this scaffold.
 
 - [ ] Migrate `icps` linked to a profile.
 - [ ] Add `POST /api/business-profiles/:profileId/icps` using I03-I05.
@@ -588,6 +783,8 @@ npm run build --prefix frontend
 **Acceptance:** Downstream matching uses the selected validated version.
 
 ### UI09: ICP generation and selection [ ]
+
+**Started early, retained at the user's request. Browser review and I06 persistence checks are pending.**
 
 - [ ] Add Generate ICP, generation status, version history, and selection controls.
 - [ ] Display rationale, unknowns, and model failures clearly.
@@ -652,6 +849,8 @@ npm run build --prefix frontend
 
 ### L01: Match leads to ICP [ ]
 
+**Started early, retained at the user's request.** Pure matching helpers/tests exist in `crm/scoring.ts`; provider integration is pending. Work is parked at the I05 checkpoint.
+
 - [ ] Compare only fields actually present in the API-sourced company/contact and ICP.
 - [ ] Return matched and excluded IDs with reasons.
 - [ ] Test missing industry and region mismatches.
@@ -675,6 +874,8 @@ npm run build --prefix frontend
 
 
 ### L03: Rule score and category [ ]
+
+**Started early, retained at the user's request.** Proposed weights and threshold tests exist; policy review and downstream integration remain pending. Work is parked at I05.
 
 - [ ] Define score factors and weights separately from prompts.
 - [ ] Convert score to High, Medium, or Low Fit; mark borderline results.

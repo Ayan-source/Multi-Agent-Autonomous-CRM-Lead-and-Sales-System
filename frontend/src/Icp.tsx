@@ -1,0 +1,45 @@
+import { useEffect, useState } from "react";
+import { api } from "./Crm";
+type Content = { targetIndustries: string[]; regions: string[]; companySize: string; jobRoles: string[]; rationale: string; unknowns: string[] };
+type Icp = { id: string; content: Content; createdAt: string; promptVersion: string; modelVersion: string };
+type Versions = { icps: Icp[]; selectedIcpId: string | null };
+export function IcpPanel({ profileId }: { profileId: string }) {
+  const [data, setData] = useState<Versions | null>(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController(); setData(null); setError("");
+    void api<Versions>(`/business-profiles/${profileId}/icps`, "GET", undefined, controller.signal).then(setData)
+      .catch(error => { if (!controller.signal.aborted) setError(error.message); });
+    return () => controller.abort();
+  }, [profileId, attempt]);
+  async function generate() {
+    setBusy(true); setError("");
+    try {
+      await api(`/business-profiles/${profileId}/icps`, "POST", {});
+      setData(await api<Versions>(`/business-profiles/${profileId}/icps`));
+    } catch (error) { setError(error instanceof Error ? error.message : "Could not generate ICP."); }
+    finally { setBusy(false); }
+  }
+  async function select(icpId: string) {
+    setBusy(true); setError("");
+    try {
+      await api(`/business-profiles/${profileId}/selected-icp`, "PATCH", { icpId });
+      setData(current => current ? { ...current, selectedIcpId: icpId } : current);
+    } catch (error) { setError(error instanceof Error ? error.message : "Could not select ICP."); }
+    finally { setBusy(false); }
+  }
+  return <section className="mt-8 border-t border-stone-200 pt-7" aria-labelledby="icp-title">
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-4"><h2 id="icp-title" className="text-xl font-medium">Ideal customer profiles</h2><button disabled={busy || !data} onClick={() => void generate()} className="rounded-md bg-teal-800 px-4 py-2 text-sm text-white disabled:opacity-50">{busy ? "Working..." : "Generate ICP"}</button></div>
+    <p className="mb-5 text-sm text-stone-600">Review proposed targets and unknowns, then select a version for matching.</p>
+    {error && <div role="alert" className="mb-4 rounded border border-red-200 bg-red-50 p-4 text-sm text-red-900">{error} <button onClick={() => setAttempt(attempt + 1)} className="ml-2 underline">Reload</button></div>}
+    {!data && !error && <p role="status">Loading ICP versions...</p>}
+    {data?.icps.length === 0 && <p className="text-sm text-stone-600">No generated versions yet.</p>}
+    <div className="space-y-4">{data?.icps.map((icp, index) => <article key={icp.id} className="rounded-lg border border-stone-200 bg-white p-5">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><h3 className="font-medium">Version {data.icps.length - index} {data.selectedIcpId === icp.id && <span className="ml-2 text-sm text-teal-800">Selected</span>}</h3><button className="rounded border border-stone-300 px-3 py-2 text-sm disabled:opacity-50" disabled={busy || data.selectedIcpId === icp.id} onClick={() => void select(icp.id)}>Select version</button></div>
+      <dl className="grid gap-4 text-sm sm:grid-cols-2">{[["Industries", icp.content.targetIndustries.join(", ")], ["Regions", icp.content.regions.join(", ")], ["Company size", icp.content.companySize], ["Suggested roles", icp.content.jobRoles.join(", ")], ["Rationale", icp.content.rationale], ["Unknowns", icp.content.unknowns.join("; ")]].map(([label, value]) => <div key={label}><dt className="mb-1 text-xs text-stone-500">{label}</dt><dd className="whitespace-pre-wrap break-words">{value}</dd></div>)}</dl>
+      <p className="mt-5 text-xs text-stone-500">{new Date(icp.createdAt).toLocaleString()} · {icp.modelVersion} · {icp.promptVersion}</p>
+    </article>)}</div>
+  </section>;
+}

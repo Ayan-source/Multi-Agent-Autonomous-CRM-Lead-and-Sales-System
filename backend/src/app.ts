@@ -1,5 +1,10 @@
 import express, { type ErrorRequestHandler, type RequestHandler } from "express";
 import { authRouter, requireSession, type AuthStore } from "./auth/http.ts";
+import { crmRouter } from "./crm/routes.ts";
+import type { PrismaClient } from "./generated/prisma/client.ts";
+import { InputError } from "./crm/validation.ts";
+import { icpRouter } from "./ai/icp-routes.ts";
+import { ModelError, type TextModel } from "./ai/model.ts";
 
 const requestNotFound: RequestHandler = (_request, response) => {
   response.status(404).json({
@@ -8,6 +13,14 @@ const requestNotFound: RequestHandler = (_request, response) => {
 };
 
 const requestError: ErrorRequestHandler = (error: unknown, _request, response, _next) => {
+  if (error instanceof InputError) {
+    response.status(400).json({ error: { code: "INVALID_INPUT", message: error.message, fields: error.fields } });
+    return;
+  }
+  if (error instanceof ModelError) {
+    response.status(503).json({ error: { code: "MODEL_UNAVAILABLE", message: error.message } });
+    return;
+  }
   const type =
     typeof error === "object" && error !== null && "type" in error
       ? (error as { type?: unknown }).type
@@ -34,7 +47,7 @@ const requestError: ErrorRequestHandler = (error: unknown, _request, response, _
 
 export { requestError as apiErrorHandler, requestNotFound as apiNotFoundHandler };
 
-export function buildApp(store?: AuthStore) {
+export function buildApp(store?: AuthStore, database?: () => PrismaClient, model?: TextModel) {
   const app = express();
 
   app.use(express.json({ limit: "100kb" }));
@@ -45,6 +58,8 @@ export function buildApp(store?: AuthStore) {
 
   app.use("/api/auth", authRouter(store));
   app.use("/api", requireSession(store));
+  app.use("/api", crmRouter(database));
+  app.use("/api", icpRouter(database, model));
 
   app.use(requestNotFound);
   app.use(requestError);

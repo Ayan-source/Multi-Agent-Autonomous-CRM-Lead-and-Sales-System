@@ -39,8 +39,8 @@ test("authentication HTTP flow and protection", async () => {
     assert.match(cookie, /SameSite=Lax/i);
     const authenticated = { Cookie: cookie.split(";")[0] };
     assert.equal((await fetch(`${base}/api/auth/me`, { headers: authenticated })).status, 200);
-    // Reaches the router's 404 after passing the guard: lead routes arrive in D06.
-    assert.equal((await fetch(`${base}/api/leads`, { headers: authenticated })).status, 404);
+    // The session guard applies to future CRM routes as well.
+    assert.equal((await fetch(`${base}/api/future-crm-route`, { headers: authenticated })).status, 404);
     assert.equal((await fetch(`${base}/api/leads`, { method: "POST", headers: authenticated })).status, 403);
     const logout = await fetch(`${base}/api/auth/logout`, { method: "POST", headers: { ...headers, ...authenticated } });
     assert.equal(logout.status, 204);

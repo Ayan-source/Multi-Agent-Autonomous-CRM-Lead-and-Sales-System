@@ -194,13 +194,13 @@ npm run db:check --prefix backend
 
 Expect `Database connection OK.` before marking D03 complete.
 
-### D04: Create the leads table [ ]
+### D04: Create the leads table [x]
 
 - [x] Define API-oriented company and contact models with provider identity, optional provider key, evidence, retrieval times, and missing-field support, then generate a Prisma migration.
 - [x] Add unique source keys and normalized emails, preserving unknown industry.
 - [x] Add `db:migrate`, `db:status`, and a SQL verification script that rolls back its check records.
 - [x] Apply the prepared migrations to Docker PostgreSQL and confirm the tables exist (verified directly).
-- [ ] Run the duplicate insert checks in `prisma/checks/leads.sql`.
+- [x] Run the duplicate insert checks in `prisma/checks/leads.sql` (confirmed by user).
 
 **Acceptance:** Migration succeeds on an empty database and duplicate handling is clear.
 
@@ -212,13 +212,13 @@ Get-Content .\backend\prisma\checks\leads.sql | docker compose exec -T db psql -
 
 Expect `Lead checks passed`. In pgAdmin, refresh `salesgenie → Schemas → public → Tables` to see `leads`.
 
-### D05: Seed synthetic API-shaped development records [ ]
+### D05: Seed synthetic API-shaped development records [x]
 
 - [x] Make tiny synthetic Hunter-shaped company and contact fixtures, labeled as synthetic.
 - [x] Validate provider-shaped input through an application mapper before writing it. Keep the CSV mapper in the evaluation workflow.
 - [x] Add transactional `db:seed` with duplicate skipping and inserted/rejected counts.
 - [x] Add `db:seed:preview` to validate fixtures without database writes.
-- [ ] Run the real seed twice against migrated Docker PostgreSQL and confirm the second run inserts zero duplicates.
+- [x] Run the real seed twice against migrated Docker PostgreSQL and confirm the second run inserts zero duplicates (confirmed by user).
 
 **Acceptance:** Synthetic development records can be queried and rerunning does not duplicate them. The application demo fetches real records through the API. The reserved CSV stays in evaluation.
 

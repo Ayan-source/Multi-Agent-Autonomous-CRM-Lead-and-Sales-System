@@ -18,9 +18,9 @@
 | Agent plan | Selected Hunter for company/contact discovery and email verification. Tavily is optional for web research. |
 | Model plan | Prefer Groq free API for generation and a small downloaded Hugging Face model for embeddings. |
 | D03 | User verified Prisma schema validation and live database connection. |
-| D04 | Applied all four prepared migrations; confirmed eight public tables. Lead constraint checks pending. |
+| D04 | Migrations applied; user verified lead relationship, duplicate rejection, and email normalization checks. |
 | Data source correction | Application uses Hunter API records. CSV mapper moved to evaluation, and company/contact models updated for API data. |
-| D05 | Added Hunter response mapping and synthetic seed. 19 tests and seed preview pass. Live seed verification pending. |
+| D05 | User verified seed preview, first insert, and duplicate-free rerun. |
 | DB02 | Added isolated PostgreSQL integration suite. 22 checks and seed preview pass. Live suite pending Docker. |
 | AU01 | Added password/session storage and tests. 27 tests and schema validation pass; live database checks await Docker. |
 | AU02-AU06 / UI01-UI03 | Added manager seed, login/me/logout, browser auth, and API protection. 28 tests and frontend build pass. Live DB/browser review pending. |

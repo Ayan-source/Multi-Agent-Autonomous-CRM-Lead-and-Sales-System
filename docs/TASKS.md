@@ -2,7 +2,7 @@
 
 **Project:** A sales manager enters a business profile, reviews an AI-generated ideal customer profile (ICP), finds and qualifies leads, reviews outreach drafts, simulates replies, and sees the CRM record and dashboard update.
 
-**Stack:** Node.js + Express + TypeScript API, PostgreSQL, React + Tailwind frontend (PERN). LangChain JS will handle model prompts, structured output, and retrieval tools. LangGraph JS will coordinate the multi-step workflow. Neither AI library is installed yet.
+**Stack:** Node.js + Express + TypeScript API, PostgreSQL, React + Tailwind frontend (PERN). LangChain JS handles model prompts and structured ICP generation; retrieval tools are planned. LangGraph JS will coordinate the multi-step workflow. Both libraries are installed; the graph workflow is not implemented yet.
 
 **Data sources:** The application fetches leads through Hunter. The supplied CSV is reserved for an isolated evaluation workflow. Synthetic API-shaped fixtures support development and automated tests. Company and contact schemas follow the provider's available data, preserving missing fields.
 
@@ -11,7 +11,7 @@
 **Status:** `[x]` completed; `[ ]` still to do. **DB01 is verified by the user: container health, pgvector availability, and persistence passed.** The raw LeadsBlue CSV is reserved for evaluation and ignored by Git, with permitted use still to be confirmed. Development checks use synthetic API-shaped fixtures.
 
 
-**Frontend rule:** Build each screen alongside its backend feature. Each UI task below is a separate commit/review checkpoint. Follow the explicit order in each phase, and stop at **Your browser test** for the user's review. Backend-only tasks use automated/API checks; their dependent UI task is the browser checkpoint.
+**Frontend rule:** Build each screen alongside its backend feature. Keep **Your browser test** instructions and unchecked user verification boxes with each feature. Automated checks run during implementation; the user reviews working screens at the agreed checkpoints rather than every small code change. See the current implementation agreement below.
 
 **Visual direction:** A compact CRM workspace with warm neutral backgrounds, dark readable text, one deep teal accent, clear typography, subtle borders, and generous spacing. Use practical tables, focused forms, and a simple sidebar. Keep login uncluttered. Avoid decorative gradients, glass effects, oversized cards, and invented analytics. Forms need labels, keyboard focus, responsive layouts, and useful loading/error/empty states. Use Tailwind utilities for layout and visual styles, with only small base CSS rules. Establish these choices in C02 and reuse them throughout.
 
@@ -21,7 +21,11 @@
 
 ## How to use this file
 
-Each **ID is one review and commit checkpoint**. Complete its small checkboxes, run its acceptance check, update `progress.md`, commit that ID, and ask for review before starting the next ID. Do not mark a task complete merely because the code exists. Phase commands at the end of each phase are a final check after its IDs are complete. Commands marked **planned** need their npm scripts created in the named task; they cannot run yet.
+Each **ID is a commit checkpoint**. Complete its implementation checkboxes, run automated checks, update `progress.md`, and commit the mini task. Leave unperformed user verification unchecked. Do not mark a whole task complete merely because the code exists. Phase commands at the end of each phase are a final check after its IDs are complete. Commands marked **planned** need their npm scripts created in the named task; they cannot run yet.
+
+**Current implementation agreement:** Continue sequentially through EX03 contact lookup and EX04 email verification while leaving EX02's outstanding verification and later browser reviews pending. Stop after EX04, before lead matching/scoring and LangGraph work. At that checkpoint the user reviews business profile -> ICP -> company discovery/saving -> contact lookup/import -> email verification. Do not require review of every small code change.
+
+**Provider and command rules:** Mock Hunter/Groq in automated tests. Make no live provider calls without an explicit user request. If a required command is blocked (dependency installation, Docker, migration, Git, or another required operation), stop immediately, record the blocker and exact command here, give the user that command, and wait for their result before continuing dependent implementation. Never mark blocked commands or unperformed reviews as passed.
 
 **GitHub rule:** Commit each completed mini task locally. After its checks pass, its commit succeeds, and the user reviews it, say **"Ready to push to GitHub"**. The user pushes manually; also remind them at each completed phase. If a commit fails, report the blocker before calling it ready to push. Use `git status` and `git log -1 --oneline` to inspect the checkpoint, then `git push` on a branch with an upstream. For the first push, use `git push -u origin <branch-name>` after configuring the remote. Keep progress entries to one short result and any blocker.
 
@@ -991,19 +995,78 @@ Files: `integrations/hunter-discover.ts` (provider request/mapping), `validators
 
 ### EX02: Company research route and screen [ ]
 
-- [ ] Add authenticated `POST /api/company-searches` accepting search criteria and a result limit.
-- [ ] Add a company search panel with source links, loading, empty, and provider error states.
-- [ ] Add a review action to save a selected suggestion through a validated company/prospect record. Keep required contact fields out of this company-only action.
-- [ ] Show whether evidence came from a live request or a saved result.
+- [x] Add authenticated POST/GET company-search routes; derive criteria from an owned profile's selected validated ICP and accept a 1-3 result limit.
+- [x] Add a company search panel with source links, applied filters, loading, empty, and provider error states.
+- [x] Add reviewed saving into owner-scoped `prospects`, unique by user/domain. Do not create email/contact records during this action.
+- [x] Add `/companies` and paginated `GET /api/prospects` for reviewed companies; repeated saves return the existing record.
+- [x] Label live, cached, and saved results with retrieval time and snapshot expiry.
+- [x] Reuse positive company searches for 24 hours and empty results for 1 hour; cache keys include canonical criteria, owner, profile, and selected ICP. Reuse larger cached result sets for smaller requested limits.
+- [x] Coalesce identical in-flight searches within one backend process; page loads and saved-result reloads never call Hunter.
+- [x] Persist shared live-attempt limits and serialize quota reservations in PostgreSQL. Default limits: 20/month app-wide, 5/day app-wide, 3/day per user; UTC resets. Cached results remain usable when the allowance is exhausted.
+- [x] Apply migration `20261201000300_company_review_cache_budget` and count existing live search snapshots in the app allowance.
+- [x] Pass 50 regular tests, backend checks, frontend build, and rollback-based PostgreSQL HTTP checks with fake provider responses.
+- [ ] Run the updated isolated database suite, including the parallel quota-reservation test.
+- [x] Confirm working credentials and live company search (user verified HTTP 200 and application search after adjusting local daily limits).
+- [ ] Complete remaining browser review: cache reuse, reviewed company saving, duplicate prevention, and persistence.
 
 **Acceptance / Your browser test:** Search for companies matching an ICP, inspect source links, save one reviewed suggestion, and confirm repeated saves do not duplicate it. Complete EX01 and EX02 before L01.
 
+**Commands after EX02 (repository root):**
+
+```powershell
+npm run db:migrate --prefix backend
+npm run check --prefix backend
+npm test --prefix backend
+npm run build --prefix frontend
+docker compose --profile test up -d --wait db-test
+npm run test:db --prefix backend
+docker compose stop db-test
+# In separate terminals:
+npm run dev --prefix backend
+npm run dev --prefix frontend
+```
+
+**Your browser test:** Open a saved business profile and select its ICP. Under **Find companies for the selected ICP**, choose 1-3 companies. Clicking **Find companies** may make one real Hunter request if no fresh matching cache exists. Repeat the same request: it should say cached and leave the allowance unchanged. Inspect the domain/source, click **Save company**, open **Saved companies**, and refresh. The company should appear once. Opening/reloading either page only reads our database. **Refresh from Hunter** explicitly asks for a new live request and requires confirmation; use it only if you intend to consume another attempt.
+
+The app allowance is not Hunter's actual remaining balance. Other Hunter clients/web activity are outside this counter. Failed/reserved attempts count conservatively, and prior manual live snapshots are counted during migration. Search data and reviewed companies stay private to each user. Contacts and email verification still belong to EX03/EX04. This task implements company-result caching only; the proposed contact/verification caches are not implemented yet.
+
+Files: `routes/company-search.routes.ts` (URLs), `controllers/company-search.controller.ts` (HTTP), `services/company-search.service.ts` (cache and reviewed saving), `services/discovery-budget.service.ts` (persistent reservations), `validators/company-search-request.validation.ts` (request rules), `frontend/src/Companies.tsx` (search/saved-company screens), and `frontend/src/api/client.ts` (shared HTTP client).
+
+After checks and review, stage this task and run `git commit -m "EX02: add company research review caching and search budgets"`, then push manually with `git push`. Live Hunter requests were not made during agent testing; fake transport and transaction rollback checks were used.
+
+**Credential diagnostics:** Run `npm run hunter:account --prefix backend` to check the current local key against the account-information endpoint. This does not perform company discovery or alter app search counters. Only HTTP status and safe balance fields are printed. Restart the backend after changing `.env`. User verified HTTP 200 and working application search. Local daily limits were raised to 6 app-wide and 6 per user after earlier failed attempts; default limits and the monthly cap remain unchanged.
+
 ### EX03: Business contact lookup [ ]
 
-- [ ] Implement `findBusinessContacts(domain, limit)` using Hunter Domain Search.
-- [ ] Retain available sources and provider confidence, and normalize returned fields through validation.
+- [x] EX03a: Implement `findBusinessContacts(domain, limit)` adapter using Hunter Domain Search, header authentication, fixed endpoint, normalized domain, and a 1-3 contact cap.
+- [x] EX03a: Reuse the existing Hunter mapper for sources, confidence, missing values, and historical verification; deduplicate returned emails and report rejected contact counts.
+- [x] EX03a: Bound response size, timeout, concurrency, per-second/minute requests, and sanitize provider errors with no automatic retries. Eight new mocked tests pass; all 61 regular tests pass.
+- [ ] EX03a: Commit the completed adapter mini task.
+- [ ] EX03b: Add owner-scoped contact-search snapshots, cache expiry, and persistent contact-lookup attempt limits; retain empty results briefly and coalesce duplicate requests.
+- [ ] EX03b: Add protected routes/controllers/services for a saved company's contacts. Check company/snapshot ownership and derive the domain from the saved company.
+- [ ] EX03c: Import selected valid contacts from an owned saved snapshot into the user's leads without overwriting existing records or creating duplicates.
 - [ ] Show contacts on the company detail screen and allow selected records to be reviewed before import.
 - [ ] Display empty results, missing fields, and exhausted credits clearly. Cache lookups and limit requests per run.
+- [ ] Run mocked HTTP/database checks for ownership, caches, quota reservations, imports, and duplicate prevention.
+- [ ] User browser review: look up a saved company, inspect sources, import a selected contact, repeat without duplicates, and confirm persistence. Leave pending until the user confirms.
+
+**EX03a files:** `backend/src/integrations/hunter-contacts.ts` makes and validates the provider request, reusing `hunter-mapping.ts`; `backend/test/hunter-contacts.test.ts` uses fake HTTP responses. No contact route or screen is connected yet. No installation or migration is needed for EX03a.
+
+**Commands after EX03a (repository root; both passed):**
+
+```powershell
+node backend/node_modules/typescript/bin/tsc -p backend/tsconfig.json
+node --test backend/dist/test/*.test.js
+```
+
+The adapter follows the [official Hunter Domain Search reference](https://hunter.io/api-documentation). An email's historical Domain Search verification is provider evidence; EX04 will implement an explicit new verification request.
+
+**EX03a blocker:** Git staging failed with `.git/index.lock: Permission denied` in the agent environment. Implementation is paused until the user runs these commands and confirms success. `--only` keeps other staged files out of this mini task's commit.
+
+```powershell
+git add -- backend/src/integrations/hunter-contacts.ts backend/test/hunter-contacts.test.ts AGENTS.md docs/TASKS.md progress.md
+git commit --only -m "EX03a: add Hunter contact lookup adapter" -- backend/src/integrations/hunter-contacts.ts backend/test/hunter-contacts.test.ts AGENTS.md docs/TASKS.md progress.md
+```
 
 **Acceptance / Your browser test:** Look up one company domain, inspect returned contact evidence, and import a selected valid record without creating duplicates.
 

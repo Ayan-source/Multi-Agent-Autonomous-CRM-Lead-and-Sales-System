@@ -37,5 +37,10 @@
 | ICP navigation | User verified generation, version selection, and persistence after refresh. |
 | BP01 | User verified profile editing and deletion; live rollback-based HTTP checks and builds pass. |
 | EX01 | User verified a live Hunter request and saved search evidence; no CRM import performed. 47 regular tests pass. |
+| EX02 | Added company search/review UI, owned prospects, cache, and persistent allowance. 50 tests/build and rollback checks pass; browser/full DB review pending. |
 
-**Next:** EX02 company-search screen, authenticated routes, and reviewed company saving.
+| Hunter diagnostics | User verified HTTP 200 and working application search; local daily limits adjusted to 6. |
+
+| EX03a | Adapter added; compilation and all 61 tests pass. Git staging blocked by permissions; waiting for user commit. |
+
+**Next:** User runs EX03a Git commands in `docs/TASKS.md`. Then resume contact storage/routes/import and UI, followed by EX04. Reviews remain pending; stop after EX04.

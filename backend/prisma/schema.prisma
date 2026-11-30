@@ -17,6 +17,7 @@ model User {
   updatedAt    DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
   sessions     Session[]
   businessProfiles BusinessProfile[]
+  leads Lead[]
 
   @@map("users")
 }
@@ -54,6 +55,8 @@ model Company {
 }
 
 model Lead {
+  ownerId String? @map("owner_id") @db.Uuid
+  owner User? @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   activities         Activity[]
   id                 String    @id @default(uuid()) @db.Uuid
   provider           String
@@ -61,7 +64,7 @@ model Lead {
   companyId          String?   @map("company_id") @db.Uuid
   company            Company?  @relation(fields: [companyId], references: [id], onDelete: SetNull)
   contactName        String?   @map("contact_name")
-  email              String    @unique
+  email              String
   country            String?
   industry           String?
   jobTitle           String?   @map("job_title")
@@ -73,7 +76,9 @@ model Lead {
   createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt          DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  @@unique([provider, sourceKey])
+  @@unique([ownerId, email])
+  @@unique([ownerId, provider, sourceKey])
+  @@index([ownerId, createdAt])
   @@index([companyId])
   @@map("leads")
 }

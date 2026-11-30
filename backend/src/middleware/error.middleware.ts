@@ -1,0 +1,55 @@
+import type { ErrorRequestHandler, RequestHandler } from "express";
+import { InputError } from "../validators/crm.validation.ts";
+import { ModelError } from "../services/ai/model.ts";
+
+const requestNotFound: RequestHandler = (_request, response) => {
+  response.status(404).json({
+    error: { code: "NOT_FOUND", message: "Route not found." },
+  });
+};
+
+const requestError: ErrorRequestHandler = (error: unknown, _request, response, _next) => {
+  if (error && typeof error === "object" && "code" in error) {
+    if (error.code === "P2002") {
+      response.status(409).json({ error: { code: "DUPLICATE", message: "A record with this email or source key already exists.", fields: { email: "This email is already stored." } } });
+      return;
+    }
+    if (error.code === "P2025") {
+      response.status(404).json({ error: { code: "NOT_FOUND", message: "Record not found." } });
+      return;
+    }
+  }
+  if (error instanceof InputError) {
+    response.status(400).json({ error: { code: "INVALID_INPUT", message: error.message, fields: error.fields } });
+    return;
+  }
+  if (error instanceof ModelError) {
+    response.status(503).json({ error: { code: "MODEL_UNAVAILABLE", message: error.message } });
+    return;
+  }
+  const type =
+    typeof error === "object" && error !== null && "type" in error
+      ? (error as { type?: unknown }).type
+      : undefined;
+
+  if (type === "entity.parse.failed") {
+    response.status(400).json({
+      error: { code: "INVALID_JSON", message: "Request body must be valid JSON." },
+    });
+    return;
+  }
+
+  if (type === "entity.too.large") {
+    response.status(413).json({
+      error: { code: "PAYLOAD_TOO_LARGE", message: "Request body exceeds the 100 KB limit." },
+    });
+    return;
+  }
+
+  response.status(500).json({
+    error: { code: "INTERNAL_ERROR", message: "An unexpected error occurred." },
+  });
+};
+
+export { requestError as apiErrorHandler, requestNotFound as apiNotFoundHandler };
+

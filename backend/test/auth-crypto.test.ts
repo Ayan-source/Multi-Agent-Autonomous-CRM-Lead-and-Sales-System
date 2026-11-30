@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { hashPassword, verifyPassword } from "../src/auth/passwords.ts";
-import { normalizeUserEmail } from "../src/auth/users.ts";
-import { hashSessionToken } from "../src/auth/sessions.ts";
+import { hashPassword, verifyPassword } from "../src/services/passwords.service.ts";
+import { normalizeUserEmail } from "../src/services/users.service.ts";
+import { hashSessionToken } from "../src/services/sessions.service.ts";
 
 test("password hashing and verification", async (t) => {
   const password = "Example passphrase 123!";

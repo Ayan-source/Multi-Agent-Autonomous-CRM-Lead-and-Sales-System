@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { loadEnvFile } from "node:process";
 import { buildApp } from "./app.ts";
 import { loadConfig } from "./config.ts";
-import { configuredGroqModel } from "./ai/groq.ts";
+import { configuredGroqModel } from "./services/ai/groq.ts";
 
 let port: number;
 try {

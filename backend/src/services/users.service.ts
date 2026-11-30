@@ -1,5 +1,5 @@
 import type { PrismaClient } from "../generated/prisma/client.ts";
-import { hashPassword } from "./passwords.ts";
+import { hashPassword } from "./passwords.service.ts";
 
 export function normalizeUserEmail(email: string): string {
   if (typeof email !== "string") {

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { generateIcp, icpPrompt, parseIcp } from "../src/ai/icp.ts";
-import { callModel, ModelError } from "../src/ai/model.ts";
+import { generateIcp, icpPrompt, parseIcp } from "../src/services/ai/icp.ts";
+import { callModel, ModelError } from "../src/services/ai/model.ts";
 const profile = { description: "Synthetic software studio", targetIndustries: ["Retail"], regions: ["Pakistan"], companySize: "1-50", notes: null };
 export const content = { targetIndustries: ["Retail"], regions: ["Pakistan"], companySize: "1-50", jobRoles: ["Owner"], rationale: "Retail is the supplied target.", unknowns: ["Buying intent has not been established."] };
 

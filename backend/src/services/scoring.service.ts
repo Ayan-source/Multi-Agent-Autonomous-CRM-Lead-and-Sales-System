@@ -1,4 +1,4 @@
-import type { IcpContent } from "../ai/icp.ts";
+import type { IcpContent } from "./ai/icp.ts";
 
 export const SCORE_VERSION = "rules-v1";
 export const SCORE_WEIGHTS = { industry: 35, country: 25, companySize: 20, jobTitle: 20 } as const;

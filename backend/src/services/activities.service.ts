@@ -1,5 +1,5 @@
 import type { PrismaClient, Prisma } from "../generated/prisma/client.ts";
-import { isUuid } from "./validation.ts";
+import { isUuid } from "../validators/crm.validation.ts";
 
 // Canonical JSON makes key ordering irrelevant when checking an idempotent retry.
 function canonical(value: unknown): string {

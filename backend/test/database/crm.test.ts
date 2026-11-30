@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import type { AddressInfo } from "node:net";
 import { test } from "node:test";
 import { buildApp } from "../../src/app.ts";
-import { recordActivity } from "../../src/crm/activities.ts";
+import { recordActivity } from "../../src/services/activities.service.ts";
 import { openTestDatabase } from "../../src/test-database.ts";
 
 test("CRM HTTP persistence, profile ownership and activity retries", async () => {
@@ -13,9 +13,10 @@ test("CRM HTTP persistence, profile ownership and activity retries", async () =>
   const token = "b".repeat(64);
   let userId = owner.id;
   const server = buildApp({
-    findUser: async () => null, create: async () => { throw new Error("Not used"); },
-    lookup: async value => value === token ? { id: userId, email } : null,
-    remove: async () => false,
+    createUser: async () => { throw new Error("Registration not used in this test"); },
+    findUser: async () => null, createSession: async () => { throw new Error("Not used"); },
+    findSessionUser: async value => value === token ? { id: userId, email } : null,
+    deleteSession: async () => false,
   }, () => database).listen(0, "127.0.0.1");
   await new Promise<void>(resolve => server.once("listening", resolve));
   const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api`;

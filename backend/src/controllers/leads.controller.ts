@@ -1,0 +1,27 @@
+import type { RequestHandler } from "express";
+import type { PrismaClient } from "../generated/prisma/client.ts";
+import { isUuid, leadInput, pagination } from "../validators/crm.validation.ts";
+import { createLeadsService } from "../services/leads.service.ts";
+export function createLeadsController(database?: () => PrismaClient) {
+  const service = createLeadsService(database);
+  const list: RequestHandler = async (request, response) => {
+    const { take, skip } = pagination(request.query);
+    response.json(await service.list(response.locals.user.id, take, skip));
+  };
+  const detail: RequestHandler = async (request, response) => {
+    const lead = await service.find(response.locals.user.id, String(request.params.leadId));
+    if (!lead) { response.status(404).json({ error: { code: "NOT_FOUND", message: "Lead not found." } }); return; }
+    response.json({ lead });
+  };
+  const create: RequestHandler = async (request, response) => {
+    const lead = await service.create(response.locals.user.id, leadInput(request.body));
+    response.status(201).json({ lead });
+  };
+  const update: RequestHandler = async (request, response) => {
+    const data = leadInput(request.body, true);
+    const id = String(request.params.leadId);
+    if (!isUuid(id)) { response.status(404).json({ error: { code: "NOT_FOUND", message: "Lead not found." } }); return; }
+    response.json({ lead: await service.update(response.locals.user.id, id, data) });
+  };
+  return { list, detail, create, update };
+}

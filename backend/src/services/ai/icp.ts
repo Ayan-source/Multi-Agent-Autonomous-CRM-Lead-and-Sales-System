@@ -1,4 +1,4 @@
-import { profileInput, InputError, objectBody } from "../crm/validation.ts";
+import { profileInput, InputError, objectBody } from "../../validators/crm.validation.ts";
 import { callModel, type TextModel } from "./model.ts";
 
 export const ICP_PROMPT_VERSION = "icp-v1";

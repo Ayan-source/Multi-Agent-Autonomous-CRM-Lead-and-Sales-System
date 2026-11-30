@@ -21,14 +21,14 @@
 | D04 | Migrations applied; user verified lead relationship, duplicate rejection, and email normalization checks. |
 | Data source correction | Application uses Hunter API records. CSV mapper moved to evaluation, and company/contact models updated for API data. |
 | D05 | User verified seed preview, first insert, and duplicate-free rerun. |
-| DB02 | Added isolated PostgreSQL integration suite. 22 checks and seed preview pass. Live suite pending Docker. |
-| AU01 | Added password/session storage and tests. 27 tests and schema validation pass; live database checks await Docker. |
-| AU02-AU06 / UI01-UI03 | Added manager seed, login/me/logout, browser auth, and API protection. 28 tests and frontend build pass. Live DB/browser review pending. |
-
-| D06-D10 / UI04-UI07 | Added lead routes/forms and idempotent activity storage. Live DB/browser review pending. |
-| I01-I02 / UI08 | Added owned business profiles and screens. 31 regular tests and frontend build pass; live checks pending. |
-
+| DB02 | User confirmed all live database integration tests passed. |
+| AU01 | User/session storage, expiry, deletion, and cascade checks passed in the live integration suite. |
+| AU02-AU06 / UI01-UI03 | User confirmed account setup, login, session restoration, logout, and protection work. |
+| D06-D10 / UI04-UI07 | Backend integration checks passed; lead screen browser review is next. |
+| I01-I02 / UI08 | Profile validation/storage checks passed; profile screen browser review pending. |
 | I03-I05 | Added bounded LangChain Groq adapter, ICP prompt, and strict JSON validation. 37 regular tests and frontend build pass. Live Groq review pending. |
 | Later code | I06/UI09 and L01/L03 started early and retained; completion/review pending. |
+| RF01 | Split backend layers; 37 regular tests passed and user confirmed the updated DB regression suite passes. |
+| OWN01 / REG01 / UIREG01 | User verified signup/login and migration; all updated database integration tests passed. |
 
-**Next:** Stop at I05 for user verification. Commands are under each task in `docs/TASKS.md`; real calls need local `GROQ_API_KEY` and `GROQ_MODEL`.
+**Next:** UI04-UI07 lead screen verification, then UI08 business profile review and the I03-I05 model checkpoint.

@@ -39,8 +39,8 @@ test("isolated PostgreSQL migrations and synthetic CRM records", async (t) => {
       assert.deepEqual(await seedSyntheticData(database), {
         companiesInserted: 0, leadsInserted: 0, leadsSkipped: 3,
       });
-      const lead = await database.lead.findUniqueOrThrow({
-        where: { email: "contact@demo-software.example.test" },
+      const lead = await database.lead.findFirstOrThrow({
+        where: { ownerId: null, email: "contact@demo-software.example.test" },
         include: { company: true },
       });
       assert.equal(lead.provider, "synthetic");

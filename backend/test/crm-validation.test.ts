@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { InputError, leadInput, pagination, profileInput } from "../src/crm/validation.ts";
+import { InputError, leadInput, pagination, profileInput } from "../src/validators/crm.validation.ts";
 
 test("lead input normalizes email, preserves unknown facts, and rejects provider edits", () => {
   assert.deepEqual(leadInput({ email: " CONTACT@EXAMPLE.TEST ", industry: "" }), { email: "contact@example.test", industry: null });

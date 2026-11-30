@@ -61,6 +61,16 @@ Expand **Databases → salesgenie → Schemas → public → Tables**. CRM table
 
 ## Check the code
 
+Apply the prepared migrations with PostgreSQL running:
+
+```powershell
+npm run db:migrate --prefix backend
+```
+
+Open <http://127.0.0.1:5173/register> to create an account, then sign in. A new account starts with its own empty lead list. `auth:seed` is an optional development shortcut. Passwords must contain 12-128 characters. Signup, login, and logout use the configured `APP_ORIGIN`.
+
+The ownership migration preserves older unowned demo leads but hides them from user-facing APIs. New manual leads belong to the signed-in user. Each user can save the same contact independently; duplicates within their own CRM are rejected.
+
 The backend uses Prisma for database access. `npm install` generates its client, and the build regenerates it after schema changes. Keep `DATABASE_URL` in `backend/.env` aligned with your Docker port and password. The example URL uses the local development defaults.
 
 ```powershell
@@ -85,7 +95,7 @@ npm run build --prefix backend
 npm run build --prefix frontend
 ```
 
-`backend/src/server.ts` starts Express, and `backend/src/app.ts` defines its routes and error handling. The planned Hunter integration fetches application companies and contacts through its API. `backend/evaluation/lead-mapping.ts` maps CSV rows for the separate evaluation workflow. `frontend/src/` contains the React interface.
+`backend/src/server.ts` starts Express, and `backend/src/app.ts` mounts the routers and middleware. Backend code follows `routes/` → `controllers/` → `services/`: routes define URLs, controllers handle HTTP requests/responses, and services contain database queries and business logic. `middleware/` handles sessions, origin checks, rate limits, and errors; `validators/` validates input. Prisma models live in `backend/prisma/schema.prisma`. The planned Hunter integration fetches application companies and contacts through its API. `backend/evaluation/lead-mapping.ts` maps CSV rows for the separate evaluation workflow. `frontend/src/` contains the React interface.
 
 The supplied contact CSV is reserved for evaluation and ignored by Git. Confirm permitted use before evaluation. Development and automated tests use synthetic API-shaped fixtures, and the live demo fetches records through Hunter. Evaluation records stay outside the application CRM.
 

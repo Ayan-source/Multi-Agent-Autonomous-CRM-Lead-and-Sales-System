@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { matchLead, scoreLead } from "../src/crm/scoring.ts";
+import { matchLead, scoreLead } from "../src/services/scoring.service.ts";
 const icp = { targetIndustries: ["Retail"], regions: ["Pakistan"], companySize: "1-50", jobRoles: ["Owner"], rationale: "Synthetic target", unknowns: ["Intent unknown"] };
 test("lead matching never confirms missing industry or a mismatched region", () => {
   assert.equal(matchLead({ country: "Pakistan" }, icp).status, "uncertain");

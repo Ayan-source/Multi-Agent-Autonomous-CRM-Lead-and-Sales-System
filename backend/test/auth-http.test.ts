@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { AddressInfo } from "node:net";
 import { buildApp } from "../src/app.ts";
-import { hashPassword } from "../src/auth/passwords.ts";
-import type { AuthStore } from "../src/auth/http.ts";
+import { hashPassword } from "../src/services/passwords.service.ts";
+import type { AuthStore } from "../src/services/auth.service.ts";
 
 test("authentication HTTP flow and protection", async () => {
   const user = { id: "manager", email: "manager@example.test" };
@@ -12,10 +12,11 @@ test("authentication HTTP flow and protection", async () => {
   const token = "a".repeat(64);
   let active = false;
   const store: AuthStore = {
+    createUser: async () => { throw new Error("Registration not used in this test"); },
     findUser: async (email) => email.trim().toLowerCase() === user.email ? { ...user, passwordHash } : null,
-    create: async () => { active = true; return { token, expiresAt: new Date(Date.now() + 3600000) }; },
-    lookup: async (value) => active && value === token ? user : null,
-    remove: async () => { const previous = active; active = false; return previous; },
+    createSession: async () => { active = true; return { token, expiresAt: new Date(Date.now() + 3600000) }; },
+    findSessionUser: async (value) => active && value === token ? user : null,
+    deleteSession: async () => { const previous = active; active = false; return previous; },
   };
   const server = buildApp(store).listen(0, "127.0.0.1");
   await new Promise<void>((resolve) => server.once("listening", resolve));

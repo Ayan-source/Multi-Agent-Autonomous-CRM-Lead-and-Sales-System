@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 
 type User = { id: string; email: string };
 const AuthContext = createContext<{ user: User | null; refresh: () => Promise<void>; logout: () => Promise<void> } | null>(null);
@@ -45,6 +45,7 @@ export function Protected({ children }: { children: ReactNode }) {
 export function Login() {
   const { user, refresh } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   if (user) return <Navigate to="/" replace />;
@@ -67,10 +68,42 @@ export function Login() {
       <p className="mb-8 text-sm font-semibold text-[#126d63]">SalesGenie AI</p>
       <h1 className="mb-2 text-2xl font-semibold">Welcome back</h1>
       <p className="mb-7 text-sm text-[#697a70]">Sign in to your sales workspace.</p>
+      {location.state?.registered && <p className="mb-5 text-sm text-teal-800" role="status">Account created. Sign in to get started.</p>}
       <label className="mb-5 block text-sm">Email<input name="email" type="email" autoComplete="username" required maxLength={254} className="mt-2 block w-full rounded-md border border-stone-300 p-3 focus:outline-teal-700" /></label>
       <label className="mb-5 block text-sm">Password<input name="password" type="password" autoComplete="current-password" required maxLength={128} className="mt-2 block w-full rounded-md border border-stone-300 p-3 focus:outline-teal-700" /></label>
       {error && <p className="mb-4 text-sm text-red-800" role="alert">{error}</p>}
       <button disabled={busy} className="w-full rounded-md bg-[#126d63] p-3 text-sm font-semibold text-white disabled:opacity-60">{busy ? "Signing in..." : "Sign in"}</button>
+      <p className="mt-5 text-center text-sm text-stone-600">New here? <Link to="/register" className="font-medium text-teal-800 underline">Create an account</Link></p>
+    </form>
+  </main>;
+}
+export function Register() {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [fields, setFields] = useState<Record<string, string>>({});
+  if (user) return <Navigate to="/" replace />;
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); const form = new FormData(event.currentTarget);
+    setError(""); setFields({});
+    if (form.get("password") !== form.get("confirmPassword")) { setFields({ confirmPassword: "Passwords must match." }); return; }
+    setBusy(true);
+    try {
+      const response = await fetch("/api/auth/register", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: form.get("email"), password: form.get("password") }) });
+      const data = await response.json();
+      if (!response.ok) { setFields(data.error?.fields ?? {}); throw new Error(data.error?.message ?? "Could not create account."); }
+      navigate("/login", { replace: true, state: { registered: true } });
+    } catch (error) { setError(error instanceof Error ? error.message : "Unable to connect."); }
+    finally { setBusy(false); }
+  }
+  return <main className="grid min-h-screen place-items-center bg-[#f5f5f1] p-6 text-[#172c2a]">
+    <form onSubmit={submit} className="w-full max-w-sm rounded-xl border border-[#dce2da] bg-[#fffefa] p-8 shadow-sm">
+      <p className="mb-8 text-sm font-semibold text-[#126d63]">SalesGenie AI</p><h1 className="mb-2 text-2xl font-semibold">Create your account</h1><p className="mb-7 text-sm text-stone-600">A workspace for your customer profiles and leads.</p>
+      {[{ name: "email", label: "Email", type: "email", complete: "username" }, { name: "password", label: "Password", type: "password", complete: "new-password" }, { name: "confirmPassword", label: "Confirm password", type: "password", complete: "new-password" }].map(field => <label key={field.name} className="mb-5 block text-sm">{field.label}<input name={field.name} type={field.type} autoComplete={field.complete} required minLength={field.type === "password" ? 12 : undefined} maxLength={field.type === "password" ? 128 : 254} aria-invalid={!!fields[field.name]} aria-describedby={fields[field.name] ? `${field.name}-error` : undefined} className="mt-2 block w-full rounded-md border border-stone-300 p-3 focus:outline-teal-700" />{fields[field.name] && <span id={`${field.name}-error`} className="mt-1 block text-xs text-red-800">{fields[field.name]}</span>}</label>)}
+      <p className="mb-5 text-xs text-stone-500">Use a password of 12-128 characters.</p>{error && <p role="alert" className="mb-4 text-sm text-red-800">{error}</p>}
+      <button disabled={busy} className="w-full rounded-md bg-[#126d63] p-3 text-sm font-semibold text-white disabled:opacity-60">{busy ? "Creating account..." : "Create account"}</button>
+      <p className="mt-5 text-center text-sm text-stone-600">Already registered? <Link to="/login" className="font-medium text-teal-800 underline">Sign in</Link></p>
     </form>
   </main>;
 }

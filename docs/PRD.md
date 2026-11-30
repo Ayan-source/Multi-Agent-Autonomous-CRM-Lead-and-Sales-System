@@ -20,7 +20,7 @@ Deliver frontend screens incrementally with the corresponding backend features s
 6. Store leads, scores, drafts, responses, status changes, and significant agent decisions in a CRM database. Retried updates must not silently create duplicate records.
 7. Show a dashboard with lead counts, funnel stages, responses, review items, and workflow activity. Distinguish simulated outcomes from observed outcomes.
 8. Demonstrate shared workflow state, tool use, conditional routing, retrieval of relevant business knowledge, and human oversight in one end-to-end scenario.
-9. Let a seeded sales-manager account sign in and out of the demo. Protect CRM, workflow, review, and dashboard data from anonymous API requests; public self-registration is outside the prototype scope.
+9. Allow any visitor to register an account, sign in, and sign out. Keep each user's leads, business profiles, ICPs, and future workflow/review/dashboard records private to that user. Reject anonymous requests and cross-user access. An optional seeded account supports development demos; ordinary users register through the application.
 
 ### Evaluation and quality
 

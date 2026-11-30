@@ -17,6 +17,8 @@
 
 **Browser commands:** Run `npm run dev --prefix backend` in one terminal and `npm run dev --prefix frontend` in another terminal. Open <http://127.0.0.1:5173>. Use `npm run build --prefix frontend` to check each frontend task before review. Database-backed screens also need `docker compose up -d db`. Each phase below includes the shared commands and its manual test sequence.
 
+**Ownership rule:** Pass the acting user ID through every future company-search/import, workflow, knowledge, review, outreach, activity, and dashboard service. Check ownership before reading or writing CRM state; never accept the owner ID from the request body.
+
 ## How to use this file
 
 Each **ID is one review and commit checkpoint**. Complete its small checkboxes, run its acceptance check, update `progress.md`, commit that ID, and ask for review before starting the next ID. Do not mark a task complete merely because the code exists. Phase commands at the end of each phase are a final check after its IDs are complete. Commands marked **planned** need their npm scripts created in the named task; they cannot run yet.
@@ -42,6 +44,28 @@ npm run build --prefix frontend   # Build React app
 ```
 
 The backend development script uses Node's watch mode and runs the TypeScript source directly.
+
+## Backend structure checkpoint: RF01 [x]
+
+- [x] Separate auth, leads, business profiles, ICP, and health routes from controllers.
+- [x] Put reusable business logic and Prisma queries in services.
+- [x] Separate authentication, origin, rate-limit, ownership, and error middleware.
+- [x] Move validation/helpers into validators and utils; update imports and task references.
+- [x] Compile the backend, pass all 37 regular tests, and smoke-check native TypeScript health/auth protection.
+- [x] Rerun database integration tests after the refactor (all tests passed, confirmed by user).
+- [x] User accepted the separate backend layers; regression suite passed.
+
+**Commands after RF01 (repository root):**
+
+```powershell
+npm test --prefix backend
+docker compose --profile test up -d --wait db-test
+npm run test:db --prefix backend
+docker compose stop db-test
+npm run dev --prefix backend
+```
+
+Check `backend/src/routes/auth.routes.ts` ? `backend/src/controllers/auth.controller.ts` ? `backend/src/services/auth.service.ts`. After review, stage the refactor and run `git commit -m "RF01: separate backend routes controllers services and middleware"`; push manually with `git push`.
 
 ## Phase 0: Project and dataset audit
 
@@ -231,13 +255,13 @@ npm run db:seed --prefix backend
 
 The preview reports 2 companies, 3 valid leads, and 0 rejected contacts. On an empty migrated database, the first seed inserts these records, and the second reports 0 inserted leads and 3 existing leads skipped. In pgAdmin, inspect `companies` and `leads` and confirm `provider = synthetic`.
 
-### DB02: Database integration test setup [ ]
+### DB02: Database integration test setup [x]
 
 - [x] Configure the `db-test` Compose service on port 5434, with its own user, database, and temporary storage.
 - [x] Add `TEST_DATABASE_URL`, a guarded test Prisma configuration, and a `test:db` runner.
 - [x] Add migration reruns, shared synthetic seed checks, duplicate rejection, rollback, and scoped cleanup to the integration suite.
 - [x] Validate database URL isolation with checks that run without PostgreSQL.
-- [ ] Run the PostgreSQL integration suite with Docker available and confirm the live results.
+- [x] Run the PostgreSQL integration suite with Docker available and confirm the live results (all tests passed, confirmed by user).
 
 **Acceptance:** Database tests are repeatable and cannot reset the development database.
 
@@ -249,12 +273,12 @@ docker compose stop db-test
 
 Set `TEST_DATABASE_URL` from `backend/.env.example`. The runner accepts only the dedicated test user/database on `127.0.0.1:5434` and checks server identity before applying migrations. It applies migrations twice and runs fixture tests with scoped cleanup. The test service uses temporary storage that is cleared when it stops. Integration tests live under `backend/test/database/` and run through `test:db`.
 
-### AU01: User and session tables [ ]
+### AU01: User and session tables [x]
 
 - [x] Add the `users` and `sessions` migration with normalized-email, token-hash, expiry, and cascade constraints.
 - [x] Add password hashing, email normalization, and session create/lookup/delete helpers; store only password/token hashes.
 - [x] Add unit tests and isolated PostgreSQL integration tests for account creation, session lookup, expiry, deletion, and cascade cleanup.
-- [ ] Apply the migration and run the integration tests against the isolated Docker test database.
+- [x] Apply the migration and run the integration tests against the isolated Docker test database (confirmed by user).
 
 **Acceptance:** Expired and deleted sessions cannot identify a user.
 
@@ -268,7 +292,9 @@ docker compose stop db-test
 
 The PostgreSQL checks target only `salesgenie_test` on port 5434. AU01 adds storage helpers only; login routes and the browser check are AU03/UI01.
 
-### AU02: Seed one manager [ ]
+### AU02: Seed one manager [x]
+
+**Optional development helper:** Ordinary users register through REG01/UIREG01. The seeded manager is a normal user account.
 
 - [x] Add `auth:seed` reading the initial password from an environment variable.
 - [x] Hash the password and insert one manager email.
@@ -276,7 +302,7 @@ The PostgreSQL checks target only `salesgenie_test` on port 5434. AU01 adds stor
 
 **Acceptance:** One manager exists after repeated seed runs.
 
-- [ ] Complete live PostgreSQL/browser verification (deferred by user).
+- [x] Complete live PostgreSQL/browser verification (confirmed by user).
 
 **Commands after AU02 (repository root):**
 
@@ -286,12 +312,12 @@ docker compose up -d --wait db
 npm run db:migrate --prefix backend
 npm run auth:seed --prefix backend
 npm run auth:seed --prefix backend
-git diff -- backend/src/auth-seed.ts backend/src/auth/users.ts backend/package.json backend/.env.example
+git diff -- backend/src/auth-seed.ts backend/src/services/users.service.ts backend/package.json backend/.env.example
 ```
 
 **Commit checkpoint:** Inspect `git diff` and stage only this task's changes, then run `git commit -m "AU02: seed manager account"`. Commit writes are blocked in the agent environment. Push manually after review and successful checks using `git push`.
 
-### AU03: Login [ ]
+### AU03: Login [x]
 
 - [x] Add `POST /api/auth/login` accepting email and password.
 - [x] Verify the hash and create a server-side session.
@@ -300,7 +326,7 @@ git diff -- backend/src/auth-seed.ts backend/src/auth/users.ts backend/package.j
 
 **Acceptance:** Correct credentials produce a usable session; other requests do not.
 
-- [ ] Complete live PostgreSQL/browser verification (deferred by user).
+- [x] Complete live PostgreSQL/browser verification (confirmed by user).
 
 **Commands after AU03 (repository root):**
 
@@ -312,7 +338,7 @@ npm run dev --prefix backend
 
 **Commit checkpoint:** Inspect `git diff` and stage only this task's changes, then run `git commit -m "AU03: add login route"`. Commit writes are blocked in the agent environment. Push manually after review and successful checks using `git push`.
 
-### UI01: Login screen [ ]
+### UI01: Login screen [x]
 
 - [x] Build `/login` with labeled email/password fields and a single sign-in action.
 - [x] Connect to the login route; show validation, submitting, and invalid-credential states.
@@ -320,7 +346,7 @@ npm run dev --prefix backend
 
 **Acceptance / Your browser test:** Try empty fields, wrong password, and correct credentials. Errors must be readable; success opens the signed-in screen. Refresh/session behavior follows in UI02.
 
-- [ ] Complete the browser review described above (deferred by user).
+- [x] Complete the browser review described above (confirmed by user).
 
 **Commands after UI01 (repository root):**
 
@@ -333,7 +359,7 @@ npm run dev --prefix frontend
 
 **Commit checkpoint:** Inspect `git diff` and stage only this task's changes, then run `git commit -m "UI01: add login screen"`. Commit writes are blocked in the agent environment. Push manually after review and successful checks using `git push`.
 
-### AU04: Current session [ ]
+### AU04: Current session [x]
 
 - [x] Add `GET /api/auth/me`.
 - [x] Look up the session from the cookie and return safe manager fields.
@@ -341,7 +367,7 @@ npm run dev --prefix frontend
 
 **Acceptance:** Invalid sessions return 401.
 
-- [ ] Complete live PostgreSQL/browser verification (deferred by user).
+- [x] Complete live PostgreSQL/browser verification (confirmed by user).
 
 **Commands after AU04 (repository root):**
 
@@ -353,14 +379,14 @@ npm test --prefix backend
 
 **Commit checkpoint:** Inspect `git diff` and stage only this task's changes, then run `git commit -m "AU04: restore current session"`. Commit writes are blocked in the agent environment. Push manually after review and successful checks using `git push`.
 
-### UI02: Restore and protect browser sessions [ ]
+### UI02: Restore and protect browser sessions [x]
 
 - [x] Call `/api/auth/me` on app load and show a short session-loading state.
 - [x] Add the protected workspace layout and redirect expired sessions to login.
 
 **Acceptance / Your browser test:** Log in and refresh: stay signed in. Open a protected URL in a private window: return to login without showing CRM data.
 
-- [ ] Complete the browser review described above (deferred by user).
+- [x] Complete the browser review described above (confirmed by user).
 
 **Commands after UI02 (repository root):**
 
@@ -372,7 +398,7 @@ npm run dev --prefix frontend
 
 **Commit checkpoint:** Inspect `git diff` and stage only this task's changes, then run `git commit -m "UI02: protect browser workspace"`. Commit writes are blocked in the agent environment. Push manually after review and successful checks using `git push`.
 
-### AU05: Logout [ ]
+### AU05: Logout [x]
 
 - [x] Add `POST /api/auth/logout`.
 - [x] Delete the server-side session and clear the cookie.
@@ -380,7 +406,7 @@ npm run dev --prefix frontend
 
 **Acceptance:** Logout immediately revokes access.
 
-- [ ] Complete live PostgreSQL/browser verification (deferred by user).
+- [x] Complete live PostgreSQL/browser verification (confirmed by user).
 
 **Commands after AU05 (repository root):**
 
@@ -391,14 +417,14 @@ npm test --prefix backend
 
 **Commit checkpoint:** Inspect `git diff` and stage only this task's changes, then run `git commit -m "AU05: revoke sessions on logout"`. Commit writes are blocked in the agent environment. Push manually after review and successful checks using `git push`.
 
-### UI03: Logout control [ ]
+### UI03: Logout control [x]
 
 - [x] Add logout to the workspace navigation.
 - [x] Call the logout route, clear user/cached CRM state, and return to login.
 
 **Acceptance / Your browser test:** Log out, refresh, and use browser Back. Protected data must remain inaccessible; signing in again must work.
 
-- [ ] Complete the browser review described above (deferred by user).
+- [x] Complete the browser review described above (confirmed by user).
 
 **Commands after UI03 (repository root):**
 
@@ -410,7 +436,7 @@ npm run dev --prefix frontend
 
 **Commit checkpoint:** Inspect `git diff` and stage only this task's changes, then run `git commit -m "UI03: add sign-out control"`. Commit writes are blocked in the agent environment. Push manually after review and successful checks using `git push`.
 
-### AU06: Protect CRM routes [ ]
+### AU06: Protect CRM routes [x]
 
 - [x] Add an Express session middleware for `/api/leads` and future CRM routes.
 - [x] Keep `/health` public; register the guard before adding D06-D10 routes.
@@ -419,7 +445,7 @@ npm run dev --prefix frontend
 
 **Acceptance:** Anonymous CRM requests return 401.
 
-- [ ] Complete live PostgreSQL/browser verification (deferred by user).
+- [x] Complete live PostgreSQL/browser verification (confirmed by user).
 
 **Commands after AU06 (repository root):**
 
@@ -434,7 +460,72 @@ npm run build --prefix frontend
 
 **Commit checkpoint:** Inspect `git diff` and stage only this task's changes, then run `git commit -m "AU06: protect API routes"`. Commit writes are blocked in the agent environment. Push manually after review and successful checks using `git push`.
 
-### D06: List leads [ ]
+### OWN01: User-owned CRM leads [x]
+
+- [x] Add a migration for lead ownership and per-user email/provider-key uniqueness.
+- [x] Filter list, detail, creation, and updates by the authenticated user; reject injected owner IDs.
+- [x] Preserve existing unowned fixtures without exposing them through user lead routes.
+- [x] Add integration tests for cross-user read/edit denial and the same email in two users' CRMs.
+- [x] Apply the ownership migration (confirmed by user during signup verification).
+- [x] Run the updated integration suite for registration and per-user lead isolation (all tests passed, confirmed by user).
+
+**Acceptance:** User B cannot list, read, or edit user A's leads. Both users can independently save the same contact email. Duplicate emails within one account return 409.
+
+**Commands after OWN01 (repository root):**
+
+```powershell
+docker compose up -d --wait db
+npm run db:migrate --prefix backend
+npm run db:status --prefix backend
+docker compose --profile test up -d --wait db-test
+npm run test:db --prefix backend
+docker compose stop db-test
+```
+
+Older unowned demo/manual records remain in PostgreSQL but are hidden from user APIs. No owner is guessed or assigned automatically. A new account starts empty. After successful checks/review, stage this task's changes and commit with `git commit -m "OWN01: isolate CRM leads by user"`; push manually with `git push`.
+
+### REG01: Public registration API [x]
+
+- [x] Add `POST /api/auth/register` through a route, controller, service, and validator.
+- [x] Normalize email, require a 12-128 character password, hash it, and return safe user fields.
+- [x] Return 400 for invalid input, 409 for duplicate email, and 429 when attempts/work limits are exceeded.
+- [x] Require the configured origin and reuse the password-work limiter; never accept client ownership/role fields.
+- [x] Give session-store operations explicit names such as `createSession`, separate from `createUser`.
+- [x] Add offline registration tests plus a real database signup/login/isolation test.
+- [x] Verify live database account creation, duplicate handling, and login from a registered account (confirmed by user).
+
+**Acceptance:** A visitor can create an account without running a seed. Password hashes stay in the backend. Registration returns 201 and the frontend directs the user to sign in.
+
+**Commands after REG01:**
+
+```powershell
+npm test --prefix backend
+npm run check --prefix backend
+# With db-test running as in OWN01:
+npm run test:db --prefix backend
+npm run dev --prefix backend
+```
+
+Files: `routes/auth.routes.ts` (URLs), `controllers/auth.controller.ts` (HTTP), `services/auth.service.ts` (registration/login flow), `services/users.service.ts` (Prisma user creation), `validators/auth.validation.ts` (field rules). An optional `auth:seed` account remains useful for development. After review, stage this task and commit with `git commit -m "REG01: add public account registration"`; push manually with `git push`.
+
+### UIREG01: Signup screen [x]
+
+- [x] Add `/register` with email, password, confirmation, submitting state, and field errors.
+- [x] Link signup/login, show account-created feedback, and direct successful signup to login.
+- [x] Build the frontend successfully.
+- [x] Complete browser verification (confirmed by user).
+
+**Commands after UIREG01:**
+
+```powershell
+npm run build --prefix frontend
+npm run dev --prefix backend  # terminal 1
+npm run dev --prefix frontend # terminal 2
+```
+
+**Your browser test:** Open http://127.0.0.1:5173/register. Try a short password, mismatched passwords, and a valid account. Repeat its email to see the duplicate message. Log in and create a manual lead. In a private window, register a second account: it must not see or edit the first account's lead. The same contact email may be saved independently. Check refresh/logout for both accounts. After review, stage this task and commit with `git commit -m "UIREG01: add signup screen"`; push manually with `git push`.
+
+### D06: List leads [x]
 
 - [x] Add `GET /api/leads` with a small bounded `limit` and pagination cursor/offset.
 - [x] Return stable IDs and only intended public fields.
@@ -442,7 +533,7 @@ npm run build --prefix frontend
 
 **Acceptance:** Results are paginated and the maximum page size is enforced.
 
-- [ ] Verify against live PostgreSQL where applicable (deferred by user).
+- [x] Verify against live PostgreSQL where applicable (covered by the passing automated checks; confirmed by user).
 
 **Commands after D06 (repository root):**
 
@@ -460,7 +551,7 @@ npm run test:db --prefix backend
 - [x] Build `/leads` with a compact table using the list route and pagination.
 - [x] Show loading, empty, and failed-request states without fake records.
 
-**Acceptance / Your browser test:** Sign in and open Leads. Confirm seeded records and page limits; verify an empty database shows an empty state.
+**Acceptance / Your browser test:** Sign in and open Leads. Confirm your own saved records and page limits; a newly registered account should show an empty state. Unowned seed records are not shared between users.
 
 - [ ] Complete browser verification (deferred by user).
 
@@ -476,7 +567,7 @@ npm run dev --prefix frontend # terminal 2
 
 **Commit checkpoint:** Review `git diff`, stage this task's files, and run `git commit -m "UI04: implement lead list screen"`. Push with `git push` after review and successful checks.
 
-### D07: Read one lead [ ]
+### D07: Read one lead [x]
 
 - [x] Add `GET /api/leads/:leadId`.
 - [x] Return 404 for an unknown ID.
@@ -484,7 +575,7 @@ npm run dev --prefix frontend # terminal 2
 
 **Acceptance:** The route returns exactly one lead or 404.
 
-- [ ] Verify against live PostgreSQL where applicable (deferred by user).
+- [x] Verify against live PostgreSQL where applicable (covered by the passing automated checks; confirmed by user).
 
 **Commands after D07 (repository root):**
 
@@ -518,7 +609,7 @@ npm run dev --prefix frontend # terminal 2
 
 **Commit checkpoint:** Review `git diff`, stage this task's files, and run `git commit -m "UI05: implement lead detail screen"`. Push with `git push` after review and successful checks.
 
-### D08: Create one lead [ ]
+### D08: Create one lead [x]
 
 - [x] Add `POST /api/leads` for manual demo entry.
 - [x] Validate the body and handle duplicate email/source key.
@@ -526,7 +617,7 @@ npm run dev --prefix frontend # terminal 2
 
 **Acceptance:** Valid input persists; invalid input returns 400.
 
-- [ ] Verify against live PostgreSQL where applicable (deferred by user).
+- [x] Verify against live PostgreSQL where applicable (covered by the passing automated checks; confirmed by user).
 
 **Commands after D08 (repository root):**
 
@@ -560,7 +651,7 @@ npm run dev --prefix frontend # terminal 2
 
 **Commit checkpoint:** Review `git diff`, stage this task's files, and run `git commit -m "UI06: implement new lead form"`. Push with `git push` after review and successful checks.
 
-### D09: Edit one lead [ ]
+### D09: Edit one lead [x]
 
 - [x] Add `PATCH /api/leads/:leadId` for approved editable fields.
 - [x] Validate changes and update `updated_at`.
@@ -568,7 +659,7 @@ npm run dev --prefix frontend # terminal 2
 
 **Acceptance:** Allowed edits persist and other fields cannot be changed.
 
-- [ ] Verify against live PostgreSQL where applicable (deferred by user).
+- [x] Verify against live PostgreSQL where applicable (covered by the passing automated checks; confirmed by user).
 
 **Commands after D09 (repository root):**
 
@@ -602,7 +693,7 @@ npm run dev --prefix frontend # terminal 2
 
 **Commit checkpoint:** Review `git diff`, stage this task's files, and run `git commit -m "UI07: implement lead editing form"`. Push with `git push` after review and successful checks.
 
-### D10: Record a CRM activity [ ]
+### D10: Record a CRM activity [x]
 
 - [x] Migrate an `activities` table with lead ID, type, details, time, and idempotency key.
 - [x] Add one write function for later agents and routes.
@@ -628,7 +719,7 @@ npm run build --prefix frontend
 # When finished: docker compose stop db (keeps the data volume)
 ```
 
-- [ ] Verify against live PostgreSQL where applicable (deferred by user).
+- [x] Verify against live PostgreSQL where applicable (covered by the passing automated checks; confirmed by user).
 
 **Commands after D10 (repository root):**
 
@@ -647,7 +738,7 @@ npm run db:migrate --prefix backend
 
 **Goal:** Turn a manager's business description into a validated ICP.
 
-### I01: Validate business profiles [ ]
+### I01: Validate business profiles [x]
 
 - [x] Define description, target industries, regions, company size, and notes.
 - [x] Reject empty/invalid fields with field-specific errors.
@@ -655,7 +746,7 @@ npm run db:migrate --prefix backend
 
 **Acceptance:** Invalid profiles cannot enter the database.
 
-- [ ] Verify against live PostgreSQL where applicable (deferred by user).
+- [x] Verify against live PostgreSQL where applicable (covered by the passing automated checks; confirmed by user).
 
 **Commands after I01 (repository root):**
 
@@ -666,7 +757,7 @@ npm run check --prefix backend
 
 **Commit checkpoint:** Review `git diff`, stage this task's files, and run `git commit -m "I01: implement business profile validation"`. Push with `git push` after review and successful checks.
 
-### I02: Save and read profiles [ ]
+### I02: Save and read profiles [x]
 
 - [x] Migrate `business_profiles` with owner ID and timestamps.
 - [x] Add `POST /api/business-profiles` and `GET /api/business-profiles/:profileId`.
@@ -674,7 +765,7 @@ npm run check --prefix backend
 
 **Acceptance:** A signed-in manager can revisit a saved profile.
 
-- [ ] Verify against live PostgreSQL where applicable (deferred by user).
+- [x] Verify against live PostgreSQL where applicable (covered by the passing automated checks; confirmed by user).
 
 **Commands after I02 (repository root):**
 
@@ -746,7 +837,7 @@ Account limits vary by model and account; check [Groq limits](https://console.gr
 
 ```powershell
 npm test --prefix backend
-Get-Content backend/src/ai/icp.ts
+Get-Content backend/src/services/ai/icp.ts
 ```
 
 ### I05: Structured ICP output [ ]
@@ -772,7 +863,7 @@ Review `backend/test/icp.test.ts`. Structural and target checks do not prove tha
 
 ### I06: Generate and manage ICP versions [ ]
 
-**Started early, retained at the user's request. Not complete or verified; parked until I05 review.** Existing files include `backend/src/ai/icp-routes.ts` and migration `20261129000400_add_icps`. Do not mark acceptance checks complete based on this scaffold.
+**Started early, retained at the user's request. Not complete or verified; parked until I05 review.** Existing files include `backend/src/routes/icp.routes.ts` and migration `20261129000400_add_icps`. Do not mark acceptance checks complete based on this scaffold.
 
 - [ ] Migrate `icps` linked to a profile.
 - [ ] Add `POST /api/business-profiles/:profileId/icps` using I03-I05.
@@ -849,7 +940,7 @@ npm run build --prefix frontend
 
 ### L01: Match leads to ICP [ ]
 
-**Started early, retained at the user's request.** Pure matching helpers/tests exist in `crm/scoring.ts`; provider integration is pending. Work is parked at the I05 checkpoint.
+**Started early, retained at the user's request.** Pure matching helpers/tests exist in `services/scoring.service.ts`; provider integration is pending. Work is parked at the I05 checkpoint.
 
 - [ ] Compare only fields actually present in the API-sourced company/contact and ICP.
 - [ ] Return matched and excluded IDs with reasons.

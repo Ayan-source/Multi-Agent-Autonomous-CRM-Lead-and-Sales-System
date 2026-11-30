@@ -5,7 +5,7 @@ const hashPattern = /^scrypt\$131072\$8\$1\$([a-f0-9]{32})\$([a-f0-9]{128})$/;
 
 function deriveKey(password: string, salt: Buffer): Promise<Buffer> {
   return new Promise((resolve, reject) => {
-    scrypt(password, salt, 64, parameters, (error, key) => {
+    scrypt(password, salt, 64, parameters, (error, key) => {  
       if (error) reject(error);
       else resolve(key);
     });

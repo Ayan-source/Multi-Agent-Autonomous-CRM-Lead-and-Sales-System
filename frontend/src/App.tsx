@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { BrowserRouter, Link, Route, Routes } from "react-router-dom";
 import { checkApiHealth } from "./api/client";
-import { AccountControl, AuthProvider, Login, Protected } from "./Auth";
+import { AccountControl, AuthProvider, Login, Register, Protected } from "./Auth";
 import { Leads, NewLead, LeadDetail, NewProfile, SavedProfile } from "./Crm";
 
 type ConnectionState = "checking" | "connected" | "offline";
@@ -171,6 +171,7 @@ export default function App() {
       <AuthProvider>
       <Routes>
         <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
         <Route path="/" element={<Protected><Workspace /></Protected>} />
         <Route path="/leads" element={<Protected><Leads /></Protected>} />
         <Route path="/leads/new" element={<Protected><NewLead /></Protected>} />

@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
-import { createSession, deleteSession, findSessionUser, hashSessionToken } from "../../src/auth/sessions.ts";
-import { seedManager, findUserForLogin } from "../../src/auth/users.ts";
-import { verifyPassword } from "../../src/auth/passwords.ts";
+import { createSession, deleteSession, findSessionUser, hashSessionToken } from "../../src/services/sessions.service.ts";
+import { seedManager, findUserForLogin } from "../../src/services/users.service.ts";
+import { verifyPassword } from "../../src/services/passwords.service.ts";
 import { openTestDatabase } from "../../src/test-database.ts";
 
 test("user and session storage", async (t) => {

@@ -7,11 +7,14 @@ import { healthRouter } from "./routes/health.routes.ts";
 import { leadsRouter } from "./routes/leads.routes.ts";
 import { businessProfilesRouter } from "./routes/business-profiles.routes.ts";
 import { icpRouter } from "./routes/icp.routes.ts";
+import { companySearchRouter } from "./routes/company-search.routes.ts";
+import type { HunterClient } from "./integrations/hunter-discover.ts";
+import type { CompanySearchOptions } from "./services/company-search.service.ts";
 import { requireSession } from "./middleware/auth.middleware.ts";
 import { apiErrorHandler, apiNotFoundHandler } from "./middleware/error.middleware.ts";
 export { apiErrorHandler, apiNotFoundHandler } from "./middleware/error.middleware.ts";
 
-export function buildApp(store?: AuthStore, database?: () => PrismaClient, model?: TextModel) {
+export function buildApp(store?: AuthStore, database?: () => PrismaClient, model?: TextModel, hunter?: () => HunterClient, searchOptions?: CompanySearchOptions) {
   const app = express();
   app.use(express.json({ limit: "100kb" }));
   app.use(healthRouter());
@@ -20,6 +23,7 @@ export function buildApp(store?: AuthStore, database?: () => PrismaClient, model
   app.use("/api", leadsRouter(database));
   app.use("/api", businessProfilesRouter(database));
   app.use("/api", icpRouter(database, model));
+  app.use("/api", companySearchRouter(database, hunter, searchOptions));
   app.use(apiNotFoundHandler);
   app.use(apiErrorHandler);
   return app;

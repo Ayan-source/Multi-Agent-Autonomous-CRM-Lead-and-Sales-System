@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { api } from "./Crm";
+import { api } from "./api/client";
+import { CompanySearchPanel } from "./Companies";
 type Content = { targetIndustries: string[]; regions: string[]; companySize: string; jobRoles: string[]; rationale: string; unknowns: string[] };
 type Icp = { id: string; content: Content; createdAt: string; promptVersion: string; modelVersion: string };
 type Versions = { icps: Icp[]; selectedIcpId: string | null };
@@ -36,6 +37,7 @@ export function IcpPanel({ profileId }: { profileId: string }) {
     {error && <div role="alert" className="mb-4 rounded border border-red-200 bg-red-50 p-4 text-sm text-red-900">{error} <button onClick={() => setAttempt(attempt + 1)} className="ml-2 underline">Reload</button></div>}
     {!data && !error && <p role="status">Loading ICP versions...</p>}
     {data?.icps.length === 0 && <p className="text-sm text-stone-600">No generated versions yet.</p>}
+    {data?.selectedIcpId && <CompanySearchPanel key={profileId + data.selectedIcpId} profileId={profileId} />}
     <div className="space-y-4">{data?.icps.map((icp, index) => <article key={icp.id} className="rounded-lg border border-stone-200 bg-white p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><h3 className="font-medium">Version {data.icps.length - index} {data.selectedIcpId === icp.id && <span className="ml-2 text-sm text-teal-800">Selected</span>}</h3><button className="rounded border border-stone-300 px-3 py-2 text-sm disabled:opacity-50" disabled={busy || data.selectedIcpId === icp.id} onClick={() => void select(icp.id)}>Select version</button></div>
       <dl className="grid gap-4 text-sm sm:grid-cols-2">{[["Industries", icp.content.targetIndustries.join(", ")], ["Regions", icp.content.regions.join(", ")], ["Company size", icp.content.companySize], ["Suggested roles", icp.content.jobRoles.join(", ")], ["Rationale", icp.content.rationale], ["Unknowns", icp.content.unknowns.join("; ")]].map(([label, value]) => <div key={label}><dt className="mb-1 text-xs text-stone-500">{label}</dt><dd className="whitespace-pre-wrap break-words">{value}</dd></div>)}</dl>

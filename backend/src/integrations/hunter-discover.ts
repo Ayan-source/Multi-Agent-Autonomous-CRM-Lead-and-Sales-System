@@ -67,6 +67,11 @@ function mapResponse(body: unknown, limit: number): Omit<DiscoveryResult, "retri
   const filters = record(body.meta) ? safeFilters(body.meta.filters) : null;
   return { companies, appliedFilters: filters };
 }
+export function savedDiscovery(value: unknown): DiscoveryResult {
+  if (!record(value) || !Array.isArray(value.companies) || typeof value.retrievedAt !== "string" || !Number.isFinite(Date.parse(value.retrievedAt))) throw new HunterError("INVALID_RESPONSE", "Saved company results are unavailable. Try a fresh search.");
+  const mapped = mapResponse({ data: value.companies.map(company => record(company) ? { domain: company.domain, organization: company.name } : null), meta: { filters: value.appliedFilters } }, 25);
+  return { ...mapped, retrievedAt: new Date(value.retrievedAt).toISOString(), provenance: "live" };
+}
 export function createHunterClient(options: { apiKey?: string; fetcher?: Fetcher; timeoutMs?: number; now?: () => number } = {}): HunterClient {
   const fetcher = options.fetcher ?? ((url, init) => fetch(url, init));
   const now = options.now ?? Date.now;
@@ -116,6 +121,7 @@ export function createHunterClient(options: { apiKey?: string; fetcher?: Fetcher
 }
 let sharedClient: HunterClient | undefined;
 export function getHunterClient() {
+  if (!process.env.HUNTER_API_KEY?.trim()) throw new HunterError("NOT_CONFIGURED", "Set HUNTER_API_KEY in backend/.env before company discovery.");
   sharedClient ??= createHunterClient({ apiKey: process.env.HUNTER_API_KEY });
   return sharedClient;
 }

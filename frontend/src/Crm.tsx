@@ -1,32 +1,13 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { AccountControl } from "./Auth";
+import { CrmPage } from "./components/CrmPage";
 import { IcpPanel } from "./Icp";
+import { api, ApiError } from "./api/client";
 
 type Lead = { id: string; email: string; contactName: string | null; country: string | null; industry: string | null; jobTitle: string | null; provider: string; sourceEvidence: unknown; verificationStatus: string | null; company: { name: string | null; domain: string } | null };
 type Profile = { id: string; description: string; targetIndustries: string[]; regions: string[]; companySize: string; notes: string | null; createdAt: string };
-class ApiError extends Error {
-  fields: Record<string, string>;
-  constructor(message: string, fields: Record<string, string> = {}) { super(message); this.fields = fields; }
-}
-export async function api<T>(path: string, method = "GET", body?: unknown, signal?: AbortSignal): Promise<T> {
-  const response = await fetch(`/api${path}`, { method, credentials: "same-origin", cache: "no-store", signal,
-    headers: body ? { "Content-Type": "application/json" } : undefined, body: body ? JSON.stringify(body) : undefined });
-  if (response.status === 401) window.dispatchEvent(new Event("session-expired"));
-  if (response.ok && response.status === 204) return undefined as T;
-  const data = await response.json();
-  if (!response.ok) throw new ApiError(data.error?.message ?? "Request failed.", data.error?.fields);
-  return data;
-}
 const button = "inline-block rounded-md bg-[#126d63] px-4 py-2 text-sm font-medium text-white disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700";
 const input = "mt-2 block w-full rounded-md border border-stone-300 bg-white p-3 text-sm focus:outline-teal-700";
-export function CrmPage({ title, children }: { title: string; children: ReactNode }) {
-  return <div className="min-h-screen bg-[#f5f5f1] text-[#172c2a]">
-    <header className="flex flex-wrap items-center justify-between gap-4 border-b border-stone-200 bg-[#fffefa] px-6 py-4"><Link to="/" className="font-semibold text-teal-800">SalesGenie AI</Link><AccountControl /></header>
-    <div className="mx-auto max-w-5xl px-6 py-8"><nav className="mb-8 flex flex-wrap gap-5 text-sm"><Link to="/">Overview</Link><Link to="/leads">Leads</Link><Link to="/business-profiles">Business profiles</Link></nav>
-      <h1 className="mb-6 text-3xl font-medium tracking-tight">{title}</h1>{children}
-    </div></div>;
-}
 function LoadError({ message, retry }: { message: string; retry: () => void }) {
   return <div role="alert" className="rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-900">{message} <button className="ml-3 underline" onClick={retry}>Try again</button></div>;
 }

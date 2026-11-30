@@ -1,6 +1,9 @@
 import type { ErrorRequestHandler, RequestHandler } from "express";
 import { InputError } from "../validators/crm.validation.ts";
 import { ModelError } from "../services/ai/model.ts";
+import { HunterError } from "../integrations/hunter-discover.ts";
+import { CompanySearchNotFoundError } from "../services/company-search.service.ts";
+import { SearchBudgetError } from "../services/discovery-budget.service.ts";
 
 const requestNotFound: RequestHandler = (_request, response) => {
   response.status(404).json({
@@ -9,6 +12,16 @@ const requestNotFound: RequestHandler = (_request, response) => {
 };
 
 const requestError: ErrorRequestHandler = (error: unknown, _request, response, _next) => {
+  if (error instanceof CompanySearchNotFoundError) {
+    response.status(404).json({ error: { code: "NOT_FOUND", message: error.message } }); return;
+  }
+  if (error instanceof SearchBudgetError) {
+    response.status(429).json({ error: { code: "SEARCH_ALLOWANCE_EXHAUSTED", message: error.message } }); return;
+  }
+  if (error instanceof HunterError) {
+    const status = ["RATE_LIMITED", "LIMIT_REACHED"].includes(error.code) ? 429 : error.code === "INVALID_QUERY" ? 400 : error.code === "INVALID_RESPONSE" ? 502 : 503;
+    response.status(status).json({ error: { code: error.code, message: error.message } }); return;
+  }
   if (error && typeof error === "object" && "code" in error) {
     if (error.code === "P2002") {
       response.status(409).json({ error: { code: "DUPLICATE", message: "A record with this email or source key already exists.", fields: { email: "This email is already stored." } } });

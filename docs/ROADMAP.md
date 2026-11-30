@@ -21,4 +21,4 @@ Commit after every mini task. After a successful commit and user review, remind 
 
 **Registration update:** Public self-registration is mandatory. OWN01 adds per-user lead ownership, REG01 adds the registration API, and UIREG01 adds the signup screen. User-confirmed login/logout checks are complete; new signup and ownership verification remains pending.
 
-**Current milestone:** User verified Docker/database setup, the integration suite, and login/session/logout flows. Public signup and per-user lead ownership are implemented, with migration, new integration tests, and browser review pending. ICP work is parked at I05 review; external API credentials are still needed for live provider checks.
+**Current milestone:** User verified signup, access isolation, profiles, ICP generation/selection, and a live Hunter discovery call. EX02 company search/review screens, cache reuse, and persistent app allowances are implemented with fake-provider checks; browser/full database regression review is pending. EX03 contact lookup is next.

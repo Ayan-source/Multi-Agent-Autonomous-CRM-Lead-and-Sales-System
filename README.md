@@ -59,7 +59,13 @@ In pgAdmin, choose **Register → Server**. Name it **SalesGenie Docker**, then 
 
 Expand **Databases → salesgenie → Schemas → public → Tables**. CRM tables appear after migrations. The image contains PostgreSQL and the pgvector extension. An upcoming migration will enable pgvector in the same database.
 
+For key troubleshooting, run `npm run hunter:account --prefix backend`. It checks account authentication without displaying account identity or the API key, and changes no app search counters. Restart the backend after editing environment settings.
+
 ## Check the code
+
+Company research is available inside a saved profile after selecting an ICP. **Find companies** reuses matching fresh results or performs a bounded live request; **Refresh from Hunter** explicitly requests new data. Review a suggestion and choose **Save company**, then open `/companies` to revisit reviewed companies. These are company records, not imported contacts.
+
+Search results are cached for 24 hours (one hour for empty results). Page reloads and saved-result reads never invoke Hunter. The app's shared search-attempt caps default to 20/month, 5/day, and 3/day per user. They are separate from Hunter's actual account balance; settings are documented in `backend/.env.example`. Automated tests use fake providers and do not consume Hunter allowance.
 
 For the EX01 manual Hunter check, put `HUNTER_API_KEY` and `HUNTER_CHECK_PROFILE_ID` in `backend/.env`. Copy the profile UUID from a saved profile URL and select an ICP on that profile first.
 

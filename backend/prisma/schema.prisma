@@ -19,6 +19,8 @@ model User {
   businessProfiles BusinessProfile[]
   leads Lead[]
   companySearches CompanySearch[]
+  prospects Prospect[]
+  discoveryUsage DiscoveryUsage[]
 
   @@map("users")
 }
@@ -97,6 +99,7 @@ model Activity {
 }
 
 model BusinessProfile {
+  companySearches CompanySearch[]
   icps Icp[]
   selectedIcpId String? @map("selected_icp_id") @db.Uuid
   id String @id @default(uuid()) @db.Uuid
@@ -114,6 +117,7 @@ model BusinessProfile {
 }
 
 model Icp {
+  companySearches CompanySearch[]
   id String @id @default(uuid()) @db.Uuid
   profileId String @map("profile_id") @db.Uuid
   profile BusinessProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
@@ -127,6 +131,15 @@ model Icp {
 }
 
 model CompanySearch {
+  profileId String? @map("profile_id") @db.Uuid
+  profile BusinessProfile? @relation(fields: [profileId], references: [id], onDelete: SetNull)
+  icpId String? @map("icp_id") @db.Uuid
+  icp Icp? @relation(fields: [icpId], references: [id], onDelete: SetNull)
+  criteriaHash String? @map("criteria_hash") @db.Char(64)
+  requestLimit Int? @map("request_limit")
+  expiresAt DateTime? @map("expires_at") @db.Timestamptz(3)
+  prospects Prospect[]
+  usage DiscoveryUsage?
   id String @id @default(uuid()) @db.Uuid
   ownerId String @map("owner_id") @db.Uuid
   owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
@@ -136,5 +149,36 @@ model CompanySearch {
   retrievedAt DateTime @map("retrieved_at") @db.Timestamptz(3)
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   @@index([ownerId, createdAt])
+  @@index([ownerId, criteriaHash, expiresAt])
   @@map("company_searches")
+}
+
+model Prospect {
+  id String @id @default(uuid()) @db.Uuid
+  ownerId String @map("owner_id") @db.Uuid
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  sourceSearchId String? @map("source_search_id") @db.Uuid
+  sourceSearch CompanySearch? @relation(fields: [sourceSearchId], references: [id], onDelete: SetNull)
+  domain String
+  name String?
+  provider String @default("hunter")
+  sourceEvidence Json @map("source_evidence")
+  retrievedAt DateTime @map("retrieved_at") @db.Timestamptz(3)
+  reviewedAt DateTime @default(now()) @map("reviewed_at") @db.Timestamptz(3)
+  @@unique([ownerId, domain])
+  @@index([ownerId, reviewedAt])
+  @@map("prospects")
+}
+
+model DiscoveryUsage {
+  id String @id @default(uuid()) @db.Uuid
+  ownerId String @map("owner_id") @db.Uuid
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  searchId String? @unique @map("search_id") @db.Uuid
+  search CompanySearch? @relation(fields: [searchId], references: [id], onDelete: SetNull)
+  status String @default("reserved")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  @@index([createdAt])
+  @@index([ownerId, createdAt])
+  @@map("discovery_usage")
 }

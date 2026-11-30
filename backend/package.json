@@ -21,7 +21,8 @@
     "db:seed:preview": "node --experimental-strip-types src/db-seed.ts --dry-run",
     "test:db": "npm run build && node dist/src/test-db.js",
     "auth:seed": "node --experimental-strip-types src/auth-seed.ts",
-    "hunter:check": "node --experimental-strip-types src/hunter-check.ts"
+    "hunter:check": "node --experimental-strip-types src/hunter-check.ts",
+    "hunter:account": "node --experimental-strip-types src/hunter-account-check.ts"
   },
   "engines": {
     "node": ">=22.12"

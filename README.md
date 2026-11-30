@@ -61,6 +61,15 @@ Expand **Databases → salesgenie → Schemas → public → Tables**. CRM table
 
 ## Check the code
 
+For the EX01 manual Hunter check, put `HUNTER_API_KEY` and `HUNTER_CHECK_PROFILE_ID` in `backend/.env`. Copy the profile UUID from a saved profile URL and select an ICP on that profile first.
+
+```powershell
+npm run db:migrate --prefix backend
+npm run hunter:check --prefix backend
+```
+
+This makes one real company-discovery request with limit 1 and stores evidence in `company_searches`; it does not import CRM leads. Hunter account access and limits still need live verification. Automated checks use fixed responses and require no API key. The company-search screen is the next task, EX02.
+
 Apply the prepared migrations with PostgreSQL running:
 
 ```powershell

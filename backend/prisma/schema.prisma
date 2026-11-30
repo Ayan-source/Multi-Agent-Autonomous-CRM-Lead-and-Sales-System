@@ -18,6 +18,7 @@ model User {
   sessions     Session[]
   businessProfiles BusinessProfile[]
   leads Lead[]
+  companySearches CompanySearch[]
 
   @@map("users")
 }
@@ -123,4 +124,17 @@ model Icp {
   @@unique([id, profileId])
   @@index([profileId, createdAt])
   @@map("icps")
+}
+
+model CompanySearch {
+  id String @id @default(uuid()) @db.Uuid
+  ownerId String @map("owner_id") @db.Uuid
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  provider String @default("hunter")
+  criteria Json
+  evidence Json
+  retrievedAt DateTime @map("retrieved_at") @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  @@index([ownerId, createdAt])
+  @@map("company_searches")
 }

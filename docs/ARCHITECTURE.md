@@ -2,6 +2,10 @@
 
 ## Current implementation
 
+EX01 adds a Hunter Discover client behind a small interface with injected HTTP transport for tests. It supports a natural-language query or bounded industry, ISO-country, and headcount filters, uses header authentication, disallows redirects, bounds response size/time, and caps requests. Returned domain/name evidence and applied filters are normalized; missing company attributes remain unknown. Raw provider request parameters and credentials are not persisted. Provider errors produce static safe messages.
+
+`company_searches` stores criteria, safe result snapshots, and retrieval times under the acting user, separately from reviewed CRM companies/leads. The `hunter:check` command reads a chosen profile and its selected validated ICP, makes one live request with limit 1, and records evidence without importing contacts. Its profile ID and key are local settings. Live provider verification remains pending; no model-selected tool calling is claimed until G04. EX02 will add authenticated search/review routes and a frontend screen.
+
 The backend uses separate layers for every feature:
 
 | Folder | Responsibility | Example |

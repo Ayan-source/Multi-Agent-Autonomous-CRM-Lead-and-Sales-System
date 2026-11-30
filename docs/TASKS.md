@@ -902,17 +902,27 @@ Review `backend/test/icp.test.ts`. Structural and target checks do not prove tha
 
 **Commit checkpoints:** Review/stage this task's files, then use `git commit -m "I03: add bounded LangChain Groq adapter"`, `git commit -m "I04: add grounded ICP prompt"`, and `git commit -m "I05: validate structured ICP output"` for the respective changes. Push manually with `git push` after successful checks and review. The agent cannot currently write `.git/index.lock`.
 
-### I06: Generate and manage ICP versions [ ]
+### I06: Generate and manage ICP versions [x]
 
-**User verified normal generation, persistence, selection, and refresh.** Dedicated automated version-order/model-failure coverage remains pending.
+**User verified normal generation, persistence, selection, and refresh.** Dedicated version-order, ownership, missing-model, malformed-output, provider-failure, and concurrent-request checks also passed against PostgreSQL with all synthetic data rolled back and no Groq calls.
 
 - [x] Migrate `icps` linked to a profile.
 - [x] Add `POST /api/business-profiles/:profileId/icps` using I03-I05.
 - [x] Add `GET /api/business-profiles/:profileId/icps` and a selection action.
 - [x] Define the selection route as `PATCH /api/business-profiles/:profileId/selected-icp` with an `icpId`; verify that the ICP belongs to that profile.
-- [ ] Test version order, selected version, and model failure.
+- [x] Test version order, selected version, model failure, ownership, and overlapping requests.
 
 **Acceptance:** Downstream matching uses the selected validated version.
+
+**Commands after I06:**
+
+```powershell
+docker compose --profile test up -d --wait db-test
+npm run test:db --prefix backend
+docker compose stop db-test
+```
+
+The ICP checks live in `backend/test/database/icp.test.ts` and the shared `backend/test/helpers/icp-checks.ts`. After review, stage this task and commit with `git commit -m "I06: verify ICP version selection and failure handling"`; push manually with `git push`.
 
 ### UI09: ICP generation and selection [ ]
 
@@ -947,15 +957,37 @@ npm run build --prefix frontend
 
 **External tools:** Use Hunter as the primary provider for company discovery, business contact lookup, and email verification. Confirm available filters, API permissions, and free credits with the actual account before implementation. Tavily remains optional for additional web research. Provider records require review before saving to the CRM, with absent fields preserved as unknown.
 
-### EX01: External company search service [ ]
+### EX01: External company search service [x]
 
-- [ ] Add a Hunter adapter using a server-side `HUNTER_API_KEY` and verify account access with a small real request.
-- [ ] Implement `searchCompanies(criteria, limit)` using supported Hunter Discover filters, with validated inputs, bounded results, timeout, and request limits.
-- [ ] Return company suggestions with provider IDs, company domains, available evidence, and retrieval time. Preserve unknown fields.
-- [ ] Store search evidence separately from confirmed lead data and deduplicate suggestions by company domain when available.
-- [ ] Use fixed provider responses in automated checks and verify one real search with a configured key.
+- [x] Add a Hunter Discover adapter using a server-side key in a request header; never put the key in query URLs or stored evidence.
+- [x] Implement validated query/industry/country/headcount criteria, a 1-25 result limit, response-size and timeout bounds, request limits, and zero automatic retries.
+- [x] Map domain-based provider identity, company names, safe evidence, applied filters, and retrieval times. Unknown attributes remain null.
+- [x] Store owner-scoped search snapshots in `company_searches`, separately from reviewed CRM records; deduplicate suggestions by domain.
+- [x] Apply the evidence migration; pass 47 regular tests and rollback-based PostgreSQL evidence checks with fixed provider responses.
+- [x] Verify actual Hunter account access and one real search with a configured key (user confirmed successful request and saved evidence).
 
 **Acceptance:** A real API request returns traceable company suggestions. Missing credentials, rate limits, and provider errors produce clear results.
+
+**Your setup:** Add `HUNTER_API_KEY` to `backend/.env`. Set `HUNTER_CHECK_PROFILE_ID` to the UUID from a saved business profile's URL, then select an ICP on that profile. Do not paste the key in chat or commit `.env`.
+
+```env
+HUNTER_API_KEY=your_actual_hunter_key
+HUNTER_CHECK_PROFILE_ID=your_saved_profile_uuid
+```
+
+**Commands after EX01 (repository root):**
+
+```powershell
+npm test --prefix backend
+npm run db:migrate --prefix backend
+npm run hunter:check --prefix backend
+```
+
+`hunter:check` makes one real Discover request from the selected ICP with limit 1 and saves the result as owner-scoped evidence. It does not import CRM contacts/companies. An empty result is valid. The command reports missing configuration, rejected credentials, unavailable Discover access, provider limits, and failures safely. The development migration has already been applied in this workspace; `db:migrate` is safe to rerun.
+
+Files: `integrations/hunter-discover.ts` (provider request/mapping), `validators/company-search.validation.ts` (input rules), `services/company-search.service.ts` (owned evidence storage), and `hunter-check.ts` (manual live check). The [Hunter API reference](https://hunter.io/api-documentation#discover) defines the endpoint and supported filters. Account permissions and limits require confirmation with the actual account. Natural-language criteria use Hunter's documented query support; returned filters are retained rather than assuming every target was applied.
+
+**Optional isolated regression:** Start `db-test`, run `npm run test:db --prefix backend`, then stop it. Discovery tests use fake provider responses. After successful live verification/review, stage this task and commit with `git commit -m "EX01: add Hunter company discovery and evidence storage"`; push manually with `git push`.
 
 ### EX02: Company research route and screen [ ]
 

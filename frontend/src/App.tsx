@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { BrowserRouter, Link, Route, Routes } from "react-router-dom";
 import { checkApiHealth } from "./api/client";
 import { AccountControl, AuthProvider, Login, Register, Protected } from "./Auth";
-import { Leads, NewLead, LeadDetail, NewProfile, SavedProfile } from "./Crm";
+import { Leads, NewLead, LeadDetail, NewProfile, SavedProfile, BusinessProfiles } from "./Crm";
 
 type ConnectionState = "checking" | "connected" | "offline";
 
@@ -67,7 +67,7 @@ function Workspace() {
         <div className="mb-3 ml-[10px] text-[10px] font-bold tracking-[.13em] text-[#91a29a] max-[620px]:hidden">WORKSPACE</div>
         <nav className="max-[620px]:flex">
           <Link className="block rounded-lg px-3 py-3 text-sm text-white hover:bg-[#29403b]" to="/leads">Leads</Link>
-          <Link className="block rounded-lg px-3 py-3 text-sm text-white hover:bg-[#29403b]" to="/business-profiles/new">Business profile</Link>
+          <Link className="block rounded-lg px-3 py-3 text-sm text-white hover:bg-[#29403b]" to="/business-profiles">Business profiles</Link>
           <Link className="flex min-h-[43px] items-center gap-3 rounded-lg bg-[#29403b] px-3 text-[13px] font-semibold text-[#fffefa] max-[620px]:min-h-[34px] max-[620px]:px-[10px] max-[620px]:text-xs" to="/" aria-current="page">
             <span className="size-[7px] rounded-full border border-[#a5c6b4] bg-[#a5c6b4]" aria-hidden="true" />
             Overview
@@ -177,7 +177,9 @@ export default function App() {
         <Route path="/leads/new" element={<Protected><NewLead /></Protected>} />
         <Route path="/leads/:leadId" element={<Protected><LeadDetail /></Protected>} />
         <Route path="/business-profiles/new" element={<Protected><NewProfile /></Protected>} />
+        <Route path="/business-profiles" element={<Protected><BusinessProfiles /></Protected>} />
         <Route path="/business-profiles/:profileId" element={<Protected><SavedProfile /></Protected>} />
+        <Route path="/business-profiles/:profileId/edit" element={<Protected><NewProfile /></Protected>} />
         <Route path="*" element={<MissingPage />} />
       </Routes>
       </AuthProvider>

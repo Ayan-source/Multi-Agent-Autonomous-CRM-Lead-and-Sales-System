@@ -8,6 +8,8 @@ The primary user is a sales manager who enters a business profile, reviews propo
 
 Deliver frontend screens incrementally with the corresponding backend features so the user can test each flow in the browser before development continues. Use a minimal, polished CRM interface with clear typography, restrained color, and accessible forms, tables, and navigation. Each UI task must state the browser steps and expected result for user review.
 
+A user may save multiple business profiles for different products or campaigns. Each profile has its own ICP versions and selection; all profiles remain private to their owner.
+
 ## Product scope
 
 ### Required capabilities

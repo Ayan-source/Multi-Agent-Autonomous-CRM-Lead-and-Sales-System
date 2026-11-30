@@ -67,6 +67,22 @@ npm run dev --prefix backend
 
 Check `backend/src/routes/auth.routes.ts` ? `backend/src/controllers/auth.controller.ts` ? `backend/src/services/auth.service.ts`. After review, stage the refactor and run `git commit -m "RF01: separate backend routes controllers services and middleware"`; push manually with `git push`.
 
+## OR01: Local frontend origin fix [x]
+
+- [x] Allow the exact localhost:5173 and 127.0.0.1:5173 origins when APP_ORIGIN is unset in development.
+- [x] Keep explicit APP_ORIGIN and production checks restricted; reject unknown or missing origins.
+- [x] Pass 41 regular tests and HTTP origin smoke checks.
+- [x] User verifies sign-in after restarting the backend (confirmed by user).
+
+**Commands after OR01:**
+
+```powershell
+# Stop the running backend with Ctrl+C, then restart it:
+npm run dev --prefix backend
+```
+
+Open http://127.0.0.1:5173/login or http://localhost:5173/login. If APP_ORIGIN is explicitly set in backend/.env, use that exact browser origin without a trailing slash. After verification, stage this task and run `git commit -m "OR01: fix default local frontend origin handling"`, then push manually with `git push`.
+
 ## Phase 0: Project and dataset audit
 
 **Goal:** Know what was supplied and which data can be used.
@@ -466,7 +482,7 @@ npm run build --prefix frontend
 - [x] Filter list, detail, creation, and updates by the authenticated user; reject injected owner IDs.
 - [x] Preserve existing unowned fixtures without exposing them through user lead routes.
 - [x] Add integration tests for cross-user read/edit denial and the same email in two users' CRMs.
-- [x] Apply the ownership migration (confirmed by user during signup verification).
+- [x] Apply the ownership migration to development PostgreSQL (applied and verified directly during lead-creation troubleshooting).
 - [x] Run the updated integration suite for registration and per-user lead isolation (all tests passed, confirmed by user).
 
 **Acceptance:** User B cannot list, read, or edit user A's leads. Both users can independently save the same contact email. Duplicate emails within one account return 409.
@@ -546,14 +562,14 @@ npm run test:db --prefix backend
 
 **Commit checkpoint:** Review `git diff`, stage this task's files, and run `git commit -m "D06: implement lead pagination"`. Push with `git push` after review and successful checks.
 
-### UI04: Lead list [ ]
+### UI04: Lead list [x]
 
 - [x] Build `/leads` with a compact table using the list route and pagination.
 - [x] Show loading, empty, and failed-request states without fake records.
 
 **Acceptance / Your browser test:** Sign in and open Leads. Confirm your own saved records and page limits; a newly registered account should show an empty state. Unowned seed records are not shared between users.
 
-- [ ] Complete browser verification (deferred by user).
+- [x] Complete browser verification (confirmed by user).
 
 **Commands after UI04 (repository root):**
 
@@ -588,14 +604,14 @@ npm run test:db --prefix backend
 
 **Commit checkpoint:** Review `git diff`, stage this task's files, and run `git commit -m "D07: implement lead detail route"`. Push with `git push` after review and successful checks.
 
-### UI05: Lead details [ ]
+### UI05: Lead details [x]
 
 - [x] Link each lead row to `/leads/:leadId`.
 - [x] Show company, provider, known contact fields, and source evidence. Mark absent values as unknown and handle 404.
 
 **Acceptance / Your browser test:** Open a lead and compare it with the list. Open an unknown ID and confirm a useful missing-lead message.
 
-- [ ] Complete browser verification (deferred by user).
+- [x] Complete browser verification (confirmed by user).
 
 **Commands after UI05 (repository root):**
 
@@ -630,14 +646,14 @@ npm run test:db --prefix backend
 
 **Commit checkpoint:** Review `git diff`, stage this task's files, and run `git commit -m "D08: implement manual lead creation"`. Push with `git push` after review and successful checks.
 
-### UI06: Create lead form [ ]
+### UI06: Create lead form [x]
 
 - [x] Add a New lead form using the create route.
 - [x] Show field errors and duplicate handling; return to the saved record on success.
 
 **Acceptance / Your browser test:** Create a synthetic lead, try an invalid email, then repeat the same email. Confirm only one valid record is stored.
 
-- [ ] Complete browser verification (deferred by user).
+- [x] Complete browser verification (confirmed by user).
 
 **Commands after UI06 (repository root):**
 
@@ -672,14 +688,14 @@ npm run test:db --prefix backend
 
 **Commit checkpoint:** Review `git diff`, stage this task's files, and run `git commit -m "D09: implement validated lead editing"`. Push with `git push` after review and successful checks.
 
-### UI07: Edit lead form [ ]
+### UI07: Edit lead form [x]
 
 - [x] Add edit controls for allowed fields using the patch route.
 - [x] Preserve unsaved input when validation fails and refresh the saved record.
 
 **Acceptance / Your browser test:** Edit a job title and refresh: it persists. Submit invalid input: show the error without losing the form.
 
-- [ ] Complete browser verification (deferred by user).
+- [x] Complete browser verification (confirmed by user).
 
 **Commands after UI07 (repository root):**
 
@@ -760,7 +776,7 @@ npm run check --prefix backend
 ### I02: Save and read profiles [x]
 
 - [x] Migrate `business_profiles` with owner ID and timestamps.
-- [x] Add `POST /api/business-profiles` and `GET /api/business-profiles/:profileId`.
+- [x] Add `POST /api/business-profiles`, paginated `GET /api/business-profiles`, and `GET /api/business-profiles/:profileId`.
 - [x] Add tests for owner access, validation, and unknown ID.
 
 **Acceptance:** A signed-in manager can revisit a saved profile.
@@ -780,14 +796,18 @@ npm run db:migrate --prefix backend
 
 **Commit checkpoint:** Review `git diff`, stage this task's files, and run `git commit -m "I02: implement owned business profile storage"`. Push with `git push` after review and successful checks.
 
-### UI08: Business profile form [ ]
+### UI08: Business profile form [x]
+
+**Profile navigation fix:** The Business profiles navigation now opens `/business-profiles`, listing only the signed-in user's saved profiles. New profile opens a blank creation form; saving redirects to the saved profile URL.
 
 - [x] Build profile creation and saved profile views using the profile routes.
+- [x] Add a paginated saved-profile list and links back to saved records; keep New profile as a separate action.
+- [x] Verify stored fields, repeated reads, profile listing, and owner isolation against the live database using read-only checks.
 - [x] Show field validation and save/error states.
 
-**Acceptance / Your browser test:** Submit an empty profile, then save a valid synthetic business. Refresh and confirm the saved description and targets.
+**Acceptance / Your browser test:** Submit an empty profile, then save a valid synthetic business. Refresh the saved profile URL and confirm the description and targets. Navigate to Leads, then Business profiles, and reopen the saved entry. New profile should open a separate empty form.
 
-- [ ] Complete browser verification (deferred by user).
+- [x] Complete browser verification (confirmed by user).
 
 **Commands after UI08 (repository root):**
 
@@ -801,13 +821,34 @@ npm run dev --prefix frontend # terminal 2
 
 **Commit checkpoint:** Review `git diff`, stage this task's files, and run `git commit -m "UI08: implement business profile screens"`. Push with `git push` after review and successful checks.
 
+### BP01: Edit and delete owned business profiles [x]
+
+- [x] Add owner-filtered PATCH and DELETE routes through separate controllers and services.
+- [x] Validate full edit input and reject cross-user edits/deletes with 404.
+- [x] Retain ICP versions after edits, clear the selected ICP, and cascade ICP deletion with profile deletion.
+- [x] Add a prefilled edit screen and confirmed delete controls on the list and detail pages; support empty 204 responses.
+- [x] Pass live HTTP checks using temporary transaction data that was fully rolled back; backend type check and frontend build pass.
+- [x] User browser verification.
+
+**Commands after BP01:**
+
+```powershell
+npm run dev --prefix backend  # terminal 1
+npm run dev --prefix frontend # terminal 2
+# Optional database regression rerun, with db-test running:
+npm run test:db --prefix backend
+```
+
+**Your browser test:** Open http://127.0.0.1:5173/business-profiles. Edit a disposable profile, save it, and refresh to verify the changes. Existing ICP versions should remain but none should stay selected after an edit. Cancel one delete confirmation to keep the record, then delete the disposable profile and confirm it disappears. Deletion also removes its ICP versions. No migration is needed. After review, stage the task and run `git commit -m "BP01: add business profile editing and deletion"`, then push manually with `git push`.
+
 ### I03: LangChain model adapter [ ]
 
 - [x] Install `@langchain/core` and `@langchain/groq`; add a Groq adapter using `GROQ_API_KEY` and `GROQ_MODEL`.
 - [x] Create one model-calling function behind an interface.
 - [x] Inject a fake model for tests; do not call a paid API during tests.
 - [x] Set a 20-second outer timeout, 18-second provider timeout, 2,000 output-token limit, 16,000-character response limit, and zero automatic provider retries.
-- [ ] Verify a real call with the user's Groq account and review the account's model availability and limits.
+- [x] Verify a real call with the user's Groq account and available model (confirmed by user).
+- [ ] Record the account-specific provider limits.
 
 **Acceptance:** A fixed fake response can be returned without provider credentials.
 
@@ -823,13 +864,13 @@ npm run dev --prefix backend
 
 Account limits vary by model and account; check [Groq limits](https://console.groq.com/docs/rate-limits) and [available models](https://console.groq.com/docs/models). Missing configuration returns a clear 503 when generation is requested; other application features remain usable. The [LangChain adapter reference](https://reference.langchain.com/javascript/langchain-groq) describes the installed integration. LangGraph is also installed but no workflow has been implemented.
 
-### I04: ICP prompt [ ]
+### I04: ICP prompt [x]
 
 - [x] Build a prompt from a validated profile.
 - [x] Ask for target industries, regions, size, job roles, rationale, and unknowns.
 - [x] Instruct the model to use supplied facts and mark uncertainty; treat embedded profile instructions as untrusted data.
 - [x] Test that the prompt contains profile facts and no extra configuration fields or secrets.
-- [ ] User review of the prompt and automated check results.
+- [x] User review of the prompt and automated check results.
 
 **Acceptance:** The prompt does not invent company facts before the model is called.
 
@@ -840,12 +881,12 @@ npm test --prefix backend
 Get-Content backend/src/services/ai/icp.ts
 ```
 
-### I05: Structured ICP output [ ]
+### I05: Structured ICP output [x]
 
 - [x] Define and validate the model's JSON output schema.
 - [x] Reject malformed output, extra fields, unsupported industries/regions, and changed company-size targets; require explicit unknowns.
 - [x] Return prompt/model versions with each validated result, ready for I06 persistence.
-- [ ] User review of valid/invalid model-output checks. Database persistence belongs to I06.
+- [x] User review of valid/invalid model-output checks. Database persistence belongs to I06.
 
 **Acceptance:** Bad model output cannot enter CRM state.
 
@@ -857,28 +898,32 @@ npm run check --prefix backend
 npm run build --prefix frontend
 ```
 
-Review `backend/test/icp.test.ts`. Structural and target checks do not prove that free-text rationale is factually correct; generated rationale and suggested roles still require human review. **Current stop: I05, awaiting user verification.**
+Review `backend/test/icp.test.ts`. Structural and target checks do not prove that free-text rationale is factually correct; generated rationale and suggested roles still require human review. **User confirmed real ICP generation, selection, and refresh.**
 
 **Commit checkpoints:** Review/stage this task's files, then use `git commit -m "I03: add bounded LangChain Groq adapter"`, `git commit -m "I04: add grounded ICP prompt"`, and `git commit -m "I05: validate structured ICP output"` for the respective changes. Push manually with `git push` after successful checks and review. The agent cannot currently write `.git/index.lock`.
 
 ### I06: Generate and manage ICP versions [ ]
 
-**Started early, retained at the user's request. Not complete or verified; parked until I05 review.** Existing files include `backend/src/routes/icp.routes.ts` and migration `20261129000400_add_icps`. Do not mark acceptance checks complete based on this scaffold.
+**User verified normal generation, persistence, selection, and refresh.** Dedicated automated version-order/model-failure coverage remains pending.
 
-- [ ] Migrate `icps` linked to a profile.
-- [ ] Add `POST /api/business-profiles/:profileId/icps` using I03-I05.
-- [ ] Add `GET /api/business-profiles/:profileId/icps` and a selection action.
-- [ ] Define the selection route as `PATCH /api/business-profiles/:profileId/selected-icp` with an `icpId`; verify that the ICP belongs to that profile.
+- [x] Migrate `icps` linked to a profile.
+- [x] Add `POST /api/business-profiles/:profileId/icps` using I03-I05.
+- [x] Add `GET /api/business-profiles/:profileId/icps` and a selection action.
+- [x] Define the selection route as `PATCH /api/business-profiles/:profileId/selected-icp` with an `icpId`; verify that the ICP belongs to that profile.
 - [ ] Test version order, selected version, and model failure.
 
 **Acceptance:** Downstream matching uses the selected validated version.
 
 ### UI09: ICP generation and selection [ ]
 
-**Started early, retained at the user's request. Browser review and I06 persistence checks are pending.**
+**Where to find the control:** Business profiles ? Open profile & ICP ? Generate ICP. The ICP panel is placed above the saved description so long profile text does not hide it. Frontend build passes; user confirmed generation, selection, and persistence after refresh.
 
-- [ ] Add Generate ICP, generation status, version history, and selection controls.
-- [ ] Display rationale, unknowns, and model failures clearly.
+**User verified generation, selection, and refresh. Error-state browser verification remains pending.**
+
+- [x] Add Generate ICP, generation status, version history, and selection controls.
+- [x] Display rationale, unknowns, and model errors through the frontend.
+- [x] User verified successful generation, version selection, and refresh persistence.
+- [ ] Verify a configured model failure in the browser.
 
 **Acceptance / Your browser test:** Generate an ICP from the saved profile, inspect its evidence/unknowns, select a version, and refresh to confirm selection. Check a configured model failure shows an error.
 

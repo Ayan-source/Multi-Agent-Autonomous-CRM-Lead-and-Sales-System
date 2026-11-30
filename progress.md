@@ -24,11 +24,23 @@
 | DB02 | User confirmed all live database integration tests passed. |
 | AU01 | User/session storage, expiry, deletion, and cascade checks passed in the live integration suite. |
 | AU02-AU06 / UI01-UI03 | User confirmed account setup, login, session restoration, logout, and protection work. |
-| D06-D10 / UI04-UI07 | Backend integration checks passed; lead screen browser review is next. |
-| I01-I02 / UI08 | Profile validation/storage checks passed; profile screen browser review pending. |
-| I03-I05 | Added bounded LangChain Groq adapter, ICP prompt, and strict JSON validation. 37 regular tests and frontend build pass. Live Groq review pending. |
-| Later code | I06/UI09 and L01/L03 started early and retained; completion/review pending. |
+| D06-D10 / UI04-UI07 | Backend checks passed; user verified lead list, details, create, edit, and duplicate handling. |
+| I01-I02 / UI08 | Profile backend checks passed; user verified profile creation, saved values, and navigation. |
+| I03-I05 | User verified real Groq ICP generation; prompt and JSON checks pass. Provider limits still to record. |
+| I06 / UI09 | Normal flow verified by user; dedicated version/failure checks pending. L01/L03 remain started, not complete. |
 | RF01 | Split backend layers; 37 regular tests passed and user confirmed the updated DB regression suite passes. |
 | OWN01 / REG01 / UIREG01 | User verified signup/login and migration; all updated database integration tests passed. |
 
-**Next:** UI04-UI07 lead screen verification, then UI08 business profile review and the I03-I05 model checkpoint.
+| OR01 | Local origin fix verified by user; 41 regular tests pass. |
+
+| Lead creation fix | Applied development ownership migration; insert check and user browser retry passed. |
+
+| Profile navigation | Saved-profile listing and persistence verified by user; API ownership checks pass. |
+
+| Profile decision | Keep multiple profiles per user for different products/campaigns; no one-profile restriction applied. |
+
+| ICP navigation | User verified generation, version selection, and persistence after refresh. |
+
+| BP01 | User verified profile editing and deletion; live rollback-based HTTP checks and builds pass. |
+
+**Next:** Finish ICP version/failure checks; Hunter discovery requires local HUNTER_API_KEY and account access.

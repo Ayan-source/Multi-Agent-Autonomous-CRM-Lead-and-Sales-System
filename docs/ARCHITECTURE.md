@@ -96,3 +96,9 @@ The application schema follows API-sourced company and contact records. Company 
 - Tests use deterministic fixtures and mocked LLM/external adapters; evaluation reports identify simulated data.
 
 Architecture is planned unless marked as current above. See [PRD.md](PRD.md) for required behavior and [TASKS.md](TASKS.md) for the order of implementation.
+
+Local origin handling: when `APP_ORIGIN` is unset outside production, writes accept exactly `http://127.0.0.1:5173` or `http://localhost:5173`. An explicit `APP_ORIGIN` remains an exact match. Production does not receive the localhost fallback. Missing and unrelated origins remain blocked.
+
+Business profile navigation opens `/business-profiles`, backed by the owner-filtered, paginated list API. `/business-profiles/new` is explicitly a creation form; saved profiles are reopened by their persisted IDs. Detail refresh loads from PostgreSQL rather than relying on form state.
+
+Profile editing uses owner-filtered PATCH `/api/business-profiles/:profileId` with full profile validation. Edits retain ICP history and clear the selected ICP. DELETE on the same path requires ownership and removes that profile and its ICPs through the existing database cascade; the UI requests explicit confirmation. Editing is available at `/business-profiles/:profileId/edit`.

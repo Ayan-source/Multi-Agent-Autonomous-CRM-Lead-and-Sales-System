@@ -1,24 +1,22 @@
-# SalesGenie AI — Roadmap
+﻿# SalesGenie AI — Roadmap
 
-This page tracks phases and status. [TASKS.md](TASKS.md) contains small, independently verifiable tasks. The user deferred browser reviews and authorized sequential implementation while away. Run automated checks, cross off completed implementation, and leave unperformed reviews and blocked commands pending. Continue independent work when a dependency is blocked.
+Implementation proceeds sequentially; completed code is checked off separately from pending user/browser/live acceptance in [TASKS.md](TASKS.md). The user has authorized finishing independent work while away. Hunter/Groq are mocked in automated tests; live requests remain explicit. If a required environment command is blocked, provide its exact command and wait. Git commits/pushes remain manual unless specifically requested.
 
-Git operations and GitHub commands are deferred until the user asks. If another required command is blocked, stop and give the user the exact command before continuing dependent work. No live Hunter/Groq requests are made during agent tests; use mocked providers.
+| Phase | Outcome | Current status |
+| --- | --- | --- |
+| 0. Audit | Proposal requirements and isolated evaluation mapping. | Implemented; raw dataset permission remains unconfirmed. |
+| 1. Foundation | Separate Express and React npm apps, validation, errors and health checks. | Implemented and tested. |
+| 2. Data, access and CRM | Docker/PostgreSQL, Prisma migrations, sessions, public registration and owned CRM. | Implemented and tested; earlier user/deferred review status remains in TASKS.md. |
+| 3. Business and ICP | Multiple profiles, structured model-generated ICP versions and selection. | Implemented; remaining live/browser acceptance pending. |
+| 4. Discovery and qualification | Hunter discovery/contacts/verification, fit rules, evidence and review. | Implemented; mocked checks pass; deferred live/browser reviews pending. |
+| 5. Retrieval and memory | Versioned product sources, local MiniLM indexing, pgvector search and grounding. | Implemented; cached-model readiness previously verified; browser acceptance pending. |
+| 6. Workflow orchestration | Shared state, validated tools, persistent checkpoints, worker and owned run APIs/UI. | Implemented; graph/restart/database checks pass. |
+| 7. Outreach and replies | Sourced drafts, saved approval, simulated contact/replies, opt-out and CRM updates. | Implemented; full-flow mocked PostgreSQL checks pass. |
+| 8. Dashboard and design | Activity timeline, real summary counts and approved Studio React design with both themes. | Implemented; production build and 26 server-render checks pass; browser review pending. |
+| 9. Evaluation and delivery | Offline metrics/rubric, security review, CI, repeatable demo, report and PowerPoint. | Tooling and documents prepared; real evaluation, rehearsal, Office review and hosted CI confirmation pending. |
 
-**Reviewed development order:** F04 -> F05 -> C02 (React frontend and visual foundation) -> DB01 (Docker database) -> D03-D05 -> DB02 (isolated database tests) -> authentication routes with UI01-UI03 -> OWN01/REG01/UIREG01 (user isolation and public signup) -> protected lead routes with UI04-UI07 -> phases 3-9. Add profile/ICP screens in phase 3, candidate/qualification/review screens in phase 4, a RAG preview in phase 5, workflow controls in phase 6, and draft/reply screens in phase 7. Phase 8 adds the final dashboard, activity timeline, and visual polish. Every UI task has an explicit user browser test in TASKS.md. Express and React keep their normal npm workflow. LangGraph gains outreach, response, and CRM nodes in O06-O08. GitHub automated checks are E04.
+**Verified checkpoint:** 124 regular backend tests, 28 isolated database tests, frontend production build and 13 screens rendered in two themes pass. Extended outreach/reporting assertions pass independently. No live Hunter/Groq calls were made during this work. Exact commands and evidence are in `docs/deliverables/verification.json`.
 
-| Phase | Outcome | Status | Key dependency |
-| --- | --- | --- | --- |
-| 0. Audit | Inspect proposals and evaluation dataset, and define its evaluation mapper. | Complete | Dataset license still unconfirmed |
-| 1. Foundation | Runnable API, React shell, basic visual styles, and development checks. | Complete | C02 committed |
-| 2. Data, access, and CRM API | Docker PostgreSQL, isolated tests, registration/login/logout screens and user-owned lead CRUD screens. | In progress | Docker engine for DB01 verification |
-| 3. Business profile and ICP | Accept profile and generate validated ICP. | Implemented; remaining checks in TASKS.md | CRM foundation and configured Groq access |
-| 4. Discovery and qualification | Fetch companies/contacts, compare fit, save qualifications and resolve uncertainty. | EX01-EX04 and L01-L06 code/checks pass; UI10-UI12 browser reviews pending | Deferred user review |
-| 5. Retrieval and memory | Retrieve relevant business facts for grounded generation. | R01-R03 complete; preparation UI browser review pending | R04 semantic retrieval and UI13 search are next |
-| 6. Workflow orchestration | Connect steps with shared state and review routing. | Planned | Tested individual steps |
-| 7. Outreach and replies | Draft messages, simulate responses, enforce opt-outs. | Planned | Qualification, retrieval, review flow |
-| 8. Dashboard and polish | Add activity timeline, summary dashboard, and polish the screens built earlier. | Planned | Existing feature screens, CRM records, and workflow events |
-| 9. Evaluation and final demo | Measure quality, reliability, cost, and baseline results; rehearse a reproducible demo and decide deployment. | Planned | Working end-to-end flow |
+**Remaining human checkpoints:** confirm permitted dataset use; independently label and measure real held-out contacts; rate drafts; seed a registered demo account; rehearse browser/keyboard/mobile and optional live model behavior; review Word/PowerPoint formatting; confirm GitHub Actions after pushing; confirm whether the course needs hosting. These are not checked off by automated tests.
 
-**Registration update:** Public self-registration is mandatory. OWN01 adds per-user lead ownership, REG01 adds the registration API, and UIREG01 adds the signup screen. User-confirmed login/logout checks are complete; new signup and ownership verification remains pending.
-
-**Current milestone:** Matching/scoring, qualifications/reviews, versioned product sources/passages, and the local embedding adapter/vector-indexing API/UI are implemented. All 89 regular tests, 22 database tests, and the frontend build pass; tests use fake providers/embeddings. Transformers.js installation is verified. The revised model download completed successfully; the agent verified real cached offline embeddings with 384-dimensional output. R03 is checked off; UI13b browser review remains pending. Semantic retrieval and LangGraph remain future tasks. Browser reviews and Git stay deferred.
+**Deliverables:** [Project report](PROJECT_REPORT.md), editable DOCX and 17-slide PPTX in `docs/deliverables/`, [evaluation method](EVALUATION.md), [demo guide](DEMO.md), [security review](SECURITY.md), and [deliverables plan](DELIVERABLES.md). The temporary design-preview folder was removed; the approved guide remains `docs/DESIGN_GUIDE.md`.

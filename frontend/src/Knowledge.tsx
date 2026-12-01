@@ -8,7 +8,7 @@ import { KnowledgeSearch } from "./KnowledgeSearch";
 type Profile = { id: string; description: string };
 type Source = { id: string; sourceName: string; version: string; sourceLocation: string; _count: { chunks: number } };
 type Document = Omit<Source, "_count"> & { text: string; chunks: { id: string; position: number; text: string; startOffset: number; endOffset: number }[] };
-const button = "rounded-md bg-brand px-4 py-2 text-sm text-white disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
+const button = "rounded-md bg-brand px-4 py-2 text-sm text-on-brand disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 const input = "mt-2 block w-full rounded-md border border-line bg-canvas p-3 text-sm";
 
 export function Knowledge() {

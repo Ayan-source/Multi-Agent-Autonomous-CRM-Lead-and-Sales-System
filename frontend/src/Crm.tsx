@@ -11,7 +11,7 @@ import { api, ApiError } from "./api/client";
 
 type Lead = { id: string; email: string; contactName: string | null; country: string | null; industry: string | null; jobTitle: string | null; provider: string; sourceEvidence: unknown; verificationStatus: string | null; verifiedAt: string | null; company: { name: string | null; domain: string } | null };
 type Profile = { id: string; description: string; targetIndustries: string[]; regions: string[]; companySize: string; notes: string | null; createdAt: string };
-const button = "inline-block rounded-md bg-brand px-4 py-2 text-sm font-medium text-white disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
+const button = "inline-block rounded-md bg-brand px-4 py-2 text-sm font-medium text-on-brand disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 const input = "mt-2 block w-full rounded-md border border-line bg-canvas p-3 text-sm focus:outline-brand";
 function LoadError({ message, retry }: { message: string; retry: () => void }) {
   return <div role="alert" className="rounded-md border border-danger bg-danger-soft p-4 text-sm text-danger">{message} <button className="ml-3 underline" onClick={retry}>Try again</button></div>;

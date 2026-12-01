@@ -41,3 +41,5 @@ jobs:
       - run: npm run test:ui --prefix frontend
       - run: npm run eval:leads --prefix backend
       - run: npm run demo:seed:preview --prefix backend
+      - run: python scripts/generate-deliverables.py
+      - run: python scripts/validate-deliverables.py

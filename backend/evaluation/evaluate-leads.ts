@@ -7,7 +7,6 @@ import { scoreLead, matchLead, type LeadFacts } from "../src/services/scoring.se
 import { parseIcp, type IcpContent } from "../src/services/ai/icp.ts";
 import { profileInput } from "../src/validators/crm.validation.ts";
 
-const start=performance.now();
 const demoIcp: IcpContent={targetIndustries:["Retail"],regions:["Pakistan"],companySize:"1-50",jobRoles:["Owner"],rationale:"Synthetic offline test",unknowns:["Buying intent unknown"]};
 type Sample={id:string;split:"development"|"held-out";actual:boolean;facts:LeadFacts};
 export function evaluateFit(samples: Sample[], icp: IcpContent, fullPredictions?: Record<string, boolean>) {
@@ -25,6 +24,7 @@ export function evaluateFit(samples: Sample[], icp: IcpContent, fullPredictions?
 }
 function readBounded(file:string) { if(statSync(file).size>10_000_000)throw new Error("Input exceeds 10 MB.");return readFileSync(file,"utf8"); }
 export function runEvaluation(args:string[]) {
+  const start=performance.now();
   const values:Record<string,string>={};
   for(let i=0;i<args.length;i+=2) {if(!["--csv","--labels","--icp","--predictions","--permission"].includes(args[i])||!args[i+1]||values[args[i]])throw new Error("Use --csv PATH --labels PATH --icp PATH --permission confirmed, optionally --predictions PATH.");values[args[i]]=args[i+1];}
   let icp=demoIcp; let samples:Sample[]=[];let rejected=0;
@@ -50,5 +50,6 @@ export function runEvaluation(args:string[]) {
   }
   if(!samples.some(row=>row.split==="development")||!samples.some(row=>row.split==="held-out"))throw new Error("Keep both development and held-out labeled sets.");
   const predictions=values["--predictions"]?JSON.parse(readBounded(values["--predictions"])):undefined;
+  if(values["--predictions"]&&(!predictions||typeof predictions!=="object"||Array.isArray(predictions)))throw new Error("Recorded predictions must be an ID-to-boolean object.");
   return {dataset:values["--csv"]?"reserved-csv-permitted-offline":"synthetic-harness-only",results:evaluateFit(samples,icp,predictions),rejectedRows:rejected,durationMs:Math.round(performance.now()-start),modelCalls:0,providerCalls:0,estimatedProviderCost:0,crmWrites:0,limitations:["Synthetic results validate the harness, not real-world lead quality.","CSV company size is unknown; missing evidence is never invented.","Rule-only and automatic-gate metrics are an ablation, not an LLM evaluation.","Full-flow comparison requires separately recorded decisions on the same labeled IDs.","Hashed IDs are pseudonymous; keep input and label files private."]};
 }

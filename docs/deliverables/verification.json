@@ -1,0 +1,15 @@
+{
+  "recordedDate": "2026-12-01",
+  "scope": "Local automated verification with mocked external providers; not production certification or a real-world quality benchmark.",
+  "backend": {"command": "npm test --prefix backend", "passed": 124, "failed": 0},
+  "database": {"command": "npm run test:db --prefix backend", "status": "passed", "passed": 28, "failed": 0, "testProcessTimeoutSeconds": 180},
+  "fullFlowReporting": {"command": "node --test dist/test/database/outreach.test.js (from backend)", "status": "passed", "scope": "Additional dashboard/timeline and opt-out assertions after the complete suite."},
+  "frontend": {"command": "npm run build --prefix frontend", "status": "passed"},
+  "ui": {"command": "npm run test:ui --prefix frontend", "screens": 13, "themes": 2, "serverRendersPassed": 26, "browserReview": "pending"},
+  "evaluation": {"command": "npm run eval:leads --prefix backend", "dataset": "synthetic-harness-only", "samples": 12, "development": {"samples": 6, "tp": 2, "tn": 4, "fp": 0, "fn": 0}, "heldOut": {"samples": 6, "tp": 2, "tn": 4, "fp": 0, "fn": 0}, "crmWrites": 0, "providerCalls": 0, "realDatasetMetrics": "pending"},
+  "demoSeed": {"previewCommand": "npm run demo:seed:preview --prefix backend", "previewStatus": "passed", "userAccountSeed": "pending user DEMO_OWNER_EMAIL; repeatability tested only in isolated database"},
+  "liveHunterCalls": 0,
+  "liveGroqCalls": 0,
+  "githubActions": "workflow added; hosted result pending push and run",
+  "officeRendering": "pending user Word/PowerPoint review"
+}

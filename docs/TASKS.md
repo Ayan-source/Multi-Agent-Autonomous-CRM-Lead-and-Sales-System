@@ -1363,7 +1363,7 @@ npm run dev --prefix backend
 npm run dev --prefix frontend
 ```
 
-Files: `frontend/src/Knowledge.tsx`, `App.tsx`, and `components/CrmPage.tsx`. Open **Product knowledge** from the CRM navigation. Source saving, listing, passage viewing, and deletion do not call Hunter or a model. Semantic search is still pending R03/R04/UI13.
+Files: `frontend/src/Knowledge.tsx`, `App.tsx`, and `components/CrmPage.tsx`. Open **Product knowledge** from the CRM navigation. Source saving, listing, passage viewing, and deletion do not call Hunter or a model. Semantic search was subsequently implemented in R03/R04/UI13; its user browser review remains pending below.
 
 ### R03: pgvector and embeddings [x]
 
@@ -1893,150 +1893,261 @@ npm run build --prefix frontend
 
 ## Phase 8: Dashboard and final visual polish
 
-**Goal:** Bring together the screens built in earlier phases and verify the complete browser experience.
+**Status:** Implementation and automated checks complete. User browser acceptance remains pending. The user approved the updated Studio HTML direction on 2026-12-01 and authorized applying it to React.
 
+### C01: CRM timeline and summary API [x]
 
+- [x] Add authenticated `GET /api/leads/:leadId/activities`, newest first with bounded pagination.
+- [x] Add owner-scoped `GET /api/dashboard/summary` for fit, contacts, replies, opportunities and review queues.
+- [x] Test private records, distinct contact counts, simulated labels, pagination and rejection of caller-supplied owner queries.
+- [x] Verify real full-flow dashboard totals, timeline event types and opt-out effects with PostgreSQL and mocked providers.
 
+Files: `backend/src/routes/crm-reporting.routes.ts`, `controllers/crm-reporting.controller.ts`, `services/crm-reporting.service.ts`, `backend/test/database/crm-reporting.test.ts`, and extended `outreach.test.ts`.
 
-
-
-
-### C01: CRM timeline and summary API [ ]
-
-- [ ] Add `GET /api/leads/:leadId/activities` in time order.
-- [ ] Add `GET /api/dashboard/summary` for leads, qualified, contacted, replies, opportunities, and review queue.
-- [ ] Test counts against seeded records and simulated activity labels.
-
-**Acceptance:** API counts match stored CRM events.
-### UI18: Lead activity timeline [ ]
-
-- [ ] Show the ordered CRM activity feed on the existing lead detail screen.
-- [ ] Display qualifications, review decisions, simulated contacts, and replies with timestamps.
-
-**Acceptance / Your browser test:** Open a lead used in earlier phases and verify that each stored action appears once in order.
-
-### C06: Dashboard summary [ ]
-
-- [ ] Build `/dashboard` with real funnel totals and links to leads, workflows, and review items.
-- [ ] Show simulation labels and refresh summary values after completed actions.
-
-**Acceptance / Your browser test:** Complete a demo action and compare the refreshed counts with the relevant leads and activity records.
-
-### C07: Visual and browser polish [ ]
-
-**Current implementation guide:** The user supplied `docs/design-preview/design.md` and authorized adapting the actual frontend to it. Retain the existing React 19 / TypeScript / Tailwind 4 setup, adapt tokens using Tailwind 4's CSS theme configuration, use actual CRM data, and do not invent testimonials, logos, business metrics or image assets. Studio and both themes are already approved.
-
-**Dependency blocker resolved:** The user installed the packages; the agent verified `@fontsource/onest@5.3.1` and `lenis@1.3.29` with `npm ls`. The user requested the updated HTML preview before React changes.
-
-- [x] Create guide-based HTML preview with embedded Onest, framed hero, ghost typography, workflow rows, entrance motion, reduced-motion support, and persistent Light/Dark controls. Preserve the 21 clickable preview screens. Automated render and interaction checks pass; no application API calls.
-- [ ] User review: run `Start-Process ".\docs\design-preview\crafted-review.html"`. Review the homepage, workspace, authentication screens, workflow and themes at desktop/mobile widths. React redesign remains pending approval.
-
-Preview regeneration: `node docs/design-preview/build-crafted-preview.cjs`, then `node docs/design-preview/validate-preview.cjs salesgenie-crafted-preview.html`. The preview uses native browser entrance animations; installed Lenis is reserved for the React implementation.
-
-**Run from the project root:**
+**Commands after C01:**
 
 ```powershell
-npm install --prefix frontend --save-exact @fontsource/onest lenis
+npm run test:db --prefix backend
 ```
 
-- [ ] Apply the supplied design guide to shared theme tokens, app navigation, authentication, landing page and existing feature screens.
-- [ ] Add accessible, persistent Light/Dark controls and reduced-motion-aware animation cleanup.
-- [ ] Run the real frontend build and route/theme checks; leave browser/live checks pending for the user.
+### UI18: Lead activity timeline [x]
 
-**Design review checkpoint:** Implementation is paused at the user's request. Three clickable concepts (Clarity, Atelier, Focus), each covering 20 screens, are prepared in `docs/design-preview/salesgenie-interface-studies.html`. The in-conversation preview uses fictional records and local interactions only. Static render/interaction checks pass; an automated browser screenshot could not be captured in this environment. The user must choose/approve a direction before applying the redesign. C01/UI18/C06 code remains in progress and must receive its database checks after this design review.
+- [x] Show saved qualifications, review decisions, drafts, simulated contacts and replies with timestamps on lead details.
+- [x] Add pagination, refresh, empty/error states and simulation labels.
+- [ ] **Your browser test:** Open a lead used in a workflow. Confirm newest-first order, one event per logical action and working Newer/Older/Refresh controls.
 
-- [x] Research minimal-interface references and prepare full-application design alternatives for review.
-- [x] Refine Clarity into a separate Studio concept inspired by the user's Orbix Studio reference: a product homepage plus the 20 application screens, larger typography, black/blue contrast, spacious product panels and pill-shaped actions. Local render/interaction checks pass. Preview: `docs/design-preview/studio-review.html`; editable fragment: `docs/design-preview/salesgenie-studio-preview.html`. This has not been applied to React.
-- [x] User approved the Orbix-inspired Studio direction and requested light mode too. The preview now defaults to Light and provides a visible Light/Dark switch on every screen, with the preference retained during navigation and in saved preview state. Both modes passed local render/interaction checks. Applying the design to React remains implementation work.
+File: `frontend/src/Timeline.tsx`, mounted in `Crm.tsx`.
 
-- [ ] Review the existing screens together for consistent typography, spacing, controls, and navigation.
-- [ ] Check keyboard navigation, mobile layouts, validation, empty states, and error recovery.
-
-**Acceptance / Your browser test:** Walk through login to simulated reply on desktop and phone widths. Report any unreadable, confusing, or inaccessible control before the final rehearsal.
-
-**Phase check (frontend scripts already available from phase 1):**
+**Commands after UI18 (separate terminals):**
 
 ```powershell
-npm run check --prefix backend
-npm test --prefix backend
-npm run build --prefix backend
+npm run dev --prefix backend
+npm run dev --prefix frontend
+```
+
+### C06: Dashboard summary [x]
+
+- [x] Build `/dashboard` using real owned totals and links to leads, workflows and review items.
+- [x] Label simulated outcomes and refresh on demand/window focus; provide an empty-workspace next step.
+- [x] Verify counts before/after interested replies, retries and unsubscribe in PostgreSQL integration tests.
+- [ ] **Your browser test:** Complete a demo action, refresh totals and compare with lead activity. Confirm opted-out leads cannot count as active opportunities.
+
+File: `frontend/src/Dashboard.tsx`.
+
+**Commands after C06 (separate terminals):**
+
+```powershell
+npm run dev --prefix backend
+npm run dev --prefix frontend
+```
+
+### C07: Studio design implementation [x]
+
+- [x] Prepare and refine the HTML design; user approved the guide-based Studio preview and Light/Dark modes.
+- [x] Apply the design to React: public homepage, shared workspace navigation, authentication and existing feature screens.
+- [x] Use Onest, semantic Tailwind 4 color tokens, theme-aware surfaces, pill controls and responsive layouts. Preserve working API flows.
+- [x] Add persistent Light/Dark controls, visible focus styles and reduced-motion-aware landing animations with cleanup.
+- [x] Serve fonts locally with their license. Keep public homepage rendering independent of session/API availability.
+- [x] Run the production build and actual React render checks: 13 screens in two themes, 26 renders. No application/provider requests in these render checks.
+- [x] Remove the obsolete design-preview folder at the user's request. Preserve their guide as `docs/DESIGN_GUIDE.md`.
+- [ ] **Your browser test:** Review desktop/mobile, keyboard navigation, appearance persistence, login/logout, validation, empty states and error recovery. Server render checks do not replace a browser walkthrough.
+
+Files: `frontend/src/Landing.tsx`, `Theme.tsx`, `lib/motion.ts`, `components/CrmPage.tsx`, `Auth.tsx`, `App.tsx`, `index.css`, themed feature screens, `frontend/public/fonts/`, `frontend/check-ui.mjs`.
+
+**Commands after C07:**
+
+```powershell
 npm run build --prefix frontend
-# In separate terminals: # Start in separate terminals: npm run dev --prefix backend ; npm run dev --prefix frontend
-# Manually: login -> profile -> ICP -> leads -> draft review -> dashboard -> logout
+npm run test:ui --prefix frontend
+# Separate terminals for your browser check:
+npm run dev --prefix backend
+npm run dev --prefix frontend
 ```
 
-## Phase 9: Evaluation, security, and final demo
+Open `http://127.0.0.1:5173/` for the public homepage and `/dashboard` for the protected workspace. Onest and Lenis are already installed; no repeat install is needed.
 
-**Goal:** A repeatable demo and honest report of quality, cost, and limitations.
+**Phase 8 verification:** 124 regular backend tests and 28 isolated database tests pass; frontend build and 26 server renders pass. Extended full-flow reporting assertions also pass. User browser/live checks remain pending.
+
+## Phase 9: Evaluation, security and project deliverables
+
+**Status:** Implementation, evaluation tooling, security review, CI configuration, demo fixtures, report and presentation prepared. Real evaluation, browser rehearsal, hosted CI confirmation and Office layout review remain user tasks. No live Hunter/Groq verification was performed.
 
 ### E01: Label and measure lead fit [ ]
 
-- [ ] Load a permitted sample of the reserved CSV using `backend/evaluation/lead-mapping.ts` in an isolated evaluation workflow.
-- [ ] Label lead fit against explicit ICPs, keeping development and held-out evaluation labels separate. Record that the CSV lacks company attributes.
-- [ ] Keep CSV evaluation records out of the application CRM, API discovery, and outreach workflows.
-- [ ] Add an `eval:leads` script calculating precision, recall, F1, and accuracy.
-- [ ] Compare rule-only and full flow on the same held-out set.
+- [x] Build an isolated CSV evaluation path using `backend/evaluation/lead-mapping.ts`, strict CSV parsing and bounded file sizes.
+- [x] Keep evaluation out of application discovery/CRM; preserve absent company size as unknown.
+- [x] Add `eval:leads` metrics: confusion counts, precision, recall, F1 and accuracy; undefined ratios are null.
+- [x] Validate separate development/held-out labels, reject duplicate contacts/labels and support separately recorded full-flow predictions on matching IDs.
+- [x] Run the 12-case synthetic harness without providers or database writes. Label the repeated simple scenarios as harness checks, not real quality results.
+- [ ] **Your evaluation:** Confirm permitted dataset use, create independent labels and freeze a real held-out sample.
+- [ ] **Your evaluation:** Compare rule baseline with recorded full-flow decisions on that same sample; record reviewer involvement and model/version details.
 
-**Acceptance:** The report includes sample counts behind each metric.
+Files: `backend/evaluation/metrics.ts`, `evaluate-leads.ts`, `backend/src/eval-leads.ts`, `backend/test/evaluation.test.ts`; method and input schemas in `docs/EVALUATION.md`.
+
+**Commands after E01:**
+
+```powershell
+npm run eval:leads --prefix backend
+# Only after permitted use and private labels are ready, from backend/:
+npm run eval:leads -- --csv evaluation/private/sample.csv --labels evaluation/private/labels.json --icp evaluation/private/icp.json --permission confirmed
+```
+
+**Acceptance:** Real-data metrics remain pending. Synthetic metrics include their sample/confusion counts and are not presented as measured lead quality.
 
 ### E02: Evaluate drafts and failures [ ]
 
-- [ ] Score relevance, personalization, source support, tone, and call to action with a human rubric.
-- [ ] Exercise bad model output, missing fields, database failure, retry, ambiguous reply, and unsubscribe.
-- [ ] Record duration, model calls, estimated cost, and failures.
+- [x] Define a human 1–5 rubric for relevance, personalization, source support, tone and call to action.
+- [x] Add `eval:drafts` to aggregate human-provided ratings, measured durations, model calls, estimated costs and failures.
+- [x] Exercise malformed/missing model output, timeouts, retry, ambiguity, opt-out, persistence and stale/restart behavior with mocked providers.
+- [ ] **Your evaluation:** Rate actual reviewed drafts independently and collect observed duration/usage/cost. No real ratings or live cost results have been invented.
 
-**Acceptance:** Observed results and simulated conversion outcomes are clearly labeled.
+Files: `backend/evaluation/draft-rubric.ts`, `backend/src/eval-drafts.ts`, regular/database suites and `docs/EVALUATION.md`.
 
-### E03: Security and privacy review [ ]
+**Commands after E02:**
 
-- [ ] Verify protected routes, session expiry, validation, secret handling, and safe logs.
-- [ ] Check raw dataset handling and permitted use before offline evaluation.
-- [ ] Fix issues or document a concrete limitation.
+```powershell
+npm test --prefix backend
+npm run test:db --prefix backend
+# After creating your private ratings file:
+npm run eval:drafts --prefix backend -- evaluation/private/draft-ratings.json
+```
 
-**Acceptance:** Sensitive endpoints and personal data have an explicit review result.
+### E03: Security and privacy review [x]
+
+- [x] Review sessions/expiry, ownership, origin validation, secret/error handling and bounded input/tool/model use.
+- [x] Add API-wide no-store, nosniff and frame-denial headers; disable Express version disclosure.
+- [x] Test unauthorized/cross-origin writes and duplicate cookies; retain existing owner-isolation and suppression tests.
+- [x] Keep raw CSV/private evaluation files ignored; record that permitted use is unconfirmed and refrain from evaluating it.
+- [x] Document concrete local/production limitations, including shared rate limits, account recovery, retention/checkpoint cleanup and deployment settings.
+
+Files: `backend/src/middleware/security.middleware.ts`, `backend/src/app.ts`, `backend/test/security.test.ts`, `docs/SECURITY.md`.
+
+**Commands after E03:**
+
+```powershell
+npm test --prefix backend
+npm run test:db --prefix backend
+```
 
 ### E04: GitHub automated checks [ ]
 
-- [ ] Add a GitHub Actions workflow for lockfile-based installation, type checking, tests, and build.
-- [ ] Run database integration checks against an isolated pgvector database service.
-- [ ] Add the frontend build; keep model credentials out of test jobs.
+- [x] Add lockfile-based backend/frontend installs, type checks, regular tests, isolated pgvector database checks, frontend build and UI render checks.
+- [x] Include synthetic evaluation and demo preview with no Hunter/Groq secrets in jobs.
+- [x] Verify equivalent local checks; increase the full database test-process deadline to 180 seconds for slower machines. Provider deadlines stay unchanged.
+- [ ] **Your GitHub check:** After pushing, confirm the Project checks workflow passes. Hosted Actions execution has not been claimed.
 
-**Acceptance:** A pushed commit shows passing automated checks without paid model access.
+File: `.github/workflows/checks.yml`.
 
-### P01: Repeatable demo seed [ ]
-
-- [ ] Add `demo:seed` for one business, knowledge documents, and safe leads.
-- [ ] Make reset/reseed deterministic without importing unlicensed contacts.
-- [ ] Record the demo account setup steps without storing the password.
-
-**Acceptance:** Two fresh setups produce the same starting state.
-
-### P02: End-to-end rehearsal [ ]
-
-- [ ] Login, enter profile, generate/select ICP, find and score leads.
-- [ ] Review uncertain lead and outreach draft, simulate reply, inspect CRM/dashboard.
-- [ ] Record exact steps and observed output in the final report.
-
-**Acceptance:** A course evaluator can repeat the flow with the README.
-
-### P03: Final report and deployment decision [ ]
-
-- [ ] Write evaluation method, measured results, baseline, cost, and limits.
-- [ ] Decide whether the course needs hosting or a local demo.
-- [ ] Verify and document the chosen setup.
-
-**Acceptance:** Every reported number has a source or is marked simulated.
-
-**Phase check (scripts created in E01 and P01):**
+**Commands after E04:**
 
 ```powershell
 npm run check --prefix backend
 npm test --prefix backend
-npm run build --prefix backend
+npm run test:db --prefix backend
 npm run build --prefix frontend
-npm run eval:leads --prefix backend
+npm run test:ui --prefix frontend
+```
+
+### P01: Repeatable demo seed [x]
+
+- [x] Add an owner-scoped demo seed: one fictional product profile, prewritten selected ICP, three synthetic contacts and two knowledge sources.
+- [x] Use deterministic IDs and transactional, non-destructive reseeding that preserves progress. Reject conflicts instead of replacing unrelated records.
+- [x] Test reruns and separate users in the isolated database; run the CLI read-only preview.
+- [x] Document registering an ordinary account and setting DEMO_OWNER_EMAIL without storing a password.
+- [ ] **Your setup:** Set DEMO_OWNER_EMAIL to your registered demo account and run the actual application seed. It has not been run on your development CRM by the agent.
+
+Files: `backend/src/services/demo-seed.service.ts`, `backend/src/demo-seed.ts`, `backend/test/database/demo-seed.test.ts`, `docs/DEMO.md`.
+
+**Commands after P01:**
+
+```powershell
+npm run demo:seed:preview --prefix backend
+# After setting DEMO_OWNER_EMAIL in backend/.env:
 npm run demo:seed --prefix backend
-# Manually repeat the full flow in P02 and compare results with the report
+```
+
+### P02: End-to-end rehearsal [ ]
+
+- [x] Exercise actual graph → draft approval → simulated contact → reply → CRM update against PostgreSQL with fake providers.
+- [x] Verify retry idempotency, timeline/dashboard effects and persistent opt-out in automated checks.
+- [x] Write exact browser rehearsal steps and expected checkpoints in `docs/DEMO.md`.
+- [ ] **Your browser test:** Rehearse login/profile/ICP, saved-lead fit review, knowledge preparation, sourced draft, simulated reply and dashboard. Model-enabled steps need your explicitly chosen Groq use.
+- [ ] Record actual observed browser output and any live-provider duration/usage in the report/evidence ledger. Live Hunter research remains optional and explicit.
+
+**Commands after P02 (separate terminals):**
+
+```powershell
+npm run dev --prefix backend
+npm run dev --prefix frontend
+```
+
+### P03: Final evaluation report and deployment decision [ ]
+
+- [x] Write implementation, evaluation method, synthetic baseline counts, automated evidence, cost scope and limitations.
+- [x] Document the existing local Docker + npm demonstration setup; no public deployment is made.
+- [ ] **Your course decision:** Confirm whether local demonstration meets the course or hosting is required.
+- [ ] Add real evaluation/human ratings and the observed rehearsal result before calling the evaluation/submission complete.
+
+Files: `docs/PROJECT_REPORT.md`, `docs/deliverables/verification.json`, `docs/DEMO.md`, `docs/SECURITY.md`.
+
+**Commands after P03:**
+
+```powershell
+npm run eval:leads --prefix backend
+python scripts/generate-deliverables.py
+python scripts/validate-deliverables.py
+```
+
+### P04: Written project report [x]
+
+- [x] P04a: Plan the report: abstract, problem/objectives, requirements, background, architecture, agents/tools, database, RAG, implementation, verification, evaluation, security, demo and references.
+- [x] P04b: Write the report from actual code and observed evidence. Cite primary references and distinguish software checks from quality measurements.
+- [x] P04c: Generate an editable Word DOCX with headings, tables, code blocks and page-number footer; preserve the editable Markdown source.
+- [x] Validate ZIP/XML and internal relationships; make regeneration independent of extra Python packages.
+- [ ] **Your document review:** Open Word, check pagination/tables and add course-required identity/template details. Office rendering is not verified by XML checks.
+
+Files: `docs/PROJECT_REPORT.md`, `docs/deliverables/SalesGenie-Project-Report.docx`, `scripts/generate-deliverables.py`.
+
+**Commands after P04:**
+
+```powershell
+python scripts/generate-deliverables.py
+python scripts/validate-deliverables.py
+Start-Process ".\docs\deliverables\SalesGenie-Project-Report.docx"
+```
+
+### P05: Project presentation [x]
+
+- [x] P05a: Plan the presentation story from problem through architecture, responsibilities, tools/RAG, evidence, demo and limits.
+- [x] P05b: Generate 17 editable widescreen PowerPoint slides with architecture/workflow layouts, score-weight diagram and presenter notes.
+- [x] P05c: Validate slide/notes counts, XML relationships and shape bounds. Inspect a schematic contact sheet; estimated text overflow is empty.
+- [x] Save slide content and notes separately for easy editing and regeneration.
+- [ ] **Your presentation review:** Open PowerPoint, inspect its actual font layout and rehearse timing/demo. Add course-required presenter information.
+
+Files: `docs/deliverables/SalesGenie-Presentation.pptx`, `slides.json`, `PRESENTER_NOTES.md`, `presentation-overview.png`; generation/validation scripts in `scripts/`.
+
+**Commands after P05:**
+
+```powershell
+python scripts/generate-deliverables.py
+python scripts/validate-deliverables.py
+Start-Process ".\docs\deliverables\SalesGenie-Presentation.pptx"
+```
+
+### P06: Evaluation and deliverables handoff [x]
+
+- [x] Provide independent-label methodology, private input schemas, draft rubric and measurement commands.
+- [x] Save an evidence ledger that labels synthetic checks, zero live calls and all remaining human reviews.
+- [x] Provide reproduction, document-generation and rehearsal instructions without invented evaluation results.
+- [ ] **Your final acceptance:** Complete E01/E02/P02/P03 and the Office/browser/GitHub checks above before treating the course submission as finished.
+
+Files: `docs/DELIVERABLES.md`, `docs/EVALUATION.md`, `docs/DEMO.md`, `docs/deliverables/README.md` and `verification.json`.
+
+**Commands after P06:**
+
+```powershell
+python scripts/validate-deliverables.py
+npm run eval:leads --prefix backend
 ```
 
 ## Definition of done for every task
@@ -2045,5 +2156,5 @@ npm run demo:seed --prefix backend
 - [ ] For a UI task, record start commands and **Your browser test**, and leave user verification pending until confirmed. Reviews are currently deferred by the user.
 - [ ] Relevant tests and type/build checks pass; keep the result in `progress.md` to one short line.
 - [ ] Documentation and task status match the code that exists.
-- [ ] Commit only that task's files using its ID in the message when the user resumes Git work; Git is currently deferred.
+- [ ] Keep Git commits/pushes manual unless the user explicitly asks the agent to perform them; provide commands when requested. The user created a WIP checkpoint during Phase 9.
 - [ ] Record blocked dependencies and pending reviews accurately. Per the latest user instruction, stop after a blocked required command and wait for the user's result.

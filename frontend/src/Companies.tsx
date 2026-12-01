@@ -7,7 +7,7 @@ type Suggestion = { domain: string; name: string | null; prospectId: string | nu
 type Search = { id: string; companies: Suggestion[]; source: "live" | "cached" | "saved"; retrievedAt: string; expiresAt: string | null; stale: boolean; appliedFilters: Record<string, unknown> | null };
 type Budget = { limits: { monthly: number; daily: number; userDaily: number }; monthlyUsed: number; dailyUsed: number; userDailyUsed: number };
 type SavedCompany = { id: string; domain: string; name: string | null; reviewedAt: string; retrievedAt: string; provider: string };
-const button = "rounded-md bg-brand px-4 py-2 text-sm font-medium text-white disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
+const button = "rounded-md bg-brand px-4 py-2 text-sm font-medium text-on-brand disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 const secondary = "rounded-md border border-line px-4 py-2 text-sm disabled:opacity-50";
 
 export function CompanySearchPanel({ profileId }: { profileId: string }) {

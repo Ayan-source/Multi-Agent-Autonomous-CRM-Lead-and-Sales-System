@@ -1,0 +1,2154 @@
+[
+  {
+    "slide": 1,
+    "background": "102F62",
+    "shapes": [
+      {
+        "x": 0.65,
+        "y": 0.45,
+        "w": 11.7,
+        "h": 0.3,
+        "text": "COURSE PROJECT / IMPLEMENTATION",
+        "font": 12,
+        "color": "C6D4EE",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 1.12,
+        "w": 11.8,
+        "h": 1.45,
+        "text": "SalesGenie AI",
+        "font": 66,
+        "color": "F8FAFF",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 2.9,
+        "w": 11.7,
+        "h": 0.9,
+        "text": "A multi-agent CRM lead and sales workflow",
+        "font": 29,
+        "color": "C6D4EE",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 5.05,
+        "w": 11.7,
+        "h": 0.52,
+        "text": "Business context \u2192 research \u2192 review \u2192 CRM",
+        "font": 20,
+        "color": "F8FAFF",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 5.62,
+        "w": 11.7,
+        "h": 0.52,
+        "text": "Local prototype \u00b7 Simulated outreach",
+        "font": 20,
+        "color": "F8FAFF",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 7.03,
+        "w": 9.8,
+        "h": 0.25,
+        "text": "SALESGENIE AI  /  LOCAL PROTOTYPE \u00b7 SIMULATED OUTREACH",
+        "font": 10,
+        "color": "C6D4EE",
+        "fill": null
+      },
+      {
+        "x": 11.9,
+        "y": 7.03,
+        "w": 0.75,
+        "h": 0.25,
+        "text": "01 / 17",
+        "font": 10,
+        "color": "C6D4EE",
+        "fill": null
+      }
+    ]
+  },
+  {
+    "slide": 2,
+    "background": "FFFFFF",
+    "shapes": [
+      {
+        "x": 0.65,
+        "y": 0.45,
+        "w": 11.7,
+        "h": 0.3,
+        "text": "THE PROBLEM",
+        "font": 12,
+        "color": "626977",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 1.12,
+        "w": 11.8,
+        "h": 1.45,
+        "text": "An introduction needs context.",
+        "font": 42,
+        "color": "102F62",
+        "fill": null
+      },
+      {
+        "x": 0.7,
+        "y": 3.0,
+        "w": 0.045,
+        "h": 0.38,
+        "text": "",
+        "font": 20,
+        "color": "253044",
+        "fill": "334DDD"
+      },
+      {
+        "x": 1.0,
+        "y": 2.9,
+        "w": 11.3,
+        "h": 0.76,
+        "text": "Customer criteria, contact evidence and product facts often sit apart.",
+        "font": 21,
+        "color": "253044",
+        "fill": null
+      },
+      {
+        "x": 0.7,
+        "y": 3.86,
+        "w": 0.045,
+        "h": 0.38,
+        "text": "",
+        "font": 20,
+        "color": "253044",
+        "fill": "334DDD"
+      },
+      {
+        "x": 1.0,
+        "y": 3.76,
+        "w": 11.3,
+        "h": 0.76,
+        "text": "A generated message does not prove lead fit or factual support.",
+        "font": 21,
+        "color": "253044",
+        "fill": null
+      },
+      {
+        "x": 0.7,
+        "y": 4.72,
+        "w": 0.045,
+        "h": 0.38,
+        "text": "",
+        "font": 20,
+        "color": "253044",
+        "fill": "334DDD"
+      },
+      {
+        "x": 1.0,
+        "y": 4.62,
+        "w": 11.3,
+        "h": 0.76,
+        "text": "The project makes decisions and their evidence visible in one workflow.",
+        "font": 21,
+        "color": "253044",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 7.03,
+        "w": 9.8,
+        "h": 0.25,
+        "text": "SALESGENIE AI  /  LOCAL PROTOTYPE \u00b7 SIMULATED OUTREACH",
+        "font": 10,
+        "color": "626977",
+        "fill": null
+      },
+      {
+        "x": 11.9,
+        "y": 7.03,
+        "w": 0.75,
+        "h": 0.25,
+        "text": "02 / 17",
+        "font": 10,
+        "color": "626977",
+        "fill": null
+      }
+    ]
+  },
+  {
+    "slide": 3,
+    "background": "FFFFFF",
+    "shapes": [
+      {
+        "x": 0.65,
+        "y": 0.45,
+        "w": 11.7,
+        "h": 0.3,
+        "text": "PROJECT OBJECTIVES",
+        "font": 12,
+        "color": "626977",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 1.12,
+        "w": 11.8,
+        "h": 1.45,
+        "text": "Useful autonomy. Visible decisions.",
+        "font": 42,
+        "color": "102F62",
+        "fill": null
+      },
+      {
+        "x": 0.7,
+        "y": 3.0,
+        "w": 0.045,
+        "h": 0.38,
+        "text": "",
+        "font": 20,
+        "color": "253044",
+        "fill": "334DDD"
+      },
+      {
+        "x": 1.0,
+        "y": 2.9,
+        "w": 11.3,
+        "h": 0.76,
+        "text": "Connect specialized agents through shared, persistent state.",
+        "font": 21,
+        "color": "253044",
+        "fill": null
+      },
+      {
+        "x": 0.7,
+        "y": 3.86,
+        "w": 0.045,
+        "h": 0.38,
+        "text": "",
+        "font": 20,
+        "color": "253044",
+        "fill": "334DDD"
+      },
+      {
+        "x": 1.0,
+        "y": 3.76,
+        "w": 11.3,
+        "h": 0.76,
+        "text": "Use external tools and retrieve business knowledge before drafting.",
+        "font": 21,
+        "color": "253044",
+        "fill": null
+      },
+      {
+        "x": 0.7,
+        "y": 4.72,
+        "w": 0.045,
+        "h": 0.38,
+        "text": "",
+        "font": 20,
+        "color": "253044",
+        "fill": "334DDD"
+      },
+      {
+        "x": 1.0,
+        "y": 4.62,
+        "w": 11.3,
+        "h": 0.76,
+        "text": "Pause uncertainty and outreach decisions for review.",
+        "font": 21,
+        "color": "253044",
+        "fill": null
+      },
+      {
+        "x": 0.7,
+        "y": 5.58,
+        "w": 0.045,
+        "h": 0.38,
+        "text": "",
+        "font": 20,
+        "color": "253044",
+        "fill": "334DDD"
+      },
+      {
+        "x": 1.0,
+        "y": 5.48,
+        "w": 11.3,
+        "h": 0.76,
+        "text": "Test repeatability, ownership and failure behavior.",
+        "font": 21,
+        "color": "253044",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 7.03,
+        "w": 9.8,
+        "h": 0.25,
+        "text": "SALESGENIE AI  /  LOCAL PROTOTYPE \u00b7 SIMULATED OUTREACH",
+        "font": 10,
+        "color": "626977",
+        "fill": null
+      },
+      {
+        "x": 11.9,
+        "y": 7.03,
+        "w": 0.75,
+        "h": 0.25,
+        "text": "03 / 17",
+        "font": 10,
+        "color": "626977",
+        "fill": null
+      }
+    ]
+  },
+  {
+    "slide": 4,
+    "background": "FFFFFF",
+    "shapes": [
+      {
+        "x": 0.65,
+        "y": 0.45,
+        "w": 11.7,
+        "h": 0.3,
+        "text": "THE EXPERIENCE",
+        "font": 12,
+        "color": "626977",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 1.12,
+        "w": 11.8,
+        "h": 1.45,
+        "text": "From business to next action.",
+        "font": 42,
+        "color": "102F62",
+        "fill": null
+      },
+      {
+        "x": 0.7,
+        "y": 2.8,
+        "w": 0.5,
+        "h": 0.47,
+        "text": "1",
+        "font": 16,
+        "color": "FFFFFF",
+        "fill": "334DDD"
+      },
+      {
+        "x": 1.5,
+        "y": 2.82,
+        "w": 10.8,
+        "h": 0.5,
+        "text": "Business profile / selected ICP",
+        "font": 23,
+        "color": "253044",
+        "fill": null
+      },
+      {
+        "x": 0.7,
+        "y": 3.5,
+        "w": 0.5,
+        "h": 0.47,
+        "text": "2",
+        "font": 16,
+        "color": "FFFFFF",
+        "fill": "334DDD"
+      },
+      {
+        "x": 1.5,
+        "y": 3.52,
+        "w": 10.8,
+        "h": 0.5,
+        "text": "Research / reviewed candidates",
+        "font": 23,
+        "color": "253044",
+        "fill": null
+      },
+      {
+        "x": 0.7,
+        "y": 4.199999999999999,
+        "w": 0.5,
+        "h": 0.47,
+        "text": "3",
+        "font": 16,
+        "color": "FFFFFF",
+        "fill": "334DDD"
+      },
+      {
+        "x": 1.5,
+        "y": 4.219999999999999,
+        "w": 10.8,
+        "h": 0.5,
+        "text": "Fit assessment / review",
+        "font": 23,
+        "color": "253044",
+        "fill": null
+      },
+      {
+        "x": 0.7,
+        "y": 4.8999999999999995,
+        "w": 0.5,
+        "h": 0.47,
+        "text": "4",
+        "font": 16,
+        "color": "FFFFFF",
+        "fill": "334DDD"
+      },
+      {
+        "x": 1.5,
+        "y": 4.919999999999999,
+        "w": 10.8,
+        "h": 0.5,
+        "text": "Grounded draft / approval",
+        "font": 23,
+        "color": "253044",
+        "fill": null
+      },
+      {
+        "x": 0.7,
+        "y": 5.6,
+        "w": 0.5,
+        "h": 0.47,
+        "text": "5",
+        "font": 16,
+        "color": "FFFFFF",
+        "fill": "334DDD"
+      },
+      {
+        "x": 1.5,
+        "y": 5.619999999999999,
+        "w": 10.8,
+        "h": 0.5,
+        "text": "Simulated reply / CRM update",
+        "font": 23,
+        "color": "253044",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 7.03,
+        "w": 9.8,
+        "h": 0.25,
+        "text": "SALESGENIE AI  /  LOCAL PROTOTYPE \u00b7 SIMULATED OUTREACH",
+        "font": 10,
+        "color": "626977",
+        "fill": null
+      },
+      {
+        "x": 11.9,
+        "y": 7.03,
+        "w": 0.75,
+        "h": 0.25,
+        "text": "04 / 17",
+        "font": 10,
+        "color": "626977",
+        "fill": null
+      }
+    ]
+  },
+  {
+    "slide": 5,
+    "background": "FFFFFF",
+    "shapes": [
+      {
+        "x": 0.65,
+        "y": 0.45,
+        "w": 11.7,
+        "h": 0.3,
+        "text": "SYSTEM ARCHITECTURE",
+        "font": 12,
+        "color": "626977",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 1.12,
+        "w": 11.8,
+        "h": 1.45,
+        "text": "A familiar web app, with agents.",
+        "font": 42,
+        "color": "102F62",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 2.9,
+        "w": 3.8,
+        "h": 2.95,
+        "text": "",
+        "font": 20,
+        "color": "253044",
+        "fill": "F1F4FA"
+      },
+      {
+        "x": 0.9,
+        "y": 3.2,
+        "w": 3.25,
+        "h": 1.2,
+        "text": "React + TypeScript + Tailwind",
+        "font": 27,
+        "color": "102F62",
+        "fill": null
+      },
+      {
+        "x": 0.9,
+        "y": 4.7,
+        "w": 3.25,
+        "h": 0.9,
+        "text": "Private workspace and review screens",
+        "font": 19,
+        "color": "626977",
+        "fill": null
+      },
+      {
+        "x": 4.75,
+        "y": 2.9,
+        "w": 3.8,
+        "h": 2.95,
+        "text": "",
+        "font": 20,
+        "color": "253044",
+        "fill": "F1F4FA"
+      },
+      {
+        "x": 5.0,
+        "y": 3.2,
+        "w": 3.25,
+        "h": 1.2,
+        "text": "Express + Prisma + LangGraph",
+        "font": 27,
+        "color": "102F62",
+        "fill": null
+      },
+      {
+        "x": 5.0,
+        "y": 4.7,
+        "w": 3.25,
+        "h": 0.9,
+        "text": "Validated services and workflow worker",
+        "font": 19,
+        "color": "626977",
+        "fill": null
+      },
+      {
+        "x": 8.85,
+        "y": 2.9,
+        "w": 3.8,
+        "h": 2.95,
+        "text": "",
+        "font": 20,
+        "color": "253044",
+        "fill": "F1F4FA"
+      },
+      {
+        "x": 9.1,
+        "y": 3.2,
+        "w": 3.25,
+        "h": 1.2,
+        "text": "PostgreSQL + pgvector",
+        "font": 27,
+        "color": "102F62",
+        "fill": null
+      },
+      {
+        "x": 9.1,
+        "y": 4.7,
+        "w": 3.25,
+        "h": 0.9,
+        "text": "CRM, checkpoints and product knowledge",
+        "font": 19,
+        "color": "626977",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 7.03,
+        "w": 9.8,
+        "h": 0.25,
+        "text": "SALESGENIE AI  /  LOCAL PROTOTYPE \u00b7 SIMULATED OUTREACH",
+        "font": 10,
+        "color": "626977",
+        "fill": null
+      },
+      {
+        "x": 11.9,
+        "y": 7.03,
+        "w": 0.75,
+        "h": 0.25,
+        "text": "05 / 17",
+        "font": 10,
+        "color": "626977",
+        "fill": null
+      }
+    ]
+  },
+  {
+    "slide": 6,
+    "background": "FFFFFF",
+    "shapes": [
+      {
+        "x": 0.65,
+        "y": 0.45,
+        "w": 11.7,
+        "h": 0.3,
+        "text": "SPECIALIZED RESPONSIBILITIES",
+        "font": 12,
+        "color": "626977",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 1.12,
+        "w": 11.8,
+        "h": 1.45,
+        "text": "Six roles. One coordinated workflow.",
+        "font": 42,
+        "color": "102F62",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 2.8,
+        "w": 5.7,
+        "h": 0.43,
+        "text": "BusinessProfileAgent",
+        "font": 24,
+        "color": "102F62",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 3.3,
+        "w": 5.7,
+        "h": 0.45,
+        "text": "Structured ICP",
+        "font": 18,
+        "color": "626977",
+        "fill": null
+      },
+      {
+        "x": 6.75,
+        "y": 2.8,
+        "w": 5.7,
+        "h": 0.43,
+        "text": "LeadFinderAgent",
+        "font": 24,
+        "color": "102F62",
+        "fill": null
+      },
+      {
+        "x": 6.75,
+        "y": 3.3,
+        "w": 5.7,
+        "h": 0.45,
+        "text": "Bounded research",
+        "font": 18,
+        "color": "626977",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 3.92,
+        "w": 5.7,
+        "h": 0.43,
+        "text": "QualifierAgent",
+        "font": 24,
+        "color": "102F62",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 4.42,
+        "w": 5.7,
+        "h": 0.45,
+        "text": "Evidence and fit",
+        "font": 18,
+        "color": "626977",
+        "fill": null
+      },
+      {
+        "x": 6.75,
+        "y": 3.92,
+        "w": 5.7,
+        "h": 0.43,
+        "text": "OutreachAgent",
+        "font": 24,
+        "color": "102F62",
+        "fill": null
+      },
+      {
+        "x": 6.75,
+        "y": 4.42,
+        "w": 5.7,
+        "h": 0.45,
+        "text": "Grounded draft",
+        "font": 18,
+        "color": "626977",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 5.04,
+        "w": 5.7,
+        "h": 0.43,
+        "text": "ResponseAgent",
+        "font": 24,
+        "color": "102F62",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 5.54,
+        "w": 5.7,
+        "h": 0.45,
+        "text": "Intent and review",
+        "font": 18,
+        "color": "626977",
+        "fill": null
+      },
+      {
+        "x": 6.75,
+        "y": 5.04,
+        "w": 5.7,
+        "h": 0.43,
+        "text": "CRMUpdateAgent",
+        "font": 24,
+        "color": "102F62",
+        "fill": null
+      },
+      {
+        "x": 6.75,
+        "y": 5.54,
+        "w": 5.7,
+        "h": 0.45,
+        "text": "Durable outcomes",
+        "font": 18,
+        "color": "626977",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 7.03,
+        "w": 9.8,
+        "h": 0.25,
+        "text": "SALESGENIE AI  /  LOCAL PROTOTYPE \u00b7 SIMULATED OUTREACH",
+        "font": 10,
+        "color": "626977",
+        "fill": null
+      },
+      {
+        "x": 11.9,
+        "y": 7.03,
+        "w": 0.75,
+        "h": 0.25,
+        "text": "06 / 17",
+        "font": 10,
+        "color": "626977",
+        "fill": null
+      }
+    ]
+  },
+  {
+    "slide": 7,
+    "background": "FFFFFF",
+    "shapes": [
+      {
+        "x": 0.65,
+        "y": 0.45,
+        "w": 11.7,
+        "h": 0.3,
+        "text": "LLM AND APPLICATION BOUNDARY",
+        "font": 12,
+        "color": "626977",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 1.12,
+        "w": 11.8,
+        "h": 1.45,
+        "text": "The model proposes. Services enforce.",
+        "font": 42,
+        "color": "102F62",
+        "fill": null
+      },
+      {
+        "x": 0.7,
+        "y": 3.0,
+        "w": 0.045,
+        "h": 0.38,
+        "text": "",
+        "font": 20,
+        "color": "253044",
+        "fill": "334DDD"
+      },
+      {
+        "x": 1.0,
+        "y": 2.9,
+        "w": 11.3,
+        "h": 0.76,
+        "text": "LLM: propose an ICP, choose allowed research tools and draft from sources.",
+        "font": 21,
+        "color": "253044",
+        "fill": null
+      },
+      {
+        "x": 0.7,
+        "y": 3.86,
+        "w": 0.045,
+        "h": 0.38,
+        "text": "",
+        "font": 20,
+        "color": "253044",
+        "fill": "334DDD"
+      },
+      {
+        "x": 1.0,
+        "y": 3.76,
+        "w": 11.3,
+        "h": 0.76,
+        "text": "Rules: calculate scores, validate output, enforce ownership and budgets.",
+        "font": 21,
+        "color": "253044",
+        "fill": null
+      },
+      {
+        "x": 0.7,
+        "y": 4.72,
+        "w": 0.045,
+        "h": 0.38,
+        "text": "",
+        "font": 20,
+        "color": "253044",
+        "fill": "334DDD"
+      },
+      {
+        "x": 1.0,
+        "y": 4.62,
+        "w": 11.3,
+        "h": 0.76,
+        "text": "Human: resolve uncertain fit, approve drafts and review ambiguous replies.",
+        "font": 21,
+        "color": "253044",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 7.03,
+        "w": 9.8,
+        "h": 0.25,
+        "text": "SALESGENIE AI  /  LOCAL PROTOTYPE \u00b7 SIMULATED OUTREACH",
+        "font": 10,
+        "color": "626977",
+        "fill": null
+      },
+      {
+        "x": 11.9,
+        "y": 7.03,
+        "w": 0.75,
+        "h": 0.25,
+        "text": "07 / 17",
+        "font": 10,
+        "color": "626977",
+        "fill": null
+      }
+    ]
+  },
+  {
+    "slide": 8,
+    "background": "FFFFFF",
+    "shapes": [
+      {
+        "x": 0.65,
+        "y": 0.45,
+        "w": 11.7,
+        "h": 0.3,
+        "text": "TOOLS AND EXTERNAL INTEGRATION",
+        "font": 12,
+        "color": "626977",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 1.12,
+        "w": 11.8,
+        "h": 1.45,
+        "text": "Hunter finds evidence. Tools bound access.",
+        "font": 42,
+        "color": "102F62",
+        "fill": null
+      },
+      {
+        "x": 0.7,
+        "y": 3.0,
+        "w": 0.045,
+        "h": 0.38,
+        "text": "",
+        "font": 20,
+        "color": "253044",
+        "fill": "334DDD"
+      },
+      {
+        "x": 1.0,
+        "y": 2.9,
+        "w": 11.3,
+        "h": 0.76,
+        "text": "Company discovery, business-contact lookup and email verification.",
+        "font": 21,
+        "color": "253044",
+        "fill": null
+      },
+      {
+        "x": 0.7,
+        "y": 3.86,
+        "w": 0.045,
+        "h": 0.38,
+        "text": "",
+        "font": 20,
+        "color": "253044",
+        "fill": "334DDD"
+      },
+      {
+        "x": 1.0,
+        "y": 3.76,
+        "w": 11.3,
+        "h": 0.76,
+        "text": "LangChain structured tools validate inputs and audit bounded results.",
+        "font": 21,
+        "color": "253044",
+        "fill": null
+      },
+      {
+        "x": 0.7,
+        "y": 4.72,
+        "w": 0.045,
+        "h": 0.38,
+        "text": "",
+        "font": 20,
+        "color": "253044",
+        "fill": "334DDD"
+      },
+      {
+        "x": 1.0,
+        "y": 4.62,
+        "w": 11.3,
+        "h": 0.76,
+        "text": "External research is explicit; cache reuse avoids unnecessary requests.",
+        "font": 21,
+        "color": "253044",
+        "fill": null
+      },
+      {
+        "x": 0.7,
+        "y": 5.58,
+        "w": 0.045,
+        "h": 0.38,
+        "text": "",
+        "font": 20,
+        "color": "253044",
+        "fill": "334DDD"
+      },
+      {
+        "x": 1.0,
+        "y": 5.48,
+        "w": 11.3,
+        "h": 0.76,
+        "text": "An MCP server is optional and is not required for these internal tools.",
+        "font": 21,
+        "color": "253044",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 7.03,
+        "w": 9.8,
+        "h": 0.25,
+        "text": "SALESGENIE AI  /  LOCAL PROTOTYPE \u00b7 SIMULATED OUTREACH",
+        "font": 10,
+        "color": "626977",
+        "fill": null
+      },
+      {
+        "x": 11.9,
+        "y": 7.03,
+        "w": 0.75,
+        "h": 0.25,
+        "text": "08 / 17",
+        "font": 10,
+        "color": "626977",
+        "fill": null
+      }
+    ]
+  },
+  {
+    "slide": 9,
+    "background": "FFFFFF",
+    "shapes": [
+      {
+        "x": 0.65,
+        "y": 0.45,
+        "w": 11.7,
+        "h": 0.3,
+        "text": "RETRIEVAL-AUGMENTED GENERATION",
+        "font": 12,
+        "color": "626977",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 1.12,
+        "w": 11.8,
+        "h": 1.45,
+        "text": "Product facts beside every draft.",
+        "font": 42,
+        "color": "102F62",
+        "fill": null
+      },
+      {
+        "x": 0.7,
+        "y": 2.8,
+        "w": 0.5,
+        "h": 0.47,
+        "text": "1",
+        "font": 16,
+        "color": "FFFFFF",
+        "fill": "334DDD"
+      },
+      {
+        "x": 1.5,
+        "y": 2.82,
+        "w": 10.8,
+        "h": 0.5,
+        "text": "Versioned product source text",
+        "font": 23,
+        "color": "253044",
+        "fill": null
+      },
+      {
+        "x": 0.7,
+        "y": 3.5,
+        "w": 0.5,
+        "h": 0.47,
+        "text": "2",
+        "font": 16,
+        "color": "FFFFFF",
+        "fill": "334DDD"
+      },
+      {
+        "x": 1.5,
+        "y": 3.52,
+        "w": 10.8,
+        "h": 0.5,
+        "text": "Overlapping source passages",
+        "font": 23,
+        "color": "253044",
+        "fill": null
+      },
+      {
+        "x": 0.7,
+        "y": 4.199999999999999,
+        "w": 0.5,
+        "h": 0.47,
+        "text": "3",
+        "font": 16,
+        "color": "FFFFFF",
+        "fill": "334DDD"
+      },
+      {
+        "x": 1.5,
+        "y": 4.219999999999999,
+        "w": 10.8,
+        "h": 0.5,
+        "text": "Local MiniLM / 384-dimensional vectors",
+        "font": 23,
+        "color": "253044",
+        "fill": null
+      },
+      {
+        "x": 0.7,
+        "y": 4.8999999999999995,
+        "w": 0.5,
+        "h": 0.47,
+        "text": "4",
+        "font": 16,
+        "color": "FFFFFF",
+        "fill": "334DDD"
+      },
+      {
+        "x": 1.5,
+        "y": 4.919999999999999,
+        "w": 10.8,
+        "h": 0.5,
+        "text": "Owner-scoped pgvector retrieval",
+        "font": 23,
+        "color": "253044",
+        "fill": null
+      },
+      {
+        "x": 0.7,
+        "y": 5.6,
+        "w": 0.5,
+        "h": 0.47,
+        "text": "5",
+        "font": 16,
+        "color": "FFFFFF",
+        "fill": "334DDD"
+      },
+      {
+        "x": 1.5,
+        "y": 5.619999999999999,
+        "w": 10.8,
+        "h": 0.5,
+        "text": "Structured draft / source validation",
+        "font": 23,
+        "color": "253044",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 7.03,
+        "w": 9.8,
+        "h": 0.25,
+        "text": "SALESGENIE AI  /  LOCAL PROTOTYPE \u00b7 SIMULATED OUTREACH",
+        "font": 10,
+        "color": "626977",
+        "fill": null
+      },
+      {
+        "x": 11.9,
+        "y": 7.03,
+        "w": 0.75,
+        "h": 0.25,
+        "text": "09 / 17",
+        "font": 10,
+        "color": "626977",
+        "fill": null
+      }
+    ]
+  },
+  {
+    "slide": 10,
+    "background": "FFFFFF",
+    "shapes": [
+      {
+        "x": 0.65,
+        "y": 0.45,
+        "w": 11.7,
+        "h": 0.3,
+        "text": "EXPLAINABLE QUALIFICATION",
+        "font": 12,
+        "color": "626977",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 1.12,
+        "w": 11.8,
+        "h": 1.45,
+        "text": "A score is evidence, not buying intent.",
+        "font": 42,
+        "color": "102F62",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 2.8,
+        "w": 3.2,
+        "h": 0.5,
+        "text": "Industry",
+        "font": 23,
+        "color": "253044",
+        "fill": null
+      },
+      {
+        "x": 4.2,
+        "y": 2.86,
+        "w": 6.8,
+        "h": 0.3,
+        "text": "",
+        "font": 20,
+        "color": "253044",
+        "fill": "334DDD"
+      },
+      {
+        "x": 11.4,
+        "y": 2.8,
+        "w": 0.8,
+        "h": 0.5,
+        "text": "35",
+        "font": 23,
+        "color": "102F62",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 3.5999999999999996,
+        "w": 3.2,
+        "h": 0.5,
+        "text": "Region",
+        "font": 23,
+        "color": "253044",
+        "fill": null
+      },
+      {
+        "x": 4.2,
+        "y": 3.6599999999999997,
+        "w": 4.857142857142857,
+        "h": 0.3,
+        "text": "",
+        "font": 20,
+        "color": "253044",
+        "fill": "334DDD"
+      },
+      {
+        "x": 11.4,
+        "y": 3.5999999999999996,
+        "w": 0.8,
+        "h": 0.5,
+        "text": "25",
+        "font": 23,
+        "color": "102F62",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 4.4,
+        "w": 3.2,
+        "h": 0.5,
+        "text": "Company size",
+        "font": 23,
+        "color": "253044",
+        "fill": null
+      },
+      {
+        "x": 4.2,
+        "y": 4.46,
+        "w": 3.8857142857142852,
+        "h": 0.3,
+        "text": "",
+        "font": 20,
+        "color": "253044",
+        "fill": "334DDD"
+      },
+      {
+        "x": 11.4,
+        "y": 4.4,
+        "w": 0.8,
+        "h": 0.5,
+        "text": "20",
+        "font": 23,
+        "color": "102F62",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 5.2,
+        "w": 3.2,
+        "h": 0.5,
+        "text": "Job role",
+        "font": 23,
+        "color": "253044",
+        "fill": null
+      },
+      {
+        "x": 4.2,
+        "y": 5.26,
+        "w": 3.8857142857142852,
+        "h": 0.3,
+        "text": "",
+        "font": 20,
+        "color": "253044",
+        "fill": "334DDD"
+      },
+      {
+        "x": 11.4,
+        "y": 5.2,
+        "w": 0.8,
+        "h": 0.5,
+        "text": "20",
+        "font": 23,
+        "color": "102F62",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 7.03,
+        "w": 9.8,
+        "h": 0.25,
+        "text": "SALESGENIE AI  /  LOCAL PROTOTYPE \u00b7 SIMULATED OUTREACH",
+        "font": 10,
+        "color": "626977",
+        "fill": null
+      },
+      {
+        "x": 11.9,
+        "y": 7.03,
+        "w": 0.75,
+        "h": 0.25,
+        "text": "10 / 17",
+        "font": 10,
+        "color": "626977",
+        "fill": null
+      }
+    ]
+  },
+  {
+    "slide": 11,
+    "background": "FFFFFF",
+    "shapes": [
+      {
+        "x": 0.65,
+        "y": 0.45,
+        "w": 11.7,
+        "h": 0.3,
+        "text": "PERSISTENCE AND RECOVERY",
+        "font": 12,
+        "color": "626977",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 1.12,
+        "w": 11.8,
+        "h": 1.45,
+        "text": "Pause, review, resume.",
+        "font": 42,
+        "color": "102F62",
+        "fill": null
+      },
+      {
+        "x": 0.7,
+        "y": 3.0,
+        "w": 0.045,
+        "h": 0.38,
+        "text": "",
+        "font": 20,
+        "color": "253044",
+        "fill": "334DDD"
+      },
+      {
+        "x": 1.0,
+        "y": 2.9,
+        "w": 11.3,
+        "h": 0.76,
+        "text": "LangGraph saves compact IDs, stage, scores and usage.",
+        "font": 21,
+        "color": "253044",
+        "fill": null
+      },
+      {
+        "x": 0.7,
+        "y": 3.86,
+        "w": 0.045,
+        "h": 0.38,
+        "text": "",
+        "font": 20,
+        "color": "253044",
+        "fill": "334DDD"
+      },
+      {
+        "x": 1.0,
+        "y": 3.76,
+        "w": 11.3,
+        "h": 0.76,
+        "text": "PostgreSQL checkpoints preserve progress across worker restarts.",
+        "font": 21,
+        "color": "253044",
+        "fill": null
+      },
+      {
+        "x": 0.7,
+        "y": 4.72,
+        "w": 0.045,
+        "h": 0.38,
+        "text": "",
+        "font": 20,
+        "color": "253044",
+        "fill": "334DDD"
+      },
+      {
+        "x": 1.0,
+        "y": 4.62,
+        "w": 11.3,
+        "h": 0.76,
+        "text": "Saved decisions and input fingerprints prevent stale approvals.",
+        "font": 21,
+        "color": "253044",
+        "fill": null
+      },
+      {
+        "x": 0.7,
+        "y": 5.58,
+        "w": 0.045,
+        "h": 0.38,
+        "text": "",
+        "font": 20,
+        "color": "253044",
+        "fill": "334DDD"
+      },
+      {
+        "x": 1.0,
+        "y": 5.48,
+        "w": 11.3,
+        "h": 0.76,
+        "text": "Current ceilings: 3 leads, 30 steps, 6 model calls, 10 tool calls per run.",
+        "font": 21,
+        "color": "253044",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 7.03,
+        "w": 9.8,
+        "h": 0.25,
+        "text": "SALESGENIE AI  /  LOCAL PROTOTYPE \u00b7 SIMULATED OUTREACH",
+        "font": 10,
+        "color": "626977",
+        "fill": null
+      },
+      {
+        "x": 11.9,
+        "y": 7.03,
+        "w": 0.75,
+        "h": 0.25,
+        "text": "11 / 17",
+        "font": 10,
+        "color": "626977",
+        "fill": null
+      }
+    ]
+  },
+  {
+    "slide": 12,
+    "background": "FFFFFF",
+    "shapes": [
+      {
+        "x": 0.65,
+        "y": 0.45,
+        "w": 11.7,
+        "h": 0.3,
+        "text": "SECURITY AND USER CONTROL",
+        "font": 12,
+        "color": "626977",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 1.12,
+        "w": 11.8,
+        "h": 1.45,
+        "text": "Private workspaces. Explicit actions.",
+        "font": 42,
+        "color": "102F62",
+        "fill": null
+      },
+      {
+        "x": 0.7,
+        "y": 3.0,
+        "w": 0.045,
+        "h": 0.38,
+        "text": "",
+        "font": 20,
+        "color": "253044",
+        "fill": "334DDD"
+      },
+      {
+        "x": 1.0,
+        "y": 2.9,
+        "w": 11.3,
+        "h": 0.76,
+        "text": "Session-derived ownership, protected routes and origin-checked writes.",
+        "font": 21,
+        "color": "253044",
+        "fill": null
+      },
+      {
+        "x": 0.7,
+        "y": 3.86,
+        "w": 0.045,
+        "h": 0.38,
+        "text": "",
+        "font": 20,
+        "color": "253044",
+        "fill": "334DDD"
+      },
+      {
+        "x": 1.0,
+        "y": 3.76,
+        "w": 11.3,
+        "h": 0.76,
+        "text": "Password hashes, token digests and private no-store API responses.",
+        "font": 21,
+        "color": "253044",
+        "fill": null
+      },
+      {
+        "x": 0.7,
+        "y": 4.72,
+        "w": 0.045,
+        "h": 0.38,
+        "text": "",
+        "font": 20,
+        "color": "253044",
+        "fill": "334DDD"
+      },
+      {
+        "x": 1.0,
+        "y": 4.62,
+        "w": 11.3,
+        "h": 0.76,
+        "text": "Draft approval precedes simulated contact.",
+        "font": 21,
+        "color": "253044",
+        "fill": null
+      },
+      {
+        "x": 0.7,
+        "y": 5.58,
+        "w": 0.045,
+        "h": 0.38,
+        "text": "",
+        "font": 20,
+        "color": "253044",
+        "fill": "334DDD"
+      },
+      {
+        "x": 1.0,
+        "y": 5.48,
+        "w": 11.3,
+        "h": 0.76,
+        "text": "Unsubscribe persists suppression and blocks future outreach.",
+        "font": 21,
+        "color": "253044",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 7.03,
+        "w": 9.8,
+        "h": 0.25,
+        "text": "SALESGENIE AI  /  LOCAL PROTOTYPE \u00b7 SIMULATED OUTREACH",
+        "font": 10,
+        "color": "626977",
+        "fill": null
+      },
+      {
+        "x": 11.9,
+        "y": 7.03,
+        "w": 0.75,
+        "h": 0.25,
+        "text": "12 / 17",
+        "font": 10,
+        "color": "626977",
+        "fill": null
+      }
+    ]
+  },
+  {
+    "slide": 13,
+    "background": "FFFFFF",
+    "shapes": [
+      {
+        "x": 0.65,
+        "y": 0.45,
+        "w": 11.7,
+        "h": 0.3,
+        "text": "AUTOMATED EVIDENCE",
+        "font": 12,
+        "color": "626977",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 1.12,
+        "w": 11.8,
+        "h": 1.45,
+        "text": "Test behavior before claiming quality.",
+        "font": 42,
+        "color": "102F62",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 2.8,
+        "w": 5.7,
+        "h": 0.83,
+        "text": "124",
+        "font": 48,
+        "color": "334DDD",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 3.6999999999999997,
+        "w": 5.7,
+        "h": 0.6,
+        "text": "Regular backend tests passed",
+        "font": 19,
+        "color": "626977",
+        "fill": null
+      },
+      {
+        "x": 6.75,
+        "y": 2.8,
+        "w": 5.7,
+        "h": 0.83,
+        "text": "26",
+        "font": 48,
+        "color": "334DDD",
+        "fill": null
+      },
+      {
+        "x": 6.75,
+        "y": 3.6999999999999997,
+        "w": 5.7,
+        "h": 0.6,
+        "text": "React server renders across two themes",
+        "font": 19,
+        "color": "626977",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 4.5,
+        "w": 5.7,
+        "h": 0.83,
+        "text": "12",
+        "font": 48,
+        "color": "334DDD",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 5.4,
+        "w": 5.7,
+        "h": 0.6,
+        "text": "Synthetic evaluation cases",
+        "font": 19,
+        "color": "626977",
+        "fill": null
+      },
+      {
+        "x": 6.75,
+        "y": 4.5,
+        "w": 5.7,
+        "h": 0.83,
+        "text": "Pending",
+        "font": 36,
+        "color": "334DDD",
+        "fill": null
+      },
+      {
+        "x": 6.75,
+        "y": 5.4,
+        "w": 5.7,
+        "h": 0.6,
+        "text": "Browser and real-data acceptance",
+        "font": 19,
+        "color": "626977",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 7.03,
+        "w": 9.8,
+        "h": 0.25,
+        "text": "SALESGENIE AI  /  LOCAL PROTOTYPE \u00b7 SIMULATED OUTREACH",
+        "font": 10,
+        "color": "626977",
+        "fill": null
+      },
+      {
+        "x": 11.9,
+        "y": 7.03,
+        "w": 0.75,
+        "h": 0.25,
+        "text": "13 / 17",
+        "font": 10,
+        "color": "626977",
+        "fill": null
+      }
+    ]
+  },
+  {
+    "slide": 14,
+    "background": "FFFFFF",
+    "shapes": [
+      {
+        "x": 0.65,
+        "y": 0.45,
+        "w": 11.7,
+        "h": 0.3,
+        "text": "EVALUATION DESIGN",
+        "font": 12,
+        "color": "626977",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 1.12,
+        "w": 11.8,
+        "h": 1.45,
+        "text": "Keep measurement honest.",
+        "font": 42,
+        "color": "102F62",
+        "fill": null
+      },
+      {
+        "x": 0.7,
+        "y": 3.0,
+        "w": 0.045,
+        "h": 0.38,
+        "text": "",
+        "font": 20,
+        "color": "253044",
+        "fill": "334DDD"
+      },
+      {
+        "x": 1.0,
+        "y": 2.9,
+        "w": 11.3,
+        "h": 0.76,
+        "text": "Reserved CSV stays outside CRM; permitted use must be confirmed.",
+        "font": 21,
+        "color": "253044",
+        "fill": null
+      },
+      {
+        "x": 0.7,
+        "y": 3.86,
+        "w": 0.045,
+        "h": 0.38,
+        "text": "",
+        "font": 20,
+        "color": "253044",
+        "fill": "334DDD"
+      },
+      {
+        "x": 1.0,
+        "y": 3.76,
+        "w": 11.3,
+        "h": 0.76,
+        "text": "Independent labels and separate development / held-out sets.",
+        "font": 21,
+        "color": "253044",
+        "fill": null
+      },
+      {
+        "x": 0.7,
+        "y": 4.72,
+        "w": 0.045,
+        "h": 0.38,
+        "text": "",
+        "font": 20,
+        "color": "253044",
+        "fill": "334DDD"
+      },
+      {
+        "x": 1.0,
+        "y": 4.62,
+        "w": 11.3,
+        "h": 0.76,
+        "text": "Precision, recall, F1 and accuracy include sample and confusion counts.",
+        "font": 21,
+        "color": "253044",
+        "fill": null
+      },
+      {
+        "x": 0.7,
+        "y": 5.58,
+        "w": 0.045,
+        "h": 0.38,
+        "text": "",
+        "font": 20,
+        "color": "253044",
+        "fill": "334DDD"
+      },
+      {
+        "x": 1.0,
+        "y": 5.48,
+        "w": 11.3,
+        "h": 0.76,
+        "text": "Human draft rubric: relevance, personalization, support, tone and CTA.",
+        "font": 21,
+        "color": "253044",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 7.03,
+        "w": 9.8,
+        "h": 0.25,
+        "text": "SALESGENIE AI  /  LOCAL PROTOTYPE \u00b7 SIMULATED OUTREACH",
+        "font": 10,
+        "color": "626977",
+        "fill": null
+      },
+      {
+        "x": 11.9,
+        "y": 7.03,
+        "w": 0.75,
+        "h": 0.25,
+        "text": "14 / 17",
+        "font": 10,
+        "color": "626977",
+        "fill": null
+      }
+    ]
+  },
+  {
+    "slide": 15,
+    "background": "FFFFFF",
+    "shapes": [
+      {
+        "x": 0.65,
+        "y": 0.45,
+        "w": 11.7,
+        "h": 0.3,
+        "text": "DEMONSTRATION",
+        "font": 12,
+        "color": "626977",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 1.12,
+        "w": 11.8,
+        "h": 1.45,
+        "text": "Follow one lead. Inspect every decision.",
+        "font": 42,
+        "color": "102F62",
+        "fill": null
+      },
+      {
+        "x": 0.7,
+        "y": 2.8,
+        "w": 0.5,
+        "h": 0.47,
+        "text": "1",
+        "font": 16,
+        "color": "FFFFFF",
+        "fill": "334DDD"
+      },
+      {
+        "x": 1.5,
+        "y": 2.82,
+        "w": 10.8,
+        "h": 0.5,
+        "text": "Register / seed fictional profile and leads",
+        "font": 23,
+        "color": "253044",
+        "fill": null
+      },
+      {
+        "x": 0.7,
+        "y": 3.5,
+        "w": 0.5,
+        "h": 0.47,
+        "text": "2",
+        "font": 16,
+        "color": "FFFFFF",
+        "fill": "334DDD"
+      },
+      {
+        "x": 1.5,
+        "y": 3.52,
+        "w": 10.8,
+        "h": 0.5,
+        "text": "Prepare knowledge / inspect selected ICP",
+        "font": 23,
+        "color": "253044",
+        "fill": null
+      },
+      {
+        "x": 0.7,
+        "y": 4.199999999999999,
+        "w": 0.5,
+        "h": 0.47,
+        "text": "3",
+        "font": 16,
+        "color": "FFFFFF",
+        "fill": "334DDD"
+      },
+      {
+        "x": 1.5,
+        "y": 4.219999999999999,
+        "w": 10.8,
+        "h": 0.5,
+        "text": "Run saved-lead fit checks / resolve review",
+        "font": 23,
+        "color": "253044",
+        "fill": null
+      },
+      {
+        "x": 0.7,
+        "y": 4.8999999999999995,
+        "w": 0.5,
+        "h": 0.47,
+        "text": "4",
+        "font": 16,
+        "color": "FFFFFF",
+        "fill": "334DDD"
+      },
+      {
+        "x": 1.5,
+        "y": 4.919999999999999,
+        "w": 10.8,
+        "h": 0.5,
+        "text": "Approve draft / simulate contact and reply",
+        "font": 23,
+        "color": "253044",
+        "fill": null
+      },
+      {
+        "x": 0.7,
+        "y": 5.6,
+        "w": 0.5,
+        "h": 0.47,
+        "text": "5",
+        "font": 16,
+        "color": "FFFFFF",
+        "fill": "334DDD"
+      },
+      {
+        "x": 1.5,
+        "y": 5.619999999999999,
+        "w": 10.8,
+        "h": 0.5,
+        "text": "Resume / inspect timeline and dashboard",
+        "font": 23,
+        "color": "253044",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 7.03,
+        "w": 9.8,
+        "h": 0.25,
+        "text": "SALESGENIE AI  /  LOCAL PROTOTYPE \u00b7 SIMULATED OUTREACH",
+        "font": 10,
+        "color": "626977",
+        "fill": null
+      },
+      {
+        "x": 11.9,
+        "y": 7.03,
+        "w": 0.75,
+        "h": 0.25,
+        "text": "15 / 17",
+        "font": 10,
+        "color": "626977",
+        "fill": null
+      }
+    ]
+  },
+  {
+    "slide": 16,
+    "background": "FFFFFF",
+    "shapes": [
+      {
+        "x": 0.65,
+        "y": 0.45,
+        "w": 11.7,
+        "h": 0.3,
+        "text": "LIMITATIONS AND NEXT WORK",
+        "font": 12,
+        "color": "626977",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 1.12,
+        "w": 11.8,
+        "h": 1.45,
+        "text": "What remains to be demonstrated.",
+        "font": 42,
+        "color": "102F62",
+        "fill": null
+      },
+      {
+        "x": 0.7,
+        "y": 3.0,
+        "w": 0.045,
+        "h": 0.38,
+        "text": "",
+        "font": 20,
+        "color": "253044",
+        "fill": "334DDD"
+      },
+      {
+        "x": 1.0,
+        "y": 2.9,
+        "w": 11.3,
+        "h": 0.76,
+        "text": "User browser, keyboard and mobile acceptance.",
+        "font": 21,
+        "color": "253044",
+        "fill": null
+      },
+      {
+        "x": 0.7,
+        "y": 3.86,
+        "w": 0.045,
+        "h": 0.38,
+        "text": "",
+        "font": 20,
+        "color": "253044",
+        "fill": "334DDD"
+      },
+      {
+        "x": 1.0,
+        "y": 3.76,
+        "w": 11.3,
+        "h": 0.76,
+        "text": "Permitted real-data evaluation and independently rated drafts.",
+        "font": 21,
+        "color": "253044",
+        "fill": null
+      },
+      {
+        "x": 0.7,
+        "y": 4.72,
+        "w": 0.045,
+        "h": 0.38,
+        "text": "",
+        "font": 20,
+        "color": "253044",
+        "fill": "334DDD"
+      },
+      {
+        "x": 1.0,
+        "y": 4.62,
+        "w": 11.3,
+        "h": 0.76,
+        "text": "Optional live-provider rehearsal and observed usage/cost.",
+        "font": 21,
+        "color": "253044",
+        "fill": null
+      },
+      {
+        "x": 0.7,
+        "y": 5.58,
+        "w": 0.045,
+        "h": 0.38,
+        "text": "",
+        "font": 20,
+        "color": "253044",
+        "fill": "334DDD"
+      },
+      {
+        "x": 1.0,
+        "y": 5.48,
+        "w": 11.3,
+        "h": 0.76,
+        "text": "Public hosting hardening and real messaging are separate extensions.",
+        "font": 21,
+        "color": "253044",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 7.03,
+        "w": 9.8,
+        "h": 0.25,
+        "text": "SALESGENIE AI  /  LOCAL PROTOTYPE \u00b7 SIMULATED OUTREACH",
+        "font": 10,
+        "color": "626977",
+        "fill": null
+      },
+      {
+        "x": 11.9,
+        "y": 7.03,
+        "w": 0.75,
+        "h": 0.25,
+        "text": "16 / 17",
+        "font": 10,
+        "color": "626977",
+        "fill": null
+      }
+    ]
+  },
+  {
+    "slide": 17,
+    "background": "102F62",
+    "shapes": [
+      {
+        "x": 0.65,
+        "y": 0.45,
+        "w": 11.7,
+        "h": 0.3,
+        "text": "CONCLUSION",
+        "font": 12,
+        "color": "C6D4EE",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 1.12,
+        "w": 11.8,
+        "h": 1.45,
+        "text": "A workflow you can inspect.",
+        "font": 66,
+        "color": "F8FAFF",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 2.9,
+        "w": 11.7,
+        "h": 0.9,
+        "text": "Specialized agents. Shared context. Human judgement.",
+        "font": 29,
+        "color": "C6D4EE",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 5.05,
+        "w": 11.7,
+        "h": 0.52,
+        "text": "Structured generation + tools + retrieval + durable CRM",
+        "font": 20,
+        "color": "F8FAFF",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 5.62,
+        "w": 11.7,
+        "h": 0.52,
+        "text": "Questions and demonstration",
+        "font": 20,
+        "color": "F8FAFF",
+        "fill": null
+      },
+      {
+        "x": 0.65,
+        "y": 7.03,
+        "w": 9.8,
+        "h": 0.25,
+        "text": "SALESGENIE AI  /  LOCAL PROTOTYPE \u00b7 SIMULATED OUTREACH",
+        "font": 10,
+        "color": "C6D4EE",
+        "fill": null
+      },
+      {
+        "x": 11.9,
+        "y": 7.03,
+        "w": 0.75,
+        "h": 0.25,
+        "text": "17 / 17",
+        "font": 10,
+        "color": "C6D4EE",
+        "fill": null
+      }
+    ]
+  }
+]

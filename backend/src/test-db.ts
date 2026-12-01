@@ -11,12 +11,12 @@ const integrationTests = readdirSync(integrationDirectory)
   .filter((file) => file.endsWith(".test.js"))
   .map((file) => fileURLToPath(new URL(`../test/database/${file}`, import.meta.url)));
 
-function run(args: string[]) {
+function run(args: string[], timeout = 60000) {
   const result = spawnSync(process.execPath, args, {
     cwd: backendRoot,
     env: process.env,
     stdio: "inherit",
-    timeout: 60000,
+    timeout,
   });
   if (result.error || result.status !== 0) {
     throw new Error("Database integration step failed.");
@@ -31,7 +31,8 @@ try {
   run(migrate);
   run(migrate);
   if (integrationTests.length === 0) throw new Error("No database integration tests were found.");
-  run(["--test", ...integrationTests]);
+  // Full graph/restart and password tests need more time on slower machines.
+  run(["--test", ...integrationTests], 180000);
 } catch {
   console.error("Database tests stopped. Check the isolated test URL, db-test service, and migrations.");
   process.exitCode = 1;

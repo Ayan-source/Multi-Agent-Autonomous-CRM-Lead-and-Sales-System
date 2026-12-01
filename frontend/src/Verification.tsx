@@ -17,7 +17,7 @@ const meanings: Record<string, string> = {
   webmail: "This is a webmail address. This category alone does not confirm a business mailbox.",
   disposable: "Hunter identified a disposable email address.",
 };
-const button = "rounded-md bg-brand px-4 py-2 text-sm font-medium text-white disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
+const button = "rounded-md bg-brand px-4 py-2 text-sm font-medium text-on-brand disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 
 export function VerificationPanel({ lead }: { lead: Lead }) {
   const [result, setResult] = useState<Verification | null>(null);

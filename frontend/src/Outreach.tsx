@@ -7,7 +7,7 @@ import { SimulatedContact } from "./SimulatedContact";
 type Citation = { chunkId: string; documentId: string; sourceName: string; version: string; sourceLocation: string };
 export type Draft = { id: string; status: string; subject: string; body: string; tone: string; stale: boolean; suppressed: boolean; canApprove: boolean; canSimulate: boolean; errorCode: string | null; createdAt: string; reviewReason: string | null;
   grounding: { status: string; reason?: string; claims?: { text: string; citations: Citation[] }[] } };
-const button = "rounded-md bg-brand px-4 py-2 text-sm text-white disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
+const button = "rounded-md bg-brand px-4 py-2 text-sm text-on-brand disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 function DraftCard({ draft, saved }: { draft: Draft; saved: () => void }) {
   const [reason, setReason] = useState(""); const [busy, setBusy] = useState(false); const [error, setError] = useState("");
   async function review(decision: "approved" | "rejected") {

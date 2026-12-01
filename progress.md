@@ -61,4 +61,7 @@
 
 | O06-O08 | Outreach, response and CRM graph nodes connected; focused graph tests, PostgreSQL full-flow/retry checks and frontend build pass. Browser checks pending. |
 
-**Current:** Updated HTML design preview ready for review: `docs/design-preview/crafted-review.html`. All 21 screen render checks and Light/Dark navigation checks pass. React redesign and browser review pending. No live Hunter/Groq calls.
+| Phase 8 | Studio React design, dashboard and timeline implemented; build and 26 server-render checks pass. Browser review pending. |
+| Phase 9 | 124 regular / 28 DB tests pass; evaluation, security, CI, demo seed, Word report and 17-slide PPT prepared. Human evaluation and Office/browser reviews pending. |
+
+**Current:** Independent implementation and deliverables prepared; pending user checks are in `docs/TASKS.md`. Preview files removed; design guide preserved. No live Hunter/Groq calls.

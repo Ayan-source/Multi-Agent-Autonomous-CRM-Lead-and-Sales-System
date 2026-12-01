@@ -1,8 +1,8 @@
 # SalesGenie AI
 
-A university project for a multi-agent B2B sales workflow. The repository has an **Express + TypeScript API** in `backend/` and a **React + TypeScript + Tailwind frontend** in `frontend/`, with PostgreSQL/Prisma. LangChain/Groq supports ICP generation and optional grounded evidence prioritization. LangGraph is installed; its orchestration is still planned.
+A university project for a multi-agent B2B sales workflow. The repository has an **Express + TypeScript API** in `backend/` and a **React + TypeScript + Tailwind frontend** in `frontend/`, with PostgreSQL/Prisma. LangChain/Groq supports structured generation and bounded tools; LangGraph coordinates durable workflows with review checkpoints.
 
-Current screens include company/contact discovery, email verification, ICP candidate comparison, saved lead qualifications, **Fit reviews**, and **Product knowledge** source/passages with local search preparation. Fit approval is separate from outreach approval; no outreach sending is implemented. Semantic search is still R04/UI13. The embedding adapter/indexing code is implemented; complete model setup using `npm run embeddings:prepare --prefix backend`, then `npm run embeddings:check --prefix backend`. The first command downloads/repairs the pinned quantized MiniLM weights and shows progress; the second stays offline. Runtime indexing uses cached weights and never downloads or sends product text to Hugging Face. See R03 in [TASKS.md](docs/TASKS.md) for setup status and checks. Browser reviews and Git remain deferred.
+The application includes a public homepage, registration/login, business profiles and selected ICPs, Hunter company/contact discovery, verification, qualification/review, local semantic product search, workflows, grounded draft approval, simulated contacts/replies, opt-out suppression, lead timelines and a real summary dashboard. Studio Light/Dark themes are implemented. Real sending is outside scope. Model setup uses `npm run embeddings:prepare --prefix backend` to download/repair pinned MiniLM assets and `npm run embeddings:check --prefix backend` for an offline check. Runtime indexing uses cached weights and does not upload product text to Hugging Face. The model is already prepared in this workspace. Pending browser/live reviews remain in [TASKS.md](docs/TASKS.md).
 
 ## Requirements
 
@@ -34,7 +34,7 @@ npm run dev --prefix backend
 npm run dev --prefix frontend
 ```
 
-Open the frontend URL printed in its terminal (normally <http://127.0.0.1:5173>). The overview checks the Express health route through the Vite proxy. The API can also be checked directly at <http://127.0.0.1:3000/health>. `.env` contains local backend settings and is ignored by Git; commit only `backend/.env.example` with placeholders.
+Open the frontend URL printed in its terminal (normally <http://127.0.0.1:5173>). `/` is the public homepage; `/dashboard` is the protected workspace. The API health check is <http://127.0.0.1:3000/health>. `.env` contains local backend settings and is ignored by Git; commit only `backend/.env.example` with placeholders.
 
 ## Start the local database
 
@@ -139,3 +139,38 @@ docker compose stop db-test
 ```
 
 The test service has its own `salesgenie_test` database and user on `127.0.0.1:5434`. Its temporary storage is cleared when the container stops. The runner validates the test URL and database identity, applies migrations twice, and runs checks for seed reruns, duplicate rejection, transaction rollback, and fixture cleanup. The integration suite is separate from the checks run by `npm test`.
+
+## Demo, evaluation and project deliverables
+
+Follow [docs/DEMO.md](docs/DEMO.md) for account setup, synthetic owner-scoped demo data, fit-only runs, model-enabled review and opt-out rehearsal. The demo seed requires `DEMO_OWNER_EMAIL` for an already registered user; it preserves previous progress and does not call external providers.
+
+```powershell
+npm run demo:seed:preview --prefix backend
+# Set DEMO_OWNER_EMAIL in backend/.env before the actual seed:
+npm run demo:seed --prefix backend
+npm run eval:leads --prefix backend
+```
+
+The evaluation default is a 12-case synthetic harness, not a real-data quality result. Permitted CSV use, independent labels, held-out comparison and human draft ratings remain pending; see [docs/EVALUATION.md](docs/EVALUATION.md). Private evaluation files stay under the ignored `backend/evaluation/private/` directory.
+
+The [implementation report](docs/PROJECT_REPORT.md), [deliverables plan](docs/DELIVERABLES.md), editable Word report and 17-slide PowerPoint live under `docs/`. Sources and regeneration instructions are in [docs/deliverables/README.md](docs/deliverables/README.md).
+
+```powershell
+python scripts/generate-deliverables.py
+python scripts/validate-deliverables.py
+Start-Process ".\docs\deliverables\SalesGenie-Project-Report.docx"
+Start-Process ".\docs\deliverables\SalesGenie-Presentation.pptx"
+```
+
+Generation/validation use Python's standard library and make no provider requests. Office rendering and browser acceptance need your review. The observed check ledger is `docs/deliverables/verification.json`; the GitHub workflow's hosted result remains pending after push.
+
+## Theme and verification
+
+The approved Studio design is implemented in React. `frontend/src/index.css` defines semantic `--sg-*` colors with `light-dark()` and Tailwind 4 theme mappings. Change the tokens there to adjust the palette; layout classes cover the landing page, auth and shared workspace. `Theme.tsx` persists appearance, `lib/motion.ts` owns entrance timing/cleanup, and `public/fonts/` serves Onest locally with its license. The original guide is preserved in `docs/DESIGN_GUIDE.md`; temporary design previews were removed.
+
+```powershell
+npm run build --prefix frontend
+npm run test:ui --prefix frontend
+```
+
+UI checks server-render 13 screens in Light and Dark and verify compiled theme/font assets. They do not emulate browser interactions. Review keyboard/mobile layouts and actual login-to-workflow behavior using the checkpoints in [docs/TASKS.md](docs/TASKS.md). See [docs/SECURITY.md](docs/SECURITY.md) for local-demo limits and the work required before public hosting.

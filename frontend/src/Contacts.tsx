@@ -11,7 +11,7 @@ type Contact = {
   sourceEvidence: { emailType: string | null; provenance: string | null; sources: { uri: string; lastSeenOn: string | null }[] };
 };
 type ContactSearch = { id: string; contacts: Contact[]; source: "live" | "cached" | "saved"; retrievedAt: string; expiresAt: string; stale: boolean; rejectedCount: number };
-const button = "rounded-md bg-brand px-4 py-2 text-sm font-medium text-white disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
+const button = "rounded-md bg-brand px-4 py-2 text-sm font-medium text-on-brand disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 const secondary = "rounded-md border border-line px-4 py-2 text-sm disabled:opacity-50";
 
 function ContactPanel({ company }: { company: Company }) {

@@ -14,7 +14,7 @@ export type Qualification = {
 };
 type List = { qualifications: Qualification[]; nextOffset: number | null; availableIcps: { id: string; profileId: string; description: string }[] };
 type Explanation = { status: string; factors: Factor[]; cautions: string[] };
-const button = "rounded-md bg-brand px-4 py-2 text-sm font-medium text-white disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
+const button = "rounded-md bg-brand px-4 py-2 text-sm font-medium text-on-brand disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 
 export function QualificationCard({ value }: { value: Qualification }) {
   return <article className="rounded-md border border-line bg-canvas p-4">

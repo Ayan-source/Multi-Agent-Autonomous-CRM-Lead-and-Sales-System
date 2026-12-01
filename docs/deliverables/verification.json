@@ -10,6 +10,6 @@
   "demoSeed": {"previewCommand": "npm run demo:seed:preview --prefix backend", "previewStatus": "passed", "userAccountSeed": "pending user DEMO_OWNER_EMAIL; repeatability tested only in isolated database"},
   "liveHunterCalls": 0,
   "liveGroqCalls": 0,
-  "githubActions": "workflow added; hosted result pending push and run",
+  "githubActions": "Runs #1/#2 failed during backend install on optional ONNX CUDA download (404). CPU-only installer setting added locally; fixed hosted run pending push.",
   "officeRendering": "pending user Word/PowerPoint review"
 }

@@ -2034,6 +2034,7 @@ npm run test:db --prefix backend
 - [x] Add lockfile-based backend/frontend installs, type checks, regular tests, isolated pgvector database checks, frontend build and UI render checks.
 - [x] Include synthetic evaluation and demo preview with no Hunter/Groq secrets in jobs.
 - [x] Verify equivalent local checks; increase the full database test-process deadline to 180 seconds for slower machines. Provider deadlines stay unchanged.
+- [x] Diagnose GitHub runs #1/#2 failing during backend install: ONNX Runtime attempted an optional CUDA asset download that returned 404. Set `ONNXRUNTIME_NODE_INSTALL_CUDA: skip` in the job environment for CPU-only installation. Hosted confirmation requires a new push.
 - [ ] **Your GitHub check:** After pushing, confirm the Project checks workflow passes. Hosted Actions execution has not been claimed.
 
 File: `.github/workflows/checks.yml`.

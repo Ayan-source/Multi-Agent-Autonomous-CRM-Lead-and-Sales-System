@@ -64,4 +64,4 @@
 | Phase 8 | Studio React design, dashboard and timeline implemented; build and 26 server-render checks pass. Browser review pending. |
 | Phase 9 | 124 regular / 28 DB tests pass; evaluation, security, CI, demo seed, Word report and 17-slide PPT prepared. Human evaluation and Office/browser reviews pending. |
 
-**Current:** Independent implementation and deliverables prepared; pending user checks are in `docs/TASKS.md`. Preview files removed; design guide preserved. No live Hunter/Groq calls.
+**Current:** GitHub install failure diagnosed: optional ONNX CUDA download returned 404. CPU-only CI setting added; hosted rerun pending push. Project/user review checkpoints remain in `docs/TASKS.md`. No live Hunter/Groq calls.

@@ -21,6 +21,8 @@ jobs:
           --health-cmd "pg_isready -U salesgenie_test -d salesgenie_test"
           --health-interval 5s --health-timeout 3s --health-retries 12
     env:
+      # CPU embeddings only: the optional ONNX CUDA download is unnecessary.
+      ONNXRUNTIME_NODE_INSTALL_CUDA: skip
       DATABASE_URL: postgresql://salesgenie:salesgenie_dev@127.0.0.1:5433/salesgenie
       TEST_DATABASE_URL: postgresql://salesgenie_test:salesgenie_test_dev@127.0.0.1:5434/salesgenie_test
     steps:

@@ -25,7 +25,7 @@ test("workflow updates reject identity changes, raw errors and oversized or inva
 });
 test("scores refer only to bounded candidate IDs and state copies cannot mutate prior checkpoints", () => {
   const state = initial(); const leadId = randomUUID();
-  const score = { leadId, score: 80, category: "High", uncertain: false };
+  const score = { leadId, score: 80, category: "High Fit", uncertain: false };
   assert.throws(() => applyWorkflowUpdate(state, { scores: [score] }));
   for (const value of [NaN, Infinity, -1, 101]) assert.throws(() => applyWorkflowUpdate(state, { leadIds: [leadId], scores: [{ ...score, score: value }] }));
   const update = { leadIds: [leadId], scores: [score] };

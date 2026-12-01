@@ -1,0 +1,25 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { api } from "./api/client";
+import { CrmPage } from "./components/CrmPage";
+type Review = { id: string; leadId: string; status: string; reason: string | null; response: { text: string; classification: string; suggestedClassification: string | null }; lead: { email: string; contactName: string | null; stage: string } };
+function Decision({ review, saved }: { review: Review; saved: () => void }) {
+  const [reason, setReason] = useState(""); const [classification, setClassification] = useState(review.response.classification === "review_needed" ? "" : review.response.classification);
+  const [busy, setBusy] = useState(false); const [error, setError] = useState("");
+  async function save(decision: "approved" | "rejected") {
+    setBusy(true); setError("");
+    try { await api(`/follow-up-items/${review.id}`, "PATCH", { decision, reason, ...(decision === "approved" && classification ? { classification } : {}) }); saved(); }
+    catch (error) { setError(error instanceof Error ? error.message : "Saving the decision failed."); }
+    finally { setBusy(false); }
+  }
+  return <div className="mt-4 space-y-3"><label className="block text-sm">Resolved reply intent<select value={classification} disabled={busy} onChange={event => setClassification(event.target.value)} className="mt-2 block w-full rounded-md border border-line bg-canvas p-3"><option value="">Choose an intent</option>{["interested", "not_interested", "follow_up_required", "unsubscribe"].map(value => <option value={value} key={value}>{value.replaceAll("_", " ")}</option>)}</select></label><label className="block text-sm">Decision reason<textarea value={reason} maxLength={1000} rows={2} disabled={busy} onChange={event => setReason(event.target.value)} className="mt-2 block w-full rounded-md border border-line bg-canvas p-3" /></label><div className="flex flex-wrap gap-3"><button disabled={busy || !classification || !reason.trim()} className="rounded-md bg-brand px-4 py-2 text-sm text-on-brand disabled:opacity-50" onClick={() => void save("approved")}>Save resolved intent</button><button disabled={busy || !reason.trim()} className="rounded-md border border-line px-4 py-2 text-sm disabled:opacity-50" onClick={() => void save("rejected")}>Close without follow-up</button></div>{error && <p role="alert" className="text-sm text-danger">{error}</p>}</div>;
+}
+export function ReplyReviews() {
+  const [data, setData] = useState<{ reviews: Review[]; nextOffset: number | null } | null>(null); const [status, setStatus] = useState("pending"); const [offset, setOffset] = useState(0); const [attempt, setAttempt] = useState(0); const [error, setError] = useState("");
+  useEffect(() => {
+    const controller = new AbortController(); setError(""); setData(null);
+    void api<{ reviews: Review[]; nextOffset: number | null }>(`/follow-up-items?status=${status}&limit=10&offset=${offset}`, "GET", undefined, controller.signal).then(value => { if (!controller.signal.aborted) setData(value); }).catch(error => { if (!controller.signal.aborted) setError(error.message); });
+    return () => controller.abort();
+  }, [status, offset, attempt]);
+  return <CrmPage title="Reply and follow-up reviews"><p className="mb-5 max-w-2xl text-sm leading-6 text-muted">Resolve ambiguous replies and plan follow-up. Decisions update the simulated CRM outcome; they never send another message. Existing opt-outs stay blocked.</p><label className="mb-5 block text-sm">Show<select value={status} onChange={event => { setStatus(event.target.value); setOffset(0); }} className="ml-3 rounded-md border border-line bg-canvas p-2">{["pending", "approved", "rejected", "all"].map(value => <option key={value}>{value}</option>)}</select></label>{error && <p role="alert" className="mb-5 text-sm text-danger">{error}</p>}{!data ? !error && <p role="status">Loading reply reviews...</p> : <><ul className="space-y-5">{data.reviews.map(review => <li key={review.id} className="rounded-lg border border-line bg-canvas p-5"><Link className="text-sm font-medium text-brand underline" to={`/leads/${review.leadId}`}>{review.lead.contactName ?? review.lead.email}</Link><p className="my-3 whitespace-pre-wrap break-words text-sm">{review.response.text}</p><p className="text-xs text-muted">{review.response.classification.replaceAll("_", " ")}{review.response.suggestedClassification ? ` · Model suggestion: ${review.response.suggestedClassification.replaceAll("_", " ")}` : ""}</p>{review.status === "pending" ? <Decision review={review} saved={() => setAttempt(value => value + 1)} /> : <p className="mt-3 text-sm">{review.status}: {review.reason}</p>}</li>)}</ul>{!data.reviews.length && <p className="py-5 text-sm text-muted">No reviews on this page.</p>}<div className="mt-5 flex gap-4 text-sm"><button disabled={!offset} className="underline disabled:opacity-40" onClick={() => setOffset(Math.max(0, offset - 10))}>Previous</button><button disabled={data.nextOffset === null} className="underline disabled:opacity-40" onClick={() => setOffset(data.nextOffset!)}>Next</button></div></>}</CrmPage>;
+}

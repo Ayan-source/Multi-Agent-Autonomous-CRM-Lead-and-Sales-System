@@ -6,3 +6,5 @@ dist/
 coverage/
 /globalb2bdataset.csv
 /backend/src/generated/prisma/
+/backend/.cache/
+/backend/evaluation/private/

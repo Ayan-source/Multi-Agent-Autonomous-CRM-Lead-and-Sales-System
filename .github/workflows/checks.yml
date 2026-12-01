@@ -1,0 +1,43 @@
+name: Project checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.2-pg17-bookworm
+        env:
+          POSTGRES_DB: salesgenie_test
+          POSTGRES_USER: salesgenie_test
+          POSTGRES_PASSWORD: salesgenie_test_dev
+        ports:
+          - 5434:5432
+        options: >-
+          --health-cmd "pg_isready -U salesgenie_test -d salesgenie_test"
+          --health-interval 5s --health-timeout 3s --health-retries 12
+    env:
+      DATABASE_URL: postgresql://salesgenie:salesgenie_dev@127.0.0.1:5433/salesgenie
+      TEST_DATABASE_URL: postgresql://salesgenie_test:salesgenie_test_dev@127.0.0.1:5434/salesgenie_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+      - run: npm ci --prefix backend
+      - run: npm ci --prefix frontend
+      - run: npm run check --prefix backend
+      - run: npm test --prefix backend
+      - run: npm run test:db --prefix backend
+      - run: npm run build --prefix frontend
+      - run: npm run test:ui --prefix frontend
+      - run: npm run eval:leads --prefix backend
+      - run: npm run demo:seed:preview --prefix backend

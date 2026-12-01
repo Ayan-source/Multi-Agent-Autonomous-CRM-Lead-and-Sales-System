@@ -1,6 +1,8 @@
 # SalesGenie AI
 
-A university project for a multi-agent B2B sales workflow. The repository is split into two apps: an **Express + TypeScript API** in `backend/` and a **React + TypeScript + Tailwind frontend** in `frontend/`. PostgreSQL, LangChain, and LangGraph are planned.
+A university project for a multi-agent B2B sales workflow. The repository has an **Express + TypeScript API** in `backend/` and a **React + TypeScript + Tailwind frontend** in `frontend/`, with PostgreSQL/Prisma. LangChain/Groq supports ICP generation and optional grounded evidence prioritization. LangGraph is installed; its orchestration is still planned.
+
+Current screens include company/contact discovery, email verification, ICP candidate comparison, saved lead qualifications, **Fit reviews**, and **Product knowledge** source/passages with local search preparation. Fit approval is separate from outreach approval; no outreach sending is implemented. Semantic search is still R04/UI13. The embedding adapter/indexing code is implemented; complete model setup using `npm run embeddings:prepare --prefix backend`, then `npm run embeddings:check --prefix backend`. The first command downloads/repairs the pinned quantized MiniLM weights and shows progress; the second stays offline. Runtime indexing uses cached weights and never downloads or sends product text to Hugging Face. See R03 in [TASKS.md](docs/TASKS.md) for setup status and checks. Browser reviews and Git remain deferred.
 
 ## Requirements
 
@@ -110,11 +112,11 @@ npm run build --prefix backend
 npm run build --prefix frontend
 ```
 
-`backend/src/server.ts` starts Express, and `backend/src/app.ts` mounts the routers and middleware. Backend code follows `routes/` → `controllers/` → `services/`: routes define URLs, controllers handle HTTP requests/responses, and services contain database queries and business logic. `middleware/` handles sessions, origin checks, rate limits, and errors; `validators/` validates input. Prisma models live in `backend/prisma/schema.prisma`. The planned Hunter integration fetches application companies and contacts through its API. `backend/evaluation/lead-mapping.ts` maps CSV rows for the separate evaluation workflow. `frontend/src/` contains the React interface.
+`backend/src/server.ts` starts Express, and `backend/src/app.ts` mounts the routers and middleware. Backend code follows `routes/` → `controllers/` → `services/`: routes define URLs, controllers handle HTTP requests/responses, and services contain database queries and business logic. `middleware/` handles sessions, origin checks, rate limits, and errors; `validators/` validates input. Prisma models live in `backend/prisma/schema.prisma`. The Hunter integration fetches application companies and contacts through its API; email verification is explicit and cached. `backend/evaluation/lead-mapping.ts` maps CSV rows for the separate evaluation workflow. `frontend/src/` contains the React interface.
 
 The supplied contact CSV is reserved for evaluation and ignored by Git. Confirm permitted use before evaluation. Development and automated tests use synthetic API-shaped fixtures, and the live demo fetches records through Hunter. Evaluation records stay outside the application CRM.
 
-The Hunter Domain Search response mapper is in `backend/src/integrations/hunter-mapping.ts`. It validates provider data, normalizes email, preserves missing fields, and returns rejected contact indexes with safe field errors. The live API integration is planned.
+The Hunter Domain Search response mapper is in `backend/src/integrations/hunter-mapping.ts`. It validates provider data, normalizes email, preserves missing fields, and returns rejected contact indexes with safe field errors. Company discovery, contact lookup/import, and explicit email verification are connected through separate routes/controllers/services. With an existing selected ICP, use **Find companies -> Save company -> Saved companies -> Review contacts -> Import reviewed contact -> Open lead -> Verify email**. Each provider lookup requires an explicit action; opening pages only reads saved data. Fresh results are cached and failed live attempts count toward configurable app limits, which are separate from Hunter's balance. Contact/verification live browser review is pending; automated tests use mocked providers. See EX02-EX04 in `docs/TASKS.md` for start commands and the review checklist.
 
 Preview the synthetic seed without database writes:
 

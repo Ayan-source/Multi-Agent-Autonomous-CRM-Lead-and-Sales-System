@@ -21,6 +21,19 @@ model User {
   companySearches CompanySearch[]
   prospects Prospect[]
   discoveryUsage DiscoveryUsage[]
+  contactSearches ContactSearch[]
+  hunterToolUsage HunterToolUsage[]
+  emailVerifications EmailVerification[]
+  qualifications Qualification[]
+  reviewItems ReviewItem[] @relation("ReviewOwner")
+  reviewDecisions ReviewItem[] @relation("ReviewActor")
+  knowledgeDocuments KnowledgeDocument[]
+  workflowRuns WorkflowRun[]
+  outreachDrafts OutreachDraft[]
+  suppressions Suppression[]
+  responses LeadResponse[]
+  followUpReviews FollowUpReview[]
+  opportunities Opportunity[]
 
   @@map("users")
 }
@@ -58,6 +71,13 @@ model Company {
 }
 
 model Lead {
+  stage String @default("new")
+  responses LeadResponse[]
+  followUpReviews FollowUpReview[]
+  opportunities Opportunity[]
+  outreachDrafts OutreachDraft[]
+  qualifications Qualification[]
+  emailVerifications EmailVerification[]
   ownerId String? @map("owner_id") @db.Uuid
   owner User? @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   activities         Activity[]
@@ -87,6 +107,7 @@ model Lead {
 }
 
 model Activity {
+  responses LeadResponse[]
   id String @id @default(uuid()) @db.Uuid
   leadId String @map("lead_id") @db.Uuid
   lead Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
@@ -98,7 +119,65 @@ model Activity {
   @@map("activities")
 }
 
+model LeadResponse {
+  id String @id @default(uuid()) @db.Uuid
+  ownerId String @map("owner_id") @db.Uuid
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  leadId String @map("lead_id") @db.Uuid
+  lead Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  activityId String @map("activity_id") @db.Uuid
+  activity Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  requestId String @map("request_id") @db.Uuid
+  inputHash String @map("input_hash") @db.Char(64)
+  emailHash String @map("email_hash") @db.Char(64)
+  text String
+  classification String
+  suggestedClassification String? @map("suggested_classification")
+  evidence String?
+  modelVersion String? @map("model_version")
+  sourceRunId String? @map("source_run_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  followUpReview FollowUpReview?
+  opportunity Opportunity?
+  @@unique([ownerId, requestId])
+  @@index([ownerId, leadId, createdAt])
+  @@map("lead_responses")
+}
+
+model FollowUpReview {
+  id String @id @default(uuid()) @db.Uuid
+  ownerId String @map("owner_id") @db.Uuid
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  leadId String @map("lead_id") @db.Uuid
+  lead Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  responseId String @unique @map("response_id") @db.Uuid
+  response LeadResponse @relation(fields: [responseId], references: [id], onDelete: Cascade)
+  status String @default("pending")
+  reason String?
+  decidedAt DateTime? @map("decided_at") @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  @@index([ownerId, status, createdAt])
+  @@map("follow_up_reviews")
+}
+
+model Opportunity {
+  id String @id @default(uuid()) @db.Uuid
+  ownerId String @map("owner_id") @db.Uuid
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  leadId String @map("lead_id") @db.Uuid
+  lead Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  sourceResponseId String @unique @map("source_response_id") @db.Uuid
+  response LeadResponse @relation(fields: [sourceResponseId], references: [id], onDelete: Cascade)
+  status String @default("open")
+  simulated Boolean @default(true)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  @@unique([ownerId, leadId])
+  @@map("opportunities")
+}
+
 model BusinessProfile {
+  workflowRuns WorkflowRun[]
+  knowledgeDocuments KnowledgeDocument[]
   companySearches CompanySearch[]
   icps Icp[]
   selectedIcpId String? @map("selected_icp_id") @db.Uuid
@@ -116,7 +195,43 @@ model BusinessProfile {
   @@map("business_profiles")
 }
 
+model WorkflowRun {
+  id String @id @default(uuid()) @db.Uuid
+  ownerId String @map("owner_id") @db.Uuid
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  profileId String @map("profile_id") @db.Uuid
+  profile BusinessProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  status String @default("queued")
+  state Json
+  allowExternalResearch Boolean @default(false) @map("allow_external_research")
+  prepareOutreach Boolean @default(false) @map("prepare_outreach")
+  resumeVersion Int @default(0) @map("resume_version")
+  leaseToken String? @map("lease_token") @db.Uuid
+  leaseUntil DateTime? @map("lease_until") @db.Timestamptz(3)
+  errorCode String? @map("error_code")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  events WorkflowEvent[]
+  @@index([ownerId, createdAt])
+  @@index([status, leaseUntil])
+  @@map("workflow_runs")
+}
+
+model WorkflowEvent {
+  id String @id @default(uuid()) @db.Uuid
+  runId String @map("run_id") @db.Uuid
+  run WorkflowRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  eventKey String @map("event_key")
+  kind String
+  details Json
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  @@unique([runId, eventKey])
+  @@index([runId, createdAt])
+  @@map("workflow_events")
+}
+
 model Icp {
+  qualifications Qualification[]
   companySearches CompanySearch[]
   id String @id @default(uuid()) @db.Uuid
   profileId String @map("profile_id") @db.Uuid
@@ -154,6 +269,7 @@ model CompanySearch {
 }
 
 model Prospect {
+  contactSearches ContactSearch[]
   id String @id @default(uuid()) @db.Uuid
   ownerId String @map("owner_id") @db.Uuid
   owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
@@ -181,4 +297,178 @@ model DiscoveryUsage {
   @@index([createdAt])
   @@index([ownerId, createdAt])
   @@map("discovery_usage")
+}
+
+model ContactSearch {
+  id String @id @default(uuid()) @db.Uuid
+  ownerId String @map("owner_id") @db.Uuid
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  prospectId String @map("prospect_id") @db.Uuid
+  prospect Prospect @relation(fields: [prospectId], references: [id], onDelete: Cascade)
+  domain String
+  requestLimit Int @map("request_limit")
+  evidence Json
+  retrievedAt DateTime @map("retrieved_at") @db.Timestamptz(3)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  @@index([ownerId, prospectId, expiresAt])
+  @@index([ownerId, prospectId, retrievedAt])
+  @@map("contact_searches")
+}
+
+model HunterToolUsage {
+  id String @id @default(uuid()) @db.Uuid
+  ownerId String @map("owner_id") @db.Uuid
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  kind String
+  status String @default("reserved")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  @@index([kind, createdAt])
+  @@index([ownerId, kind, createdAt])
+  @@map("hunter_tool_usage")
+}
+
+model EmailVerification {
+  id String @id @default(uuid()) @db.Uuid
+  ownerId String @map("owner_id") @db.Uuid
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  leadId String @map("lead_id") @db.Uuid
+  lead Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  email String
+  status String
+  evidence Json
+  checkedAt DateTime @map("checked_at") @db.Timestamptz(3)
+  providerVerifiedAt DateTime? @map("provider_verified_at") @db.Timestamptz(3)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  @@index([ownerId, leadId, email, expiresAt])
+  @@index([ownerId, leadId, checkedAt])
+  @@map("email_verifications")
+}
+
+model Qualification {
+  outreachDrafts OutreachDraft[]
+  id String @id @default(uuid()) @db.Uuid
+  ownerId String @map("owner_id") @db.Uuid
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  leadId String @map("lead_id") @db.Uuid
+  lead Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  icpId String @map("icp_id") @db.Uuid
+  icp Icp @relation(fields: [icpId], references: [id], onDelete: Cascade)
+  fingerprint String @db.Char(64)
+  rulesVersion String @map("rules_version")
+  score Int
+  possibleScore Int @map("possible_score")
+  category String
+  matchStatus String @map("match_status")
+  uncertain Boolean
+  snapshot Json
+  sourceRunId String? @map("source_run_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  reviewItem ReviewItem?
+  @@unique([ownerId, leadId, icpId, fingerprint])
+  @@index([ownerId, leadId, createdAt])
+  @@map("qualifications")
+}
+
+model OutreachDraft {
+  id String @id @default(uuid()) @db.Uuid
+  ownerId String @map("owner_id") @db.Uuid
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  leadId String @map("lead_id") @db.Uuid
+  lead Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  qualificationId String @map("qualification_id") @db.Uuid
+  qualification Qualification @relation(fields: [qualificationId], references: [id], onDelete: Cascade)
+  requestId String @map("request_id") @db.Uuid
+  sourceRunId String? @map("source_run_id") @db.Uuid
+  status String @default("generating")
+  subject String @default("")
+  body String @default("")
+  tone String @default("professional")
+  grounding Json
+  sourceFingerprint String @map("source_fingerprint") @db.Char(64)
+  qualificationFingerprint String @map("qualification_fingerprint") @db.Char(64)
+  modelVersion String? @map("model_version")
+  modelCalls Int @default(0) @map("model_calls")
+  promptVersion String @map("prompt_version")
+  errorCode String? @map("error_code")
+  reviewReason String? @map("review_reason")
+  reviewedAt DateTime? @map("reviewed_at") @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  @@unique([ownerId, requestId])
+  @@index([ownerId, leadId, createdAt])
+  @@map("outreach_drafts")
+}
+
+model Suppression {
+  id String @id @default(uuid()) @db.Uuid
+  ownerId String @map("owner_id") @db.Uuid
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  emailHash String @map("email_hash") @db.Char(64)
+  reason String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  @@unique([ownerId, emailHash])
+  @@map("suppressions")
+}
+
+model ReviewItem {
+  id String @id @default(uuid()) @db.Uuid
+  ownerId String @map("owner_id") @db.Uuid
+  owner User @relation("ReviewOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  qualificationId String @unique @map("qualification_id") @db.Uuid
+  qualification Qualification @relation(fields: [qualificationId], references: [id], onDelete: Cascade)
+  status String @default("pending")
+  reason String?
+  decidedById String? @map("decided_by_id") @db.Uuid
+  decidedBy User? @relation("ReviewActor", fields: [decidedById], references: [id], onDelete: SetNull)
+  decidedAt DateTime? @map("decided_at") @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  @@index([ownerId, status, createdAt])
+  @@map("review_items")
+}
+
+model KnowledgeDocument {
+  id String @id @default(uuid()) @db.Uuid
+  ownerId String @map("owner_id") @db.Uuid
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  profileId String @map("profile_id") @db.Uuid
+  profile BusinessProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  sourceName String @map("source_name")
+  version String
+  sourceLocation String @map("source_location")
+  text String
+  contentHash String @map("content_hash") @db.Char(64)
+  chunkVersion String @map("chunk_version")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  chunks KnowledgeChunk[]
+  @@unique([ownerId, profileId, sourceName, version])
+  @@index([ownerId, profileId, createdAt])
+  @@map("knowledge_documents")
+}
+
+model KnowledgeChunk {
+  embeddings KnowledgeEmbedding[]
+  id String @id @db.Char(64)
+  documentId String @map("document_id") @db.Uuid
+  document KnowledgeDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  position Int
+  text String
+  startOffset Int @map("start_offset")
+  endOffset Int @map("end_offset")
+  @@unique([documentId, position])
+  @@map("knowledge_chunks")
+}
+
+model KnowledgeEmbedding {
+  chunkId String @map("chunk_id") @db.Char(64)
+  chunk KnowledgeChunk @relation(fields: [chunkId], references: [id], onDelete: Cascade)
+  modelKey String @map("model_key") @db.Char(64)
+  model String
+  revision String
+  dimensions Int
+  inputHash String @map("input_hash") @db.Char(64)
+  embedding Unsupported("vector(384)")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  @@id([chunkId, modelKey])
+  @@index([modelKey])
+  @@map("knowledge_embeddings")
 }

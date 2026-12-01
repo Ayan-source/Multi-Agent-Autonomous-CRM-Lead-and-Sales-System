@@ -1497,7 +1497,7 @@ npm run build --prefix frontend
 
 - [x] Use the installed LangGraph JS package and define typed state for owner/run/profile, ICP, leads, scores, reviews, drafts, replies, stage, usage, and safe error codes.
 - [x] Keep IDs and compact facts in state; durable CRM records stay in PostgreSQL. Validate bounded lists, scores, and counters; reject unknown fields and identity changes in node updates.
-- [x] Test valid initial and updated state, including a real LangGraph invocation with a fake node, invalid updates, independent checkpoint copies, and exhausted budgets. Four focused tests pass; backend compilation passes.
+- [x] Test valid initial and updated state, including a real LangGraph invocation with a fake node, invalid updates, independent checkpoint copies, and exhausted budgets. Four focused tests and all 98 regular tests pass; backend compilation passes.
 
 **Acceptance:** Every node receives only the fields it needs and returns a valid update.
 
@@ -1520,65 +1520,148 @@ git commit -m "G01: add validated LangGraph workflow state"
 git push
 ```
 
-### G02: ICP and lead-finding nodes [ ]
+### G02: ICP and lead-finding nodes [x]
 
-- [ ] Wrap the tested ICP service in an `icp` node.
-- [ ] Wrap candidate search in a `find_leads` node.
-- [ ] Test their state updates with fake services.
+- [x] Add an `icp` node that loads and validates the owned profile's explicitly selected ICP. Pause at `icp_review` if selection is missing; generation/selection remains available on the existing ICP screen.
+- [x] Wrap saved candidate search in a `find_leads` node, bounded to three owned leads. Recheck the current selected ICP before finding.
+- [x] Test node state updates through a real graph with fake services, and test the production adapters against the isolated database.
 
 **Acceptance:** Fixed input produces an ICP ID and candidate lead IDs.
 
-### G03: Qualification node and branches [ ]
+Files: `backend/src/services/workflow-nodes.service.ts`, `backend/test/workflow-nodes.test.ts`, and `backend/test/database/workflow-nodes.test.ts`. Shared state now includes `icp_review`; score labels match the existing scoring service (`High Fit`, `Medium Fit`, `Low Fit`). This node currently reads saved leads. Model-selected external company/contact tools belong to G04; no live discovery is implied by this task.
 
-- [ ] Wrap rule scoring in a `qualify` node.
-- [ ] Add conditional edges: high fit -> draft ready; low fit -> finish; uncertain -> review.
-- [ ] Test all three paths.
+**Commands after G02 (repository root):**
+
+```powershell
+npm test --prefix backend
+npm run test:db --prefix backend
+```
+
+**Your verification:** Deferred to UI14; there is no workflow screen yet.
+
+### G03: Qualification node and branches [x]
+
+- [x] Wrap the existing qualification service in a `qualify` node; retain only IDs and compact rule scores in graph state.
+- [x] Add the branch policy: fresh clear high fit or saved human approval -> draft ready; known medium/low fit -> finish; uncertainty -> fit review. Excluded, stale, rejected, and blocked qualifications cannot advance.
+- [x] Test branch outcomes, mixed candidates, budget exhaustion before work, owner isolation, current ICP selection, repeated qualification IDs, saved approval, and later excluded evidence.
 
 **Acceptance:** Uncertain leads never bypass review.
 
-### G04: Agent tools [ ]
+Files: the G02 node service/tests above. Four regular node tests and one isolated database integration test pass; backend compilation passes. These are tested node functions and routing policy; persistent graph wiring/resume is still G05. Outreach must recheck each candidate's qualification rather than treating a run-level `draft_ready` stage as permission for every lead.
 
-- [ ] Expose validated `findLeads`, `scoreLead`, `retrieveKnowledge`, and `saveCrmActivity` tools.
-- [ ] Expose `searchCompanies` as an external API tool for LeadFinderAgent. Let the model select it when public company research is needed within the graph's limits.
-- [ ] Expose `findBusinessContacts` and `verifyBusinessEmail` with bounded calls and provider credit handling.
-- [ ] Record the real tool call, arguments, source URLs, result, and time in the run history. Treat retrieved text as data and validate model output before writes.
-- [ ] Give each tool a small input/output schema.
-- [ ] Test malformed inputs, normal outputs, and repeated CRM writes.
+**Commands after G03:**
+
+```powershell
+npm test --prefix backend
+npm run test:db --prefix backend
+```
+
+**Your verification:** Fit review and workflow screen checks remain pending at UI12/UI14.
+
+### G04: Agent tools [x]
+
+- [x] Expose validated `findLeads`, `scoreLead`, `retrieveKnowledge`, and `saveCrmActivity` LangChain tools.
+- [x] Expose `searchCompanies` for model-selected Hunter research within per-run limits. External research is off by default and must be enabled when launching a run.
+- [x] Expose `findBusinessContacts` and `verifyBusinessEmail`, reusing existing ownership, cache and provider allowance controls; no automatic imports or refreshes.
+- [x] Persist call arguments, safe result summaries/references/source URLs, status, duration and time in owned run history. Never log provider errors, keys, emails, passages or prompts in the tool audit.
+- [x] Give each tool a JSON input schema, explicit runtime validation, and whitelisted output validation. Owner/profile/ICP values come from backend closures.
+- [x] Test malformed inputs/outputs, mocked model selection, external permission, exhausted budgets, tool deadlines, audit failures, durable call reservations and repeated CRM writes.
 
 **Acceptance:** The model cannot invoke an unvalidated database action.
 
-### G05: Failure and pause/resume [ ]
+Files: `validators/agent-tools.validation.ts`, `services/ai/agent-tools.ts`, `services/agent-tool-services.service.ts`, `services/workflow-history.service.ts`, and corresponding regular/database tests. Model decisions use the existing bounded JSON model adapter, then invoke a real validated LangChain tool. This does not require an MCP server. Companies and contacts still require the existing human save/import actions; the graph pauses for those reviews.
 
-- [ ] Bound model/tool timeouts and retries.
-- [ ] Add per-run limits for graph steps, processed leads, and model calls; stop with a visible reason when exceeded.
-- [ ] Persist graph checkpoints before human review.
-- [ ] Resume once after a decision; test a process restart and duplicate retry.
+**Commands after G04:**
+
+```powershell
+npm run check --prefix backend
+npm test --prefix backend
+npm run test:db --prefix backend
+```
+
+**Your verification:** Live Hunter/Groq tool selection remains pending. Do not enable external research during a free, saved-lead-only check. No live provider calls were made by automated checks.
+
+### G05: Failure and pause/resume [x]
+
+**Dependency resolved:** The user installed `@langchain/langgraph-checkpoint-postgres@1.1.4`; the agent verified it with `npm ls`. The earlier registry `EACCES` blocker is resolved. Migration `20261201000900_workflow_runs` is applied to development and test databases. `workflows:setup` succeeded in development; the database test prepares its separate checkpoint schema.
+
+**Completed installation command (repository root):**
+
+```powershell
+npm install --prefix backend --save-exact @langchain/langgraph-checkpoint-postgres
+```
+
+The failed attempt used `--fetch-retries=0 --fetch-timeout=20000` to bound the network attempt. The command above performs the same install using normal npm defaults. No live Hunter/Groq request is involved. The adapter is the durable storage prerequisite described in the [LangGraph persistence documentation](https://docs.langchain.com/oss/javascript/langgraph/persistence).
+
+- [x] Bound model calls (20 seconds) and tools (35 seconds), with zero automatic provider retries. An incomplete persisted call blocks automatic replay; a completed call reuses saved references.
+- [x] Enforce 30 graph steps, 3 leads, 6 model calls, 10 tool calls and monotonic resume/usage counts. Fail safely when a limit is exhausted.
+- [x] Persist graph checkpoints in PostgreSQL schema `salesgenie_graph` before human review. Keep Prisma run/event tables in `public`.
+- [x] Resume using a stored decision, with unique event keys, version checks and worker leases. Test a fresh Node process, a reconstructed checkpointer, expired-lease recovery, duplicate resume and repeated CRM activity writes.
 
 **Acceptance:** A resumed run does not repeat a CRM activity.
 
-### G06: Workflow API [ ]
+Files: `services/ai/sales-graph.ts`, `services/workflow-checkpoints.service.ts`, `services/workflow-executor.service.ts`, `workflows-setup.ts`, Prisma models/migration, `test/sales-graph.test.ts`, and `test/helpers/workflow-restart.ts`. Underlying provider adapters also bound their requests. A tool deadline stops the graph and prevents automatic retries; an already issued provider request can still finish and save normalized evidence through its existing service.
 
-- [ ] Add `POST /api/workflows` returning a run ID.
-- [ ] Add `GET /api/workflows/:runId` returning stage, status, and safe event history.
-- [ ] Test invalid input, progress, failure, and unknown ID.
+**Commands after G05 (run setup once per fresh database):**
+
+```powershell
+npm run db:generate --prefix backend
+npm run db:migrate --prefix backend
+npm run workflows:setup --prefix backend
+npm run test:db --prefix backend
+```
+
+### G06: Workflow API [x]
+
+- [x] Add `POST /api/workflows` returning HTTP 202 and a run ID, with a client UUID request key for duplicate-safe starts.
+- [x] Add owned list/detail routes returning compact stage, status, usage, and the latest 100 safe events.
+- [x] Test authentication, ownership, invalid input, duplicate starts, progress, missing model failure, and unknown IDs against the isolated database.
 
 **Acceptance:** Manager can see where a run stopped and why.
 
-### G07: Resume route and run execution [ ]
+Files: `validators/workflows.validation.ts`, `services/workflows.service.ts`, `controllers/workflows.controller.ts`, `routes/workflows.routes.ts`, `app.ts`, error middleware, and `test/database/workflows.test.ts`.
 
-- [ ] Add `POST /api/workflows/:runId/resume` referencing a stored review decision.
-- [ ] Execute runs outside the HTTP response lifecycle and persist run status and errors.
-- [ ] Test invalid decision/run combinations, repeated resume, and restart recovery.
+**Commands after G06:**
+
+```powershell
+npm test --prefix backend
+npm run test:db --prefix backend
+```
+
+### G07: Resume route and run execution [x]
+
+- [x] Add `POST /api/workflows/:runId/resume`, requiring an expected version and a saved fit decision for fit-review pauses. ICP and research pauses reference their saved profile/research workflow instead.
+- [x] Queue runs outside the HTTP response lifecycle; a two-job polling worker in `server.ts` persists statuses and recovers expired leases. Do not invent decisions when recovering a paused checkpoint.
+- [x] Test invalid decision/run combinations, repeated resume, concurrent claims, actual process restart, expired leases, and mocked research pause/resume without repeated provider use.
 
 **Acceptance:** Start returns promptly; an approved paused run resumes once after restart.
 
+Files: workflow route/controller/service and executor above; `server.ts` starts/stops the worker. Workers recover terminated leases after up to 60 seconds. A default run uses saved leads and makes no Hunter/Groq call. Until O06, `draft_ready` finishes qualification without generating or sending outreach.
+
+**Commands after G07:**
+
+```powershell
+npm run test:db --prefix backend
+npm run dev --prefix backend
+```
+
 ### UI14: Workflow launch and progress [ ]
 
-- [ ] Build `/workflows` with profile/ICP selection and a start action.
-- [ ] Show run stage, node events, errors, and paused/review status; add resume using a stored decision.
-- [ ] Poll safely while running and stop polling on completion or page exit.
+- [x] Build `/workflows` with business profile/current selected ICP, explicit external-research checkbox, start action, and saved-run list.
+- [x] Show `/workflows/:runId` with stage, events, errors, usage, review links, and resume action using a stored fit decision.
+- [x] Poll every two seconds while queued/running; stop on pause/completion/failure, request error, or page exit. Frontend build passes.
+- [ ] Your browser verification: perform the checkpoint below and confirm it works.
 
 **Acceptance / Your browser test:** Start a run, watch its stages, open an uncertain-lead review, and resume after deciding. Refresh the run and verify stored progress remains visible.
+
+**Commands after UI14 (separate terminals):**
+
+```powershell
+npm run dev --prefix backend
+npm run dev --prefix frontend
+```
+
+Open http://127.0.0.1:5173/workflows. First keep Hunter research **off**. Choose an existing profile with a selected ICP and saved leads; start, inspect the history, decide any pending fit reviews, then resume. Refresh the page and restart the backend to confirm the saved run remains. Try another account: it must not see the run. A profile without a selected ICP must pause for selection. **Optional live review, only when you choose:** enable research on a new run; confirm provider allowance and saved company/contact review pauses. No email/SMS is sent.
 
 
 **Phase check:**
@@ -1596,95 +1679,206 @@ npm run build --prefix frontend
 
 **Goal:** Review a sourced draft, simulate contact, and enforce opt-outs.
 
-### O01: Generate a draft [ ]
+### O01: Generate a draft [x]
 
-- [ ] Build a LangChain prompt from approved lead facts, ICP, and retrieved knowledge.
-- [ ] Validate subject, body, tone, and source references.
-- [ ] Reject unsupported claims and save as `pending_review`.
+- [x] Build a LangChain prompt from eligible qualification facts and locally retrieved product knowledge.
+- [x] Validate tone, subject/CTA choices and exact source excerpts; backend templates render the final subject/body and stored recipient facts.
+- [x] Save supported drafts as `pending_review`; save unsupported or missing-source drafts as `held`, without displaying invented product claims or allowing approval.
 
 **Acceptance:** No draft automatically sends a message.
 
-### O02: Draft API and review [ ]
+Files: `services/ai/outreach.ts`, `services/outreach-drafts.service.ts`, `validators/outreach.validation.ts`, and `test/outreach.test.ts`. Generation uses a request UUID to prevent duplicate model calls; an interrupted/failed generation needs a new explicit request. Product-source and qualification fingerprints detect stale drafts.
 
-- [ ] Add `POST /api/leads/:leadId/outreach-drafts`.
-- [ ] Add `GET /api/leads/:leadId/outreach-drafts` and `GET /api/outreach-drafts/:draftId`.
-- [ ] Add `PATCH /api/outreach-drafts/:draftId/review` for approve/reject.
-- [ ] Test authentication, unknown IDs, and repeated decisions.
+**Commands after O01:**
+
+```powershell
+npm test --prefix backend
+```
+
+### O02: Draft API and review [x]
+
+- [x] Add `POST /api/leads/:leadId/outreach-drafts`.
+- [x] Add owned list/detail draft routes.
+- [x] Add `PATCH /api/outreach-drafts/:draftId/review` for reasoned approve/reject decisions; held and stale drafts cannot be approved.
+- [x] Test authentication, ownership, injected fields, duplicate generation/reviews, source changes, unsupported output and opt-out gates with mocked models/embeddings.
 
 **Acceptance:** Only an authenticated reviewer can approve a draft.
 
+Files: separate outreach draft routes/controllers/services, Prisma `OutreachDraft` model and migration `20261201001000_outreach_drafts`, error middleware, and `test/database/outreach.test.ts`. The migration also establishes suppression storage needed by drafting gates; reply-driven opt-out handling is O05.
+
+**Commands after O02:**
+
+```powershell
+npm run db:generate --prefix backend
+npm run db:migrate --prefix backend
+npm run test:db --prefix backend
+```
+
 ### UI15: Draft reading and approval [ ]
 
-- [ ] Show generated draft subject/body, supporting sources, and pending-review state on lead detail.
-- [ ] Add generate, approve, and reject actions using the draft routes.
+- [x] Show generated draft subject/body, supporting source versions, stale/held state and saved review reasons on lead detail.
+- [x] Add qualification selection, generate, approve, and reject actions using the draft routes. Frontend build passes.
+- [ ] Your browser verification remains pending.
 
 **Acceptance / Your browser test:** Generate and inspect a draft, follow its source references, reject it, and approve another. Refresh to verify the saved decisions.
 
+**Commands after UI15 (separate terminals):**
 
-### O03: Simulate contact [ ]
+```powershell
+npm run dev --prefix backend
+npm run dev --prefix frontend
+```
 
-- [ ] Add authenticated `POST /api/outreach-drafts/:draftId/simulate`.
-- [ ] Record an approved draft as a simulated CRM contact activity.
-- [ ] Block unapproved drafts and suppressed leads.
-- [ ] Test that no email or SMS provider is called.
+Open an eligible lead. Prepare product knowledge first, reload the draft section after qualifying/reviewing fit, choose a current qualification and generate a draft. This explicit generation can use one Groq request. Check source excerpts, save an approval/rejection reason, and refresh. Add a newer source version and confirm the old draft becomes stale. Missing/unprepared product knowledge should hold generation.
+
+
+### O03: Simulate contact [x]
+
+- [x] Add authenticated simulation POST and saved-simulation GET routes.
+- [x] Record one `simulated_contact` CRM activity per approved draft, including an explicit simulation label and recipient hash.
+- [x] Recheck current qualification, product sources and suppression under transaction locks; block unapproved/stale/suppressed contact.
+- [x] Verify duplicate requests return one stored activity. The implementation imports no email/SMS client and performs database writes only.
 
 **Acceptance:** The activity clearly says `simulated`.
 
+Files: `services/simulated-contact.service.ts`, outreach routes/controller, and the outreach database test. Knowledge deletion now uses the same profile lock as creation and drafting, preventing source changes during a contact decision.
+
+**Commands after O03:**
+
+```powershell
+npm run test:db --prefix backend
+```
+
 ### UI16: Simulated contact action [ ]
 
-- [ ] Add a clearly labeled Simulate contact button for approved drafts.
-- [ ] Show the stored simulated result and disable ineligible actions.
+- [x] Add a clearly labeled Simulate contact button for approved drafts.
+- [x] Read and display the saved simulation result; disable completed or ineligible actions. Frontend build passes.
+- [ ] Your browser verification remains pending.
 
 **Acceptance / Your browser test:** Try an unapproved draft, then an approved draft. Only the approved action succeeds and is visibly labeled simulated.
 
+**Commands after UI16:**
 
-### O04: Submit and classify replies [ ]
+```powershell
+npm run dev --prefix backend
+npm run dev --prefix frontend
+```
 
-- [ ] Add `POST /api/leads/:leadId/responses` for a simulated reply.
-- [ ] Classify Interested, Not Interested, Follow-up Required, Unsubscribe, or review needed.
-- [ ] Test clear and ambiguous replies.
+Open the lead's approved draft, click **Simulate contact**, and reload. The activity should remain labelled simulated and should appear once.
+
+
+### O04: Submit and classify replies [x]
+
+**Verified:** Reply API, conservative rules, optional model suggestions, response storage and owner-scoped review routes are implemented. Six focused draft/reply tests, all 26 database tests and frontend build pass. The user restarted Docker and resolved the test-database availability blocker.
+
+- [x] Add POST/GET `/api/leads/:leadId/responses`, attached to an owned simulated-contact activity and protected against duplicate request IDs.
+- [x] Classify clear Interested, Not Interested, Follow-up Required and Unsubscribe replies using conservative rules; ambiguous replies stay `review_needed`. Optional bounded model advice is a suggestion requiring human review.
+- [x] Test clear/ambiguous/contradictory replies, invalid model advice, injected fields, ownership, duplicate requests and saved human decisions.
 
 **Acceptance:** The reply remains attached to the correct lead and activity.
 
-### O05: Suppress and follow up [ ]
+**Commands after O04:**
 
-- [ ] Store opt-out records before any later outreach decision.
-- [ ] Block drafting and simulated contact for suppressed leads across runs.
-- [ ] Create a human review item for eligible follow-up; never send automatically.
+```powershell
+npm test --prefix backend
+npm run test:db --prefix backend
+```
+
+### O05: Suppress and follow up [x]
+
+- [x] Store normalized recipient-hash opt-outs in the same transaction as reply/CRM updates, before later outreach decisions.
+- [x] Block drafting and simulated contact across runs; preserve suppression when the lead is deleted and recreated. Test this against PostgreSQL.
+- [x] Add owned follow-up/ambiguous-reply review list and decision routes; save a reason and resolved intent. No review automatically sends a message.
 
 **Acceptance:** An Unsubscribe reply prevents future outreach actions.
 
+Files: `services/ai/reply-classification.ts`, `validators/responses.validation.ts`, separate response routes/controllers/services, `services/suppression.service.ts`, `services/crm-update.service.ts`, and the outreach/reply tests. Migration `20261201001100_simulated_responses` adds responses, follow-up reviews, simulated opportunities and CRM stage. The CRM update service is already transactional/idempotent; its LangGraph node remains O08.
+
+**Commands after O05:**
+
+```powershell
+npm run db:generate --prefix backend
+npm run db:migrate --prefix backend
+npm run test:db --prefix backend
+```
+
 ### UI17: Simulated reply and suppression [ ]
 
-- [ ] Add a simulated reply form and display its classification.
-- [ ] Show follow-up/review items and an opt-out label with blocked outreach controls.
+- [x] Add a simulated reply form and saved classification on lead details; select an existing simulated-contact activity first.
+- [x] Add `/reply-reviews`, saved review reasons/resolved intents, and opt-out labels with blocked outreach controls. Frontend build passes.
+- [ ] Your browser verification remains pending.
 
 **Acceptance / Your browser test:** Submit Interested, an ambiguous reply, and Unsubscribe on separate demo leads. Confirm the right status and that an opted-out lead cannot create or simulate further outreach.
 
+**Commands after UI17 (separate terminals):**
 
-### O06: Connect outreach to LangGraph [ ]
+```powershell
+npm run dev --prefix backend
+npm run dev --prefix frontend
+```
 
-- [ ] Add an OutreachAgent node that calls the draft service when a qualified lead reaches `draft_ready`.
-- [ ] Pause for draft approval and resume to the simulated-contact service.
-- [ ] Test approval, rejection, and suppression branches with fake models.
+On lead details, first approve a sourced draft and simulate contact. Reload the reply section, choose that activity and submit a demo reply. Try `I'm interested, schedule a call`, `What does that mean?`, `Reach out next month`, and `Please unsubscribe me` on suitable separate demo leads. Resolve an ambiguous reply at `/reply-reviews`; an opt-out must block new drafts/contact. Browser and live-model checks remain yours to confirm.
+
+
+### O06: Connect outreach to LangGraph [x]
+
+- [x] Add OutreachAgent nodes using deterministic run/qualification request IDs and the existing sourced-draft service. Enable this with the separate **Prepare outreach drafts** launch option; default fit-only runs remain free of provider calls.
+- [x] Pause for every draft decision, then simulate contact only for approved, current, unsuppressed drafts. Rejected or newly blocked candidates cannot advance.
+- [x] Test pending/approved/rejected/suppressed branches, model budgets and an actual PostgreSQL workflow with fake Groq/local embeddings.
 
 **Acceptance:** A workflow reaches an approved simulated contact without bypassing review.
 
-### O07: Connect response handling to LangGraph [ ]
+Files: `services/workflow-engagement.service.ts`, graph/executor/services/validators, `test/workflow-engagement.test.ts` and extended outreach database tests. Migration `20261201001200_workflow_outreach_options` adds the explicit run option and draft model-attempt counter. Completed draft reservations are reused after checkpoint replay; interrupted generation is held as a failed draft instead of automatically calling the model again.
 
-- [ ] Add a ResponseAgent node that classifies the submitted simulated reply.
-- [ ] Route interested, uninterested, follow-up, opt-out, and uncertain responses explicitly.
-- [ ] Test each branch and record its outcome in graph state.
+**Commands after O06:**
+
+```powershell
+npm run db:generate --prefix backend
+npm run db:migrate --prefix backend
+npm test --prefix backend
+npm run test:db --prefix backend
+```
+
+**Your browser verification (pending):** Start a new workflow with **Prepare outreach drafts** enabled and Hunter research off. This explicitly permits Groq draft generation. Resolve any fit review, approve/reject the run's drafts on their lead pages, then resume. Confirm simulation waits for the saved draft decisions.
+
+### O07: Connect response handling to LangGraph [x]
+
+- [x] Add ResponseAgent nodes that consume the saved response service classification for this owned run, without repeating its model advice on resume.
+- [x] Pause after contact for a new simulated reply; retain interested, uninterested, follow-up, opt-out and uncertain outcomes. Pause unresolved reply/follow-up reviews before completion.
+- [x] Test all intent branches, missing reply rejection, stored-review references, and graph outcomes containing only response/lead IDs and classification.
 
 **Acceptance:** Submitted replies move the corresponding run to the correct next stage.
 
-### O08: CRM update node [ ]
+Files: engagement service, shared state, workflow resume validation/service and workflow screen. Reply submission remains explicit on lead details. Resolve ambiguous/follow-up items at `/reply-reviews`, then resume the matching run. Older fit-only checkpoint states accept an absent reply-outcomes list as empty.
 
-- [ ] Add a CRMUpdateAgent node using validated, idempotent activity services.
-- [ ] Persist lead stage and an opportunity record for an interested response; store suppression before any further outreach.
-- [ ] Test retries and confirm the timeline/dashboard inputs match persisted outcomes.
+**Commands after O07:**
+
+```powershell
+npm test --prefix backend
+npm run test:db --prefix backend
+npm run build --prefix frontend
+```
+
+**Your browser verification (pending):** After simulated contact, save a reply on the run's lead using its recorded simulation activity. Return to the workflow and resume. Try a clear intent and an ambiguous reply; the latter must wait for a saved reply-review decision.
+
+### O08: CRM update node [x]
+
+- [x] Add CRMUpdateAgent nodes using the transactional outcome service, scoped by owner/run/response and current recipient identity.
+- [x] Persist lead stage, one simulated opportunity per owner/lead and opt-out suppression before later outreach. Keep response and review activities idempotent.
+- [x] Verify a complete draft -> approval -> simulated contact -> reply -> graph completion run against PostgreSQL; duplicate retries keep one opportunity and one activity per response action. Timeline/dashboard presentation is Phase 8.
 
 **Acceptance:** A complete multi-agent run updates CRM once per action.
+
+Files: `services/crm-update.service.ts`, workflow engagement nodes and tests. Opportunity results are explicitly simulated; no conversion/revenue is claimed. Model attempts are conservatively reserved before generation and bounded per graph run; user-triggered standalone reply advice is separate from the graph's generation budget.
+
+**Commands after O08:**
+
+```powershell
+npm run test:db --prefix backend
+npm run build --prefix frontend
+```
+
+**Your browser verification (pending):** Finish an interested-response workflow, refresh/retry, and inspect the CRM activity/summary after Phase 8. It must show one simulated opportunity and one copy of each action. Repeat with an opt-out and confirm further outreach is blocked.
 
 **Phase check:**
 
@@ -1729,6 +1923,31 @@ npm run build --prefix frontend
 **Acceptance / Your browser test:** Complete a demo action and compare the refreshed counts with the relevant leads and activity records.
 
 ### C07: Visual and browser polish [ ]
+
+**Current implementation guide:** The user supplied `docs/design-preview/design.md` and authorized adapting the actual frontend to it. Retain the existing React 19 / TypeScript / Tailwind 4 setup, adapt tokens using Tailwind 4's CSS theme configuration, use actual CRM data, and do not invent testimonials, logos, business metrics or image assets. Studio and both themes are already approved.
+
+**Dependency blocker resolved:** The user installed the packages; the agent verified `@fontsource/onest@5.3.1` and `lenis@1.3.29` with `npm ls`. The user requested the updated HTML preview before React changes.
+
+- [x] Create guide-based HTML preview with embedded Onest, framed hero, ghost typography, workflow rows, entrance motion, reduced-motion support, and persistent Light/Dark controls. Preserve the 21 clickable preview screens. Automated render and interaction checks pass; no application API calls.
+- [ ] User review: run `Start-Process ".\docs\design-preview\crafted-review.html"`. Review the homepage, workspace, authentication screens, workflow and themes at desktop/mobile widths. React redesign remains pending approval.
+
+Preview regeneration: `node docs/design-preview/build-crafted-preview.cjs`, then `node docs/design-preview/validate-preview.cjs salesgenie-crafted-preview.html`. The preview uses native browser entrance animations; installed Lenis is reserved for the React implementation.
+
+**Run from the project root:**
+
+```powershell
+npm install --prefix frontend --save-exact @fontsource/onest lenis
+```
+
+- [ ] Apply the supplied design guide to shared theme tokens, app navigation, authentication, landing page and existing feature screens.
+- [ ] Add accessible, persistent Light/Dark controls and reduced-motion-aware animation cleanup.
+- [ ] Run the real frontend build and route/theme checks; leave browser/live checks pending for the user.
+
+**Design review checkpoint:** Implementation is paused at the user's request. Three clickable concepts (Clarity, Atelier, Focus), each covering 20 screens, are prepared in `docs/design-preview/salesgenie-interface-studies.html`. The in-conversation preview uses fictional records and local interactions only. Static render/interaction checks pass; an automated browser screenshot could not be captured in this environment. The user must choose/approve a direction before applying the redesign. C01/UI18/C06 code remains in progress and must receive its database checks after this design review.
+
+- [x] Research minimal-interface references and prepare full-application design alternatives for review.
+- [x] Refine Clarity into a separate Studio concept inspired by the user's Orbix Studio reference: a product homepage plus the 20 application screens, larger typography, black/blue contrast, spacious product panels and pill-shaped actions. Local render/interaction checks pass. Preview: `docs/design-preview/studio-review.html`; editable fragment: `docs/design-preview/salesgenie-studio-preview.html`. This has not been applied to React.
+- [x] User approved the Orbix-inspired Studio direction and requested light mode too. The preview now defaults to Light and provides a visible Light/Dark switch on every screen, with the preference retained during navigation and in saved preview state. Both modes passed local render/interaction checks. Applying the design to React remains implementation work.
 
 - [ ] Review the existing screens together for consistent typography, spacing, controls, and navigation.
 - [ ] Check keyboard navigation, mobile layouts, validation, empty states, and error recovery.
@@ -1827,4 +2046,4 @@ npm run demo:seed --prefix backend
 - [ ] Relevant tests and type/build checks pass; keep the result in `progress.md` to one short line.
 - [ ] Documentation and task status match the code that exists.
 - [ ] Commit only that task's files using its ID in the message when the user resumes Git work; Git is currently deferred.
-- [ ] Record blocked dependencies and pending reviews accurately; continue only independent authorized work while a dependency is blocked.
+- [ ] Record blocked dependencies and pending reviews accurately. Per the latest user instruction, stop after a blocked required command and wait for the user's result.

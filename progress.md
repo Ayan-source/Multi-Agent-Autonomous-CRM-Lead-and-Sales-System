@@ -49,6 +49,16 @@
 | R03 | Complete: model download confirmed; real offline 384-dimension check passed. 89 regular / 22 DB tests and frontend build pass. UI13b browser review pending. |
 | R04-R05 / UI13 | Search and grounding checks complete; 94 regular / 23 DB tests and frontend build pass. Real offline ranking smoke check passed; browser review pending. |
 
-| G01 | Typed LangGraph state and budget checks added; backend compilation and 4 focused tests pass. Browser review remains at UI14. |
+| G01 | Typed LangGraph state and budget checks added; backend compilation and all 98 regular tests pass. Browser review remains at UI14. |
 
-**Next:** LangGraph nodes and durable workflow prerequisites. User verification stays pending; no live Hunter/Groq calls.
+| G02-G03 | ICP/candidate/qualification nodes added; compilation, 4 focused node tests and the owner/review database integration check pass. |
+
+| G04-G07 / UI14 | Validated tools, persistent graph/checkpoints, run APIs/worker and workflow screen added. Full 25 DB tests and frontend build passed; extended mock/restart checks pass. Browser/live checks pending. |
+
+| O01-O03 / UI15-UI16 | Sourced draft generation/review and idempotent simulated contact added; focused tests and frontend build pass. Browser checks pending. |
+
+| O04-O05 / UI17 | Replies, human follow-up reviews, opt-out persistence and CRM outcome updates added. Six focused tests, full 26 DB tests and frontend build pass. Browser review pending. |
+
+| O06-O08 | Outreach, response and CRM graph nodes connected; focused graph tests, PostgreSQL full-flow/retry checks and frontend build pass. Browser checks pending. |
+
+**Current:** Updated HTML design preview ready for review: `docs/design-preview/crafted-review.html`. All 21 screen render checks and Light/Dark navigation checks pass. React redesign and browser review pending. No live Hunter/Groq calls.

@@ -1,0 +1,70 @@
+import { createHash } from "node:crypto";
+import { getDatabase } from "../database.ts";
+import type { PrismaClient } from "../generated/prisma/client.ts";
+import { createWorkflowNodeServices } from "./workflow-nodes.service.ts";
+import { createCompanySearchService } from "./company-search.service.ts";
+import { createContactSearchService } from "./contact-search.service.ts";
+import { createEmailVerificationService } from "./email-verification.service.ts";
+import { createKnowledgeRetrievalService } from "./knowledge-retrieval.service.ts";
+import { CompanySearchNotFoundError } from "./company-search.service.ts";
+import type { AgentToolServices } from "./ai/agent-tools.ts";
+import { validateWorkflowState, type SalesWorkflowState } from "./ai/workflow-state.ts";
+
+type ToolServiceOptions = {
+  companies?: ReturnType<typeof createCompanySearchService>;
+  contacts?: ReturnType<typeof createContactSearchService>;
+  verification?: ReturnType<typeof createEmailVerificationService>;
+  knowledge?: ReturnType<typeof createKnowledgeRetrievalService>;
+};
+/** No model-supplied owner/profile/ICP IDs are accepted by these closures. */
+export function createAgentToolServices(state: SalesWorkflowState, database: () => PrismaClient = getDatabase, options: ToolServiceOptions = {}): AgentToolServices {
+  state = validateWorkflowState(state);
+  const nodes = createWorkflowNodeServices(database);
+  const companies = options.companies ?? createCompanySearchService(database);
+  const contacts = options.contacts ?? createContactSearchService(database);
+  const verification = options.verification ?? createEmailVerificationService(database);
+  const knowledge = options.knowledge ?? createKnowledgeRetrievalService(database);
+  async function context() {
+    const icpId = await nodes.selectedIcp(state.ownerId, state.profileId, state.icpId);
+    if (!icpId) throw new CompanySearchNotFoundError("Select a current ICP before research.");
+    return icpId;
+  }
+  return {
+    async findLeads(args) { return { leadIds: await nodes.findLeads(state.ownerId, await context(), args.limit!) }; },
+    async scoreLead(args) {
+      const row = await nodes.qualify(state.ownerId, args.leadId!, await context());
+      return { qualificationId: row.id, reviewId: row.reviewItem?.id ?? null, score: row.score, category: row.category, uncertain: row.uncertain, gate: row.gate.status };
+    },
+    async retrieveKnowledge(args) {
+      await context();
+      const result = await knowledge.retrieveKnowledge(state.ownerId, { profileId: state.profileId, question: args.question, limit: args.limit });
+      return { status: result.status, passages: result.passages, sourceUrls: result.passages.map(passage => passage.sourceLocation) };
+    },
+    async searchCompanies(args) {
+      await context();
+      const result = await companies.searchForProfile(state.ownerId, state.profileId, args.limit!, false);
+      return { searchId: result.id, source: result.source, companies: result.companies.map(company => ({ domain: company.domain, name: company.name, prospectId: company.prospectId })),
+        sourceUrls: ["https://api.hunter.io/v2/discover"], requiresCompanyReview: result.companies.some(company => !company.prospectId) };
+    },
+    async findBusinessContacts(args) {
+      await context();
+      const result = await contacts.lookup(state.ownerId, args.prospectId!, args.limit!, false);
+      return { searchId: result.id, source: result.source, contacts: result.contacts.map(contact => ({ email: contact.email, leadId: contact.leadId, confidence: contact.confidence })),
+        sourceUrls: result.contacts.flatMap(contact => contact.sourceEvidence.sources.map(source => source.uri)), requiresContactReview: result.contacts.some(contact => !contact.leadId) };
+    },
+    async verifyBusinessEmail(args) {
+      await context();
+      const result = await verification.verify(state.ownerId, args.leadId!, false);
+      return { verificationId: result.id, status: result.status, source: result.source, sourceUrls: ["https://api.hunter.io/v2/email-verifier"] };
+    },
+    async saveCrmActivity(args) {
+      await context();
+      const leadId = args.leadId!;
+      if (!await database().lead.findFirst({ where: { id: leadId, ownerId: state.ownerId }, select: { id: true } })) throw new CompanySearchNotFoundError("Lead not found.");
+      const idempotencyKey = createHash("sha256").update(JSON.stringify(["agent-research-v1", state.ownerId, state.runId, leadId])).digest("hex");
+      const activity = await database().activity.upsert({ where: { idempotencyKey }, update: {}, create: { leadId, idempotencyKey,
+        type: "agent_research", details: { runId: state.runId, event: "research_logged", simulated: false } }, select: { id: true } });
+      return { activityId: activity.id };
+    },
+  };
+}

@@ -7,8 +7,8 @@ type Suggestion = { domain: string; name: string | null; prospectId: string | nu
 type Search = { id: string; companies: Suggestion[]; source: "live" | "cached" | "saved"; retrievedAt: string; expiresAt: string | null; stale: boolean; appliedFilters: Record<string, unknown> | null };
 type Budget = { limits: { monthly: number; daily: number; userDaily: number }; monthlyUsed: number; dailyUsed: number; userDailyUsed: number };
 type SavedCompany = { id: string; domain: string; name: string | null; reviewedAt: string; retrievedAt: string; provider: string };
-const button = "rounded-md bg-teal-800 px-4 py-2 text-sm font-medium text-white disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700";
-const secondary = "rounded-md border border-stone-300 px-4 py-2 text-sm disabled:opacity-50";
+const button = "rounded-md bg-brand px-4 py-2 text-sm font-medium text-white disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
+const secondary = "rounded-md border border-line px-4 py-2 text-sm disabled:opacity-50";
 
 export function CompanySearchPanel({ profileId }: { profileId: string }) {
   const [result, setResult] = useState<Search | null>(null);
@@ -51,26 +51,26 @@ export function CompanySearchPanel({ profileId }: { profileId: string }) {
     finally { setSaving(null); }
   }
   const exhausted = budget && (budget.monthlyUsed >= budget.limits.monthly || budget.dailyUsed >= budget.limits.daily || budget.userDailyUsed >= budget.limits.userDaily);
-  return <section className="my-7 rounded-lg border border-teal-900/15 bg-[#f5f8f3] p-5" aria-labelledby="company-search-title">
-    <div className="mb-3 flex flex-wrap items-center justify-between gap-3"><h3 id="company-search-title" className="font-medium">Find companies for the selected ICP</h3><Link to="/companies" className="text-sm text-teal-800 underline">Saved companies</Link></div>
-    <p className="mb-4 text-sm text-stone-600">Recent results are reused when available. Opening this page never starts a Hunter search. Review each company before saving it.</p>
-    {budget && <p className="mb-4 text-xs text-stone-600">App monthly attempts: {budget.monthlyUsed}/{budget.limits.monthly} · App today: {budget.dailyUsed}/{budget.limits.daily} · Your attempts today: {budget.userDailyUsed}/{budget.limits.userDaily}. These are app limits, not Hunter's remaining balance.</p>}
-    <div className="mb-4 flex flex-wrap items-end gap-3"><label className="text-sm">Maximum companies<select value={limit} onChange={event => setLimit(Number(event.target.value))} disabled={busy} className="ml-3 rounded-md border border-stone-300 bg-white p-2">{[1, 2, 3].map(value => <option key={value} value={value}>{value}</option>)}</select></label>
+  return <section className="my-7 rounded-lg border border-brand/15 bg-paper p-5" aria-labelledby="company-search-title">
+    <div className="mb-3 flex flex-wrap items-center justify-between gap-3"><h3 id="company-search-title" className="font-medium">Find companies for the selected ICP</h3><Link to="/companies" className="text-sm text-brand underline">Saved companies</Link></div>
+    <p className="mb-4 text-sm text-muted">Recent results are reused when available. Opening this page never starts a Hunter search. Review each company before saving it.</p>
+    {budget && <p className="mb-4 text-xs text-muted">App monthly attempts: {budget.monthlyUsed}/{budget.limits.monthly} · App today: {budget.dailyUsed}/{budget.limits.daily} · Your attempts today: {budget.userDailyUsed}/{budget.limits.userDaily}. These are app limits, not Hunter's remaining balance.</p>}
+    <div className="mb-4 flex flex-wrap items-end gap-3"><label className="text-sm">Maximum companies<select value={limit} onChange={event => setLimit(Number(event.target.value))} disabled={busy} className="ml-3 rounded-md border border-line bg-canvas p-2">{[1, 2, 3].map(value => <option key={value} value={value}>{value}</option>)}</select></label>
       <button className={button} disabled={loading || busy || !!saving} onClick={() => void find(false)}>{busy ? "Searching..." : "Find companies"}</button>
       <button className={secondary} disabled={loading || busy || !!saving || !!exhausted} onClick={() => void find(true)}>Refresh from Hunter</button>
     </div>
-    {exhausted && <p className="mb-4 text-sm text-amber-900">The live search allowance is exhausted. You can still use saved and cached results.</p>}
-    {error && <p className="mb-4 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-900" role="alert">{error}</p>}
-    {loading ? <p className="text-sm" role="status">Loading saved results...</p> : !result ? <p className="text-sm text-stone-600">No saved search for this selected ICP yet.</p> : <>
-      <p className="mb-4 text-xs text-stone-600" role="status">{result.source === "live" ? "Live Hunter request" : result.source === "cached" ? "Reused cached result — no new Hunter call" : "Saved result — no Hunter call"}. Retrieved {new Date(result.retrievedAt).toLocaleString()}{result.stale ? " · Expired snapshot" : ""}.</p>
-      {result.companies.length === 0 ? <p className="mb-4 text-sm">No matching companies were returned. Review the selected ICP's targets before trying a different search.</p> : <ul className="space-y-3">{result.companies.map(company => <li key={company.domain} className="rounded-md border border-stone-200 bg-white p-4">
-        <div className="flex flex-wrap items-center justify-between gap-3"><div><h4 className="font-medium">{company.name ?? company.domain}</h4><a className="text-sm text-teal-800 underline" href={`https://${company.domain}`} target="_blank" rel="noreferrer">{company.domain}</a></div><button className={button} disabled={!!company.prospectId || busy || !!saving} onClick={() => void save(company)}>{company.prospectId ? "Saved" : saving === company.domain ? "Saving..." : "Save company"}</button></div>
-        <p className="mt-3 text-xs text-stone-500">Company suggestion from Hunter. No contact emails have been imported.</p>
-        <details className="mt-3 text-xs text-stone-600"><summary className="cursor-pointer">Source evidence</summary><pre className="mt-2 whitespace-pre-wrap break-words">{JSON.stringify(company.sourceEvidence, null, 2)}</pre></details>
+    {exhausted && <p className="mb-4 text-sm text-warning">The live search allowance is exhausted. You can still use saved and cached results.</p>}
+    {error && <p className="mb-4 rounded-md border border-danger bg-danger-soft p-3 text-sm text-danger" role="alert">{error}</p>}
+    {loading ? <p className="text-sm" role="status">Loading saved results...</p> : !result ? <p className="text-sm text-muted">No saved search for this selected ICP yet.</p> : <>
+      <p className="mb-4 text-xs text-muted" role="status">{result.source === "live" ? "Live Hunter request" : result.source === "cached" ? "Reused cached result — no new Hunter call" : "Saved result — no Hunter call"}. Retrieved {new Date(result.retrievedAt).toLocaleString()}{result.stale ? " · Expired snapshot" : ""}.</p>
+      {result.companies.length === 0 ? <p className="mb-4 text-sm">No matching companies were returned. Review the selected ICP's targets before trying a different search.</p> : <ul className="space-y-3">{result.companies.map(company => <li key={company.domain} className="rounded-md border border-line bg-canvas p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3"><div><h4 className="font-medium">{company.name ?? company.domain}</h4><a className="text-sm text-brand underline" href={`https://${company.domain}`} target="_blank" rel="noreferrer">{company.domain}</a></div><button className={button} disabled={!!company.prospectId || busy || !!saving} onClick={() => void save(company)}>{company.prospectId ? "Saved" : saving === company.domain ? "Saving..." : "Save company"}</button></div>
+        <p className="mt-3 text-xs text-muted">Company suggestion from Hunter. No contact emails have been imported.</p>
+        <details className="mt-3 text-xs text-muted"><summary className="cursor-pointer">Source evidence</summary><pre className="mt-2 whitespace-pre-wrap break-words">{JSON.stringify(company.sourceEvidence, null, 2)}</pre></details>
       </li>)}</ul>}
-      {result.appliedFilters && <details className="mt-4 text-xs text-stone-600"><summary className="cursor-pointer">Filters applied by Hunter</summary><pre className="mt-2 whitespace-pre-wrap break-words">{JSON.stringify(result.appliedFilters, null, 2)}</pre></details>}
+      {result.appliedFilters && <details className="mt-4 text-xs text-muted"><summary className="cursor-pointer">Filters applied by Hunter</summary><pre className="mt-2 whitespace-pre-wrap break-words">{JSON.stringify(result.appliedFilters, null, 2)}</pre></details>}
     </>}
-    <button className="mt-4 text-xs text-teal-800 underline disabled:opacity-50" disabled={busy || !!saving} onClick={() => setAttempt(attempt + 1)}>Reload saved results and allowance</button>
+    <button className="mt-4 text-xs text-brand underline disabled:opacity-50" disabled={busy || !!saving} onClick={() => setAttempt(attempt + 1)}>Reload saved results and allowance</button>
   </section>;
 }
 
@@ -85,9 +85,9 @@ export function SavedCompanies() {
       .then(setData).catch(error => { if (!controller.signal.aborted) setError(error.message); });
     return () => controller.abort();
   }, [offset, attempt]);
-  return <CrmPage title="Saved companies"><p className="mb-6 text-sm text-stone-600">Companies you reviewed and saved from Hunter search results. <Link className="text-teal-800 underline" to="/business-profiles">Open a business profile to find more</Link>.</p>
-    {error ? <div role="alert" className="text-sm text-red-900">{error} <button className="underline" onClick={() => setAttempt(attempt + 1)}>Try again</button></div> : !data ? <p role="status">Loading saved companies...</p> : <>
-      {data.companies.length === 0 ? <p className="rounded-lg border border-stone-200 bg-white p-6 text-sm">No companies saved yet. Select an ICP on a business profile, find companies, and review the suggestions.</p> : <ul className="space-y-4">{data.companies.map(company => <li className="rounded-lg border border-stone-200 bg-white p-5" key={company.id}><h2 className="font-medium">{company.name ?? company.domain}</h2><a className="text-sm text-teal-800 underline" href={`https://${company.domain}`} target="_blank" rel="noreferrer">{company.domain}</a><p className="mt-3 text-xs text-stone-500">Source: {company.provider} · Reviewed {new Date(company.reviewedAt).toLocaleString()}</p></li>)}</ul>}
+  return <CrmPage title="Saved companies"><p className="mb-6 text-sm text-muted">Companies you reviewed and saved from Hunter search results. <Link className="text-brand underline" to="/business-profiles">Open a business profile to find more</Link>.</p>
+    {error ? <div role="alert" className="text-sm text-danger">{error} <button className="underline" onClick={() => setAttempt(attempt + 1)}>Try again</button></div> : !data ? <p role="status">Loading saved companies...</p> : <>
+      {data.companies.length === 0 ? <p className="rounded-lg border border-line bg-canvas p-6 text-sm">No companies saved yet. Select an ICP on a business profile, find companies, and review the suggestions.</p> : <ul className="space-y-4">{data.companies.map(company => <li className="rounded-lg border border-line bg-canvas p-5" key={company.id}><h2 className="font-medium"><Link className="text-brand underline" to={`/companies/${company.id}`}>{company.name ?? company.domain}</Link></h2><Link className="mt-2 inline-block text-sm text-brand underline" to={`/companies/${company.id}`}>Review contacts</Link><a className="text-sm text-brand underline" href={`https://${company.domain}`} target="_blank" rel="noreferrer">{company.domain}</a><p className="mt-3 text-xs text-muted">Source: {company.provider} · Reviewed {new Date(company.reviewedAt).toLocaleString()}</p></li>)}</ul>}
       <div className="mt-5 flex items-center gap-4"><button className={button} disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - 20))}>Previous</button><span className="text-sm">Page {offset / 20 + 1}</span><button className={button} disabled={data.nextOffset === null} onClick={() => setOffset(data.nextOffset!)}>Next</button></div>
     </>}
   </CrmPage>;

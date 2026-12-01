@@ -37,10 +37,18 @@
 | ICP navigation | User verified generation, version selection, and persistence after refresh. |
 | BP01 | User verified profile editing and deletion; live rollback-based HTTP checks and builds pass. |
 | EX01 | User verified a live Hunter request and saved search evidence; no CRM import performed. 47 regular tests pass. |
-| EX02 | Added company search/review UI, owned prospects, cache, and persistent allowance. 50 tests/build and rollback checks pass; browser/full DB review pending. |
+| EX02 | Company research/cache/budget code and database checks pass; remaining browser review pending. |
 
 | Hunter diagnostics | User verified HTTP 200 and working application search; local daily limits adjusted to 6. |
 
-| EX03a | Adapter added; compilation and all 61 tests pass. Git staging blocked by permissions; waiting for user commit. |
+| EX03 | Contact lookup/import/UI and database checks pass; user browser review pending. |
+| EX04 | Verification/cache/limits/UI added; migration applied. 71 regular tests, 18 DB tests, and frontend build pass. No live provider calls. |
 
-**Next:** User runs EX03a Git commands in `docs/TASKS.md`. Then resume contact storage/routes/import and UI, followed by EX04. Reviews remain pending; stop after EX04.
+| L01-L06 / UI10-UI12 | Candidates, grounded AI evidence prioritization, qualifications and fit reviews added. Migration applied; 80 regular / 20 DB tests and frontend build pass. Browser reviews pending. |
+| R01-R02 / UI13a | Product sources/passages added; migration applied, 84 regular / 21 DB tests and frontend build pass. Browser review pending. |
+| R03 | Complete: model download confirmed; real offline 384-dimension check passed. 89 regular / 22 DB tests and frontend build pass. UI13b browser review pending. |
+| R04-R05 / UI13 | Search and grounding checks complete; 94 regular / 23 DB tests and frontend build pass. Real offline ranking smoke check passed; browser review pending. |
+
+| G01 | Typed LangGraph state and budget checks added; backend compilation and 4 focused tests pass. Browser review remains at UI14. |
+
+**Next:** LangGraph nodes and durable workflow prerequisites. User verification stays pending; no live Hunter/Groq calls.

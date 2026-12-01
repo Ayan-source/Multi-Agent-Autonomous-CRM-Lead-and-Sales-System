@@ -23,11 +23,11 @@
 
 Each **ID is a commit checkpoint**. Complete its implementation checkboxes, run automated checks, update `progress.md`, and commit the mini task. Leave unperformed user verification unchecked. Do not mark a whole task complete merely because the code exists. Phase commands at the end of each phase are a final check after its IDs are complete. Commands marked **planned** need their npm scripts created in the named task; they cannot run yet.
 
-**Current implementation agreement:** Continue sequentially through EX03 contact lookup and EX04 email verification while leaving EX02's outstanding verification and later browser reviews pending. Stop after EX04, before lead matching/scoring and LangGraph work. At that checkpoint the user reviews business profile -> ICP -> company discovery/saving -> contact lookup/import -> email verification. Do not require review of every small code change.
+**Current implementation agreement:** The user deferred earlier browser reviews and asked to keep working sequentially while away. Continue implementation and cross off validated tasks. Leave browser reviews and blocked commands pending here. When a command is blocked, stop dependent work and continue independent tasks where possible. Git operations remain deferred. Make no live provider calls without an explicit request.
 
-**Provider and command rules:** Mock Hunter/Groq in automated tests. Make no live provider calls without an explicit user request. If a required command is blocked (dependency installation, Docker, migration, Git, or another required operation), stop immediately, record the blocker and exact command here, give the user that command, and wait for their result before continuing dependent implementation. Never mark blocked commands or unperformed reviews as passed.
+**Provider and command rules:** Mock Hunter/Groq in automated tests. Make no live provider calls without an explicit user request. Git operations and GitHub commands are deferred until the user asks. If another required command is blocked, record the exact command and stop dependent work; continue independent tasks where possible while the user is away. Resume dependent work after the user resolves the command. Never mark blocked commands or unperformed reviews as passed.
 
-**GitHub rule:** Commit each completed mini task locally. After its checks pass, its commit succeeds, and the user reviews it, say **"Ready to push to GitHub"**. The user pushes manually; also remind them at each completed phase. If a commit fails, report the blocker before calling it ready to push. Use `git status` and `git log -1 --oneline` to inspect the checkpoint, then `git push` on a branch with an upstream. For the first push, use `git push -u origin <branch-name>` after configuring the remote. Keep progress entries to one short result and any blocker.
+**GitHub rule (currently deferred at the user's request):** Resume Git operations/commands only when requested. The normal convention is to commit each completed mini task locally; the user pushes manually. Never claim a commit succeeded when blocked. Keep progress entries to one short result and any blocker.
 
 Current commands (from the repository root):
 
@@ -1005,7 +1005,7 @@ Files: `integrations/hunter-discover.ts` (provider request/mapping), `validators
 - [x] Persist shared live-attempt limits and serialize quota reservations in PostgreSQL. Default limits: 20/month app-wide, 5/day app-wide, 3/day per user; UTC resets. Cached results remain usable when the allowance is exhausted.
 - [x] Apply migration `20261201000300_company_review_cache_budget` and count existing live search snapshots in the app allowance.
 - [x] Pass 50 regular tests, backend checks, frontend build, and rollback-based PostgreSQL HTTP checks with fake provider responses.
-- [ ] Run the updated isolated database suite, including the parallel quota-reservation test.
+- [x] Run the updated isolated database suite, including the parallel quota-reservation test (user confirmed, then rerun successfully with EX04).
 - [x] Confirm working credentials and live company search (user verified HTTP 200 and application search after adjusting local daily limits).
 - [ ] Complete remaining browser review: cache reuse, reviewed company saving, duplicate prevention, and persistence.
 
@@ -1041,16 +1041,17 @@ After checks and review, stage this task and run `git commit -m "EX02: add compa
 - [x] EX03a: Implement `findBusinessContacts(domain, limit)` adapter using Hunter Domain Search, header authentication, fixed endpoint, normalized domain, and a 1-3 contact cap.
 - [x] EX03a: Reuse the existing Hunter mapper for sources, confidence, missing values, and historical verification; deduplicate returned emails and report rejected contact counts.
 - [x] EX03a: Bound response size, timeout, concurrency, per-second/minute requests, and sanitize provider errors with no automatic retries. Eight new mocked tests pass; all 61 regular tests pass.
-- [ ] EX03a: Commit the completed adapter mini task.
-- [ ] EX03b: Add owner-scoped contact-search snapshots, cache expiry, and persistent contact-lookup attempt limits; retain empty results briefly and coalesce duplicate requests.
-- [ ] EX03b: Add protected routes/controllers/services for a saved company's contacts. Check company/snapshot ownership and derive the domain from the saved company.
-- [ ] EX03c: Import selected valid contacts from an owned saved snapshot into the user's leads without overwriting existing records or creating duplicates.
-- [ ] Show contacts on the company detail screen and allow selected records to be reviewed before import.
-- [ ] Display empty results, missing fields, and exhausted credits clearly. Cache lookups and limit requests per run.
-- [ ] Run mocked HTTP/database checks for ownership, caches, quota reservations, imports, and duplicate prevention.
+- [ ] EX03a: Commit the completed adapter mini task (deferred until the user requests Git work).
+- [x] EX03b: Add owner-scoped contact-search snapshots, cache expiry, and persistent contact-lookup attempt limits; retain empty results briefly and coalesce duplicate requests.
+- [x] EX03b: Add protected routes/controllers/services for a saved company's contacts. Check company/snapshot ownership and derive the domain from the saved company.
+- [x] EX03c: Import selected valid contacts from an owned saved snapshot into the user's leads without overwriting existing records or creating duplicates.
+- [x] Show contacts on the company detail screen and allow selected records to be reviewed before import.
+- [x] Display empty results, missing fields, and exhausted credits clearly. Cache lookups and limit requests per run.
+- [x] Apply `20261201000400_contact_lookup`, regenerate Prisma Client, compile backend, pass all 63 regular tests, and build frontend.
+- [x] Run mocked HTTP/database checks for ownership, caches, quota reservations, imports, and duplicate prevention (user confirmed EX03 suite, then all 18 database tests passed with EX04).
 - [ ] User browser review: look up a saved company, inspect sources, import a selected contact, repeat without duplicates, and confirm persistence. Leave pending until the user confirms.
 
-**EX03a files:** `backend/src/integrations/hunter-contacts.ts` makes and validates the provider request, reusing `hunter-mapping.ts`; `backend/test/hunter-contacts.test.ts` uses fake HTTP responses. No contact route or screen is connected yet. No installation or migration is needed for EX03a.
+**EX03a files:** `backend/src/integrations/hunter-contacts.ts` makes and validates the provider request, reusing `hunter-mapping.ts`; `backend/test/hunter-contacts.test.ts` uses fake HTTP responses. No installation or migration is needed for the adapter alone.
 
 **Commands after EX03a (repository root; both passed):**
 
@@ -1061,96 +1062,236 @@ node --test backend/dist/test/*.test.js
 
 The adapter follows the [official Hunter Domain Search reference](https://hunter.io/api-documentation). An email's historical Domain Search verification is provider evidence; EX04 will implement an explicit new verification request.
 
-**EX03a blocker:** Git staging failed with `.git/index.lock: Permission denied` in the agent environment. Implementation is paused until the user runs these commands and confirms success. `--only` keeps other staged files out of this mini task's commit.
+**EX03b / EX03c files:** `services/contact-search.service.ts` handles owned company detail, snapshots, caches, reviewed imports, and existing-lead preservation. `services/hunter-budget.service.ts` reserves attempts using a PostgreSQL advisory lock. `validators/contact-search.validation.ts` validates requests and rejects caller-supplied domains/owners. `controllers/contact-search.controller.ts` and `routes/contact-search.routes.ts` handle HTTP. `frontend/src/Contacts.tsx` shows company details, contact evidence, and import actions. `test/helpers/contact-research-checks.ts` and `test/database/hunter-budget.test.ts` add mocked HTTP/database and concurrent-reservation checks; their execution remains pending.
+
+**Routes:** `GET /api/prospects/:prospectId`, `GET/POST /api/prospects/:prospectId/contacts`, `GET /api/contact-searches/budget`, and `POST /api/contact-searches/:searchId/leads`. Imports use a saved owned snapshot, not caller-supplied contact data. Positive caches last 24 hours, empty caches one hour; page loads only read saved data.
+
+**Contact allowance defaults:** `HUNTER_CONTACT_MONTHLY_LIMIT=10`, `HUNTER_CONTACT_DAILY_LIMIT=3`, `HUNTER_CONTACT_USER_DAILY_LIMIT=2`. UTC app counters include failed/reserved attempts and are separate from company discovery. Hunter's credits may be shared across tools; these app counters do not represent that balance. `.env` overrides are optional.
+
+**Commands after EX03b / EX03c (repository root):**
 
 ```powershell
-git add -- backend/src/integrations/hunter-contacts.ts backend/test/hunter-contacts.test.ts AGENTS.md docs/TASKS.md progress.md
-git commit --only -m "EX03a: add Hunter contact lookup adapter" -- backend/src/integrations/hunter-contacts.ts backend/test/hunter-contacts.test.ts AGENTS.md docs/TASKS.md progress.md
+npm run db:generate --prefix backend
+npm run db:migrate --prefix backend
+npm run check --prefix backend
+npm test --prefix backend
+npm run build --prefix frontend
+docker compose --profile test up -d --wait db-test
+npm run test:db --prefix backend
 ```
+
+Generation, development migration, backend compilation, all 63 EX03 regular tests, and frontend build passed. The user started the isolated database and confirmed its suite passed. The agent reran the complete suite after EX04: all 18 database tests passed, including company/contact ownership, caching, reviewed imports, and concurrent allowance reservations. **The database blocker is resolved.** No live Hunter calls were made. Git is deferred at the user's request.
+
+**Your EX03 browser review (leave pending):** Restart backend/frontend using their existing `npm run dev --prefix ...` commands. Open **Saved companies -> Review contacts**; loading the page must not request Hunter. When ready to spend credits, explicitly choose 1-3 contacts and click **Find contacts**. Inspect names, roles, confidence, historical verification and source links. Import a reviewed contact and open its lead. Repeating the lookup should reuse the cache without increasing the counter; repeating an import must preserve the existing lead. Refresh company and lead pages to verify persistence. Empty/error cases can use mocks without extra live calls. Stop the test database with `docker compose stop db-test` after checks when it is no longer needed.
 
 **Acceptance / Your browser test:** Look up one company domain, inspect returned contact evidence, and import a selected valid record without creating duplicates.
 
 ### EX04: Email verification [ ]
 
-- [ ] Implement `verifyBusinessEmail(email)` using Hunter Email Verifier.
-- [ ] Store provider status and check time, preserving uncertain and catch-all outcomes.
-- [ ] Show verification state on lead details and distinguish verification from outreach approval.
+- [x] EX04a: Implement `verifyBusinessEmail(email)` using Hunter Email Verifier, fixed endpoint, header authentication, bounded input/body/time, request limits, and zero retries.
+- [x] EX04a: Preserve provider statuses (including uncertain/catch-all and unfamiliar values), deliverability score, nullable SMTP checks, and actual provider verification date. Handle HTTP 202 as pending and HTTP 222 as an inconclusive failure without inventing a result. Eight mocked adapter/validation tests pass.
+- [x] EX04b: Add `EmailVerification` owner/lead/email-scoped snapshots and apply migration `20261201000500_email_verification`; regenerate Prisma Client.
+- [x] EX04b: Add separate route/controller/service layers for saved verification, explicit verification/refresh, and app allowance. Derive the email from the owned lead and reject caller-supplied email, owner, score, or status.
+- [x] EX04b: Reuse the latest current-email snapshot for 7 days for recognized completed categories, 1 hour for uncertain/unfamiliar statuses, and 1 minute for pending. Never fall back to an older valid snapshot after a newer uncertain snapshot expires.
+- [x] EX04b: Reserve persistent verification attempts separately from company/contact counters. Coalesce identical in-flight requests within a backend process. Cached/saved reads need no key or allowance; failed live requests still count.
+- [x] EX04b: Prevent a delayed response from applying after the lead changes, including email changed away and back. Keep provider errors/pending responses from replacing the last completed lead status. Preserve contact confidence and discovery source evidence.
+- [x] EX04c: Show saved/live/cached verification, score, SMTP evidence, request time, actual provider date, expiry, loading/error/allowance states on lead details. Opening the screen performs no live call. Pending has no automatic polling.
+- [x] EX04c: Make uncertainty and catch-all limits clear; verification does not approve or send outreach. Preserve prior displayed results on provider failures.
+- [x] Compile backend, pass all 71 regular tests and all 18 isolated database tests, and build frontend. Provider calls use mocks exclusively.
+- [ ] User browser/live review below: verify a permitted demo address and inspect persistence/cache behavior. Leave pending until the user confirms.
+
+**Commands after EX04a (repository root):**
+
+```powershell
+npm test --prefix backend
+```
+
+**Commands after EX04b (repository root):**
+
+```powershell
+npm run db:generate --prefix backend
+npm run db:migrate --prefix backend
+npm run check --prefix backend
+docker compose --profile test up -d --wait db-test
+npm run test:db --prefix backend
+```
+
+The development migration and generated client are already updated in this workspace. The database runner applied the test migration and reran deployment to verify no pending migrations. The backend compiler, regular tests, database suite, and frontend build passed; no additional installation or API key is needed for this feature beyond the existing Hunter configuration.
+
+**Commands after EX04c / start browser review:**
+
+```powershell
+npm run build --prefix frontend
+# Backend terminal (restart an existing dev process with Ctrl+C first):
+npm run dev --prefix backend
+# Separate frontend terminal:
+npm run dev --prefix frontend
+```
+
+**Files and purposes:** `integrations/hunter-verification.ts` calls Hunter and maps safe evidence; `validators/email-verification.validation.ts` restricts request fields; `services/email-verification.service.ts` enforces ownership, caches, saved snapshots and edit-race checks; `controllers/email-verification.controller.ts` handles HTTP; `routes/email-verification.routes.ts` registers URLs. The shared `services/hunter-budget.service.ts` reserves verification attempts. `frontend/src/Verification.tsx` renders the lead verification panel; `frontend/src/components/HunterAllowance.tsx` shares allowance display with contacts. Tests are `test/hunter-verification.test.ts`, `test/helpers/email-verification-checks.ts`, and `test/database/email-verification.test.ts`.
+
+**Routes:** `GET/POST /api/leads/:leadId/verification` and `GET /api/email-verifications/budget`. POST accepts only optional boolean `refresh`; the backend loads the email from the owned lead. HTTP 202 responses remain pending for manual checking after a minute; a refresh during that minute reuses the pending snapshot. Each actual outbound check/poll counts toward the app's attempt budget even where Hunter may bill repeated pending checks only once. No automatic polling or retries are performed.
+
+**Verification allowance defaults:** `HUNTER_VERIFICATION_MONTHLY_LIMIT=10`, `HUNTER_VERIFICATION_DAILY_LIMIT=3`, `HUNTER_VERIFICATION_USER_DAILY_LIMIT=2`; overrides in `.env` are optional. App counters reset at UTC calendar boundaries. These are not Hunter's remaining credits; account credits may be shared with contact lookup. The deliverability score is separate from a contact's Hunter discovery confidence. Request time and actual provider verification date are displayed separately; absent provider dates stay unknown. The adapter follows the [official Hunter Email Verifier reference](https://hunter.io/api-documentation).
+
+**Your browser review (EX02 -> EX04 checkpoint; leave pending):**
+
+1. Open an existing business profile and selected ICP. Reuse an already saved/cached company search where possible; inspect its source and save a reviewed company. Confirm it appears once after refresh.
+2. Open **Saved companies -> Review contacts**. Opening/reloading the page must not call Hunter. When ready to spend credits, run one lookup of 1-3 contacts, inspect sources/confidence, and import one reviewed contact.
+3. Open the imported lead. Click **Verify email** only when ready for a live request, confirm the prompt, and inspect the status, score, request time, and provider verification date (which may be earlier or absent). If pending, wait a minute and manually check again; no repeated live checks are needed for error testing.
+4. Repeat **Verify email** without forcing refresh: a fresh snapshot should say cached and leave the counter unchanged. Reload the lead: it should show the saved result without a Hunter call.
+5. Repeat the contact import or reopen the company: the existing lead should remain, with no duplicate. Check that uncertain/catch-all statuses are not shown as outreach approval. Automated mocks already cover errors, empty results, ownership, quota exhaustion, and edited-email races.
+
+**Browser review deferred by the user; sequential implementation resumed beyond EX04.** Git remains deferred. Stop the isolated test container when no longer needed with `docker compose stop db-test`.
 
 **Acceptance / Your browser test:** Verify a permitted demo address and confirm the provider status appears with its check time.
 
-### L01: Match leads to ICP [ ]
+### L01: Match leads to ICP [x]
 
-**Started early, retained at the user's request.** Pure matching helpers/tests exist in `services/scoring.service.ts`; provider integration is pending. Work is parked at the I05 checkpoint.
+Uses saved, owner-scoped CRM leads. No provider requests or evaluation CSV imports are made during matching. Manual and synthetic origins remain visibly labeled.
 
-- [ ] Compare only fields actually present in the API-sourced company/contact and ICP.
-- [ ] Return matched and excluded IDs with reasons.
-- [ ] Test missing industry and region mismatches.
+- [x] Compare only fields actually stored on a user's lead/company and the validated owned ICP; never fill gaps from search criteria or ICP targets.
+- [x] Return matched, uncertain, and excluded IDs with field reasons and evidence sources.
+- [x] Test missing industry, mismatched region, numeric size ranges, and owner-scoped fact selection; 75 regular tests pass.
 
 **Acceptance:** A lead with unknown data is not treated as a confirmed match.
 
-### L02: Candidate route [ ]
+### L02: Candidate route [x]
 
-- [ ] Add `GET /api/icps/:icpId/candidates` with a limit.
-- [ ] Return lead IDs, evidence, and exclusion reasons where useful.
-- [ ] Test unknown ICP and bounded results.
+- [x] Add protected `GET /api/icps/:icpId/candidates` with bounded limit/offset; load ICP/profile and leads under the authenticated owner.
+- [x] Return lead IDs, evidence, score factors, and exclusion reasons. Scope summary counts to the returned page.
+- [x] Pass isolated database checks for foreign/missing ICPs, pagination, private leads, different ICP versions, and unknown/excluded records.
 
 **Acceptance:** Manager can inspect why a lead was suggested.
 
 ### UI10: Candidate results [ ]
 
-- [ ] Show candidates for the selected ICP with match evidence and bounded pagination.
-- [ ] Link each candidate to the existing lead detail screen.
+- [x] Show candidates for the selected ICP with match evidence, provisional scores, missing evidence, range ceiling, and bounded pagination. Frontend build passes.
+- [x] Link each candidate to lead details with the ICP context; changing selected ICP remounts the comparison and resets pagination.
+- [ ] User browser review: inspect candidates, their evidence, pagination, and changes after selecting another ICP.
 
 **Acceptance / Your browser test:** Select an ICP, find candidates, and inspect matching reasons. Verify changing the ICP refreshes results.
 
 
-### L03: Rule score and category [ ]
+### L03: Rule score and category [x]
 
-**Started early, retained at the user's request.** Proposed weights and threshold tests exist; policy review and downstream integration remain pending. Work is parked at I05.
+Rule policy is `rules-v2`: industry 35, region 25, company size 20, role 20; High Fit >=75, Medium Fit >=40, otherwise Low Fit. Missing evidence and scores within five points of a boundary remain uncertain. A required industry/region mismatch excludes the lead regardless of its numeric category.
 
-- [ ] Define score factors and weights separately from prompts.
-- [ ] Convert score to High, Medium, or Low Fit; mark borderline results.
-- [ ] Test each factor, missing data, and exact threshold boundaries.
+- [x] Define versioned score factors, weights, thresholds, and borderline margin separately from prompts.
+- [x] Convert scores to High/Medium/Low Fit; mark missing evidence and borderline results and label provisional categories.
+- [x] Test every factor, missing data, 39/40 and 74/75 boundaries, range containment/disjoint/partial overlap, and deterministic repeat results.
+
+**Commands after each of L01, L02, UI10, and L03 (repository root):**
+
+```powershell
+npm run check --prefix backend
+npm test --prefix backend
+npm run build --prefix frontend
+# Database checks for L02 (test database must be running):
+npm run test:db --prefix backend
+# Separate terminals for deferred browser review:
+npm run dev --prefix backend
+npm run dev --prefix frontend
+```
+
+No migration, dependency installation, or provider credential is needed for these read-only comparisons. Open a saved profile with a selected ICP and find **Compare saved leads with this ICP**. Inspect actual/target values, field sources, missing evidence, and exclusions. Only stored CRM fields are used; manual edits are labeled as CRM facts rather than attributed to Hunter. Industry/region/role match exactly after case/whitespace normalization (no aliases or geographic inference). Company size accepts numeric containment; partial overlap is unknown. No qualifications or outreach approvals are saved yet.
+
+**Files:** `services/scoring.service.ts` (policy/matching), `services/candidates.service.ts` (owned ICP/lead queries and known field sources), `validators/candidates.validation.ts` (query limits), `controllers/candidates.controller.ts` / `routes/candidates.routes.ts` (HTTP), and `frontend/src/Candidates.tsx` / `Icp.tsx` (selected-ICP comparison screen). Tests: `scoring.test.ts`, `candidates.test.ts`, and `test/database/candidates.test.ts`.
 
 **Acceptance:** The same inputs always give the same score and factors.
 
-### L04: Optional LangChain explanation [ ]
+### L04: Optional LangChain explanation [x]
 
-- [ ] Give the model only known evidence for an uncertain score.
-- [ ] Validate its explanation and reject invented lead facts.
-- [ ] Keep the rule score authoritative.
+- [x] Give the configured LangChain/Groq text model only known scoring factors and required caution codes, with a bounded timeout/output and per-instance concurrency guard. Calls are explicit; qualification itself does not call a model.
+- [x] Validate a closed JSON response of existing factor IDs and mandatory warning codes. Backend code renders all factor text; reject free prose, invented fields/facts, numeric overrides, missing cautions, and unknown references.
+- [x] Keep the rule score authoritative and return rule evidence unchanged if the model is absent, fails, or returns invalid data. Mocked regular and HTTP/database checks pass.
+
+**Commands after L04:**
+
+```powershell
+npm run check --prefix backend
+npm test --prefix backend
+npm run test:db --prefix backend
+```
+
+Files: `services/ai/matching-explanation.ts` (grounded prompt/parser/fallback), `services/matching-explanation.service.ts` (owned context and concurrency), separate matching-explanation controller/router, and `qualifications.test.ts` (mocked checks). `POST /api/leads/:leadId/match-explanation` accepts only an owned `icpId`. No names, emails, keys, or unrelated profile text are supplied to the model. The model prioritizes existing evidence; it cannot write free-form claims or alter the score.
 
 **Acceptance:** Model failure cannot silently change the numeric score.
 
-### L05: Save qualification and review item [ ]
+### L05: Save qualification and review item [x]
 
-- [ ] Migrate qualifications and review items.
-- [ ] Add `POST /api/leads/:leadId/qualifications` with ICP ID.
-- [ ] Save score, category, factors, source run, and uncertain status.
-- [ ] Test retry deduplication and review gating.
+- [x] Apply `20261201000600_qualifications_reviews` and regenerate Prisma Client; add immutable qualification snapshots and review items.
+- [x] Add owned `POST /api/leads/:leadId/qualifications` with ICP ID and paginated GET history with the user's current selected ICP choices.
+- [x] Save score, category, factors, evidence sources, rule version, match/uncertainty status, and fingerprint of the exact inputs. `sourceRunId` remains null until workflow integration; callers cannot inject it.
+- [x] Deduplicate retries/concurrent requests for identical inputs. Lock current profile/lead/company versions while persisting and create a pending review only for non-excluded uncertain/borderline results.
+- [x] Test retries, ownership, automatic exclusions, known-fit cases, stale lead/company/profile inputs, and review gates. All 80 regular and 20 isolated database tests pass; frontend build passes.
+
+**Commands after L05:**
+
+```powershell
+npm run db:generate --prefix backend
+npm run db:migrate --prefix backend
+npm run check --prefix backend
+npm test --prefix backend
+npm run test:db --prefix backend
+```
+
+Files: `services/lead-evaluation.service.ts` (owned inputs and fingerprint), `services/qualifications.service.ts` (snapshots, retry handling, freshness/fit gate), separate qualification controller/router, and `test/database/qualifications.test.ts`. Editing a lead/company/profile invalidates an earlier qualification and its approval for the current inputs. An excluded lead cannot be made eligible by its numeric score. These are fit gates only; no outreach sending or workflow execution is implemented here.
 
 **Acceptance:** Borderline leads cannot proceed to outreach until reviewed.
 
 ### UI11: Qualification results [ ]
 
-- [ ] Add a qualification action and display score, category, factor contributions, and uncertainty.
-- [ ] Keep a visible pending-review label for uncertain leads.
+- [x] Add a business-profile/selected-ICP choice and qualification action on lead details, with saved scores, categories, factor evidence, freshness and fit gate.
+- [x] Keep pending/stale/blocked labels visible; link the review queue and expose the optional explicit AI prioritization action. Frontend build passes.
+- [ ] User browser review below.
+
+**Commands after UI11 (separate terminals):**
+
+```powershell
+npm run build --prefix frontend
+npm run dev --prefix backend
+npm run dev --prefix frontend
+```
+
+Files: `frontend/src/Qualifications.tsx`, `Crm.tsx`, and `Candidates.tsx`. Opening lead details only loads saved data; **Qualify lead** is deterministic. **Prioritize evidence with AI** confirms before making a model request and is optional.
 
 **Acceptance / Your browser test:** Qualify synthetic high, low, and uncertain examples. Inspect the factors and confirm uncertain leads remain blocked.
 
 
-### L06: Review uncertain leads [ ]
+### L06: Review uncertain leads [x]
 
-- [ ] Add authenticated `GET /api/review-items` and `PATCH /api/review-items/:reviewId` for approve/reject with a reason.
-- [ ] Store reviewer, decision time, and qualification reference; reject invalid or conflicting decisions.
-- [ ] Test that rejection blocks outreach and approval permits the next step once.
+- [x] Add owned, bounded `GET /api/review-items` (pending/approved/rejected/all) and `PATCH /api/review-items/:reviewId` for approve/reject with a required reason.
+- [x] Store reviewer, decision time, and qualification reference. Reject invalid, foreign, stale-approval and conflicting decisions; identical retries retain the original decision timestamp.
+- [x] Test rejection/pending gates, explicit approval, stale-input invalidation, and exactly-once decision persistence under retries. A decision clears only the fit gate; once-only workflow/outreach side effects belong to their later tasks and are not claimed here.
+
+**Commands after L06:**
+
+```powershell
+npm run check --prefix backend
+npm test --prefix backend
+npm run test:db --prefix backend
+```
+
+Files: separate `routes/reviews.routes.ts`, `controllers/reviews.controller.ts`, and `services/reviews.service.ts`; review and qualification body validators are in `validators/qualifications.validation.ts`. Decisions are scoped to the same owner as the qualification, lead and ICP.
 
 **Acceptance:** A manager can resolve an uncertain lead through the API with a traceable decision.
 
 ### UI12: Lead review queue [ ]
 
-- [ ] Build `/reviews` using review-item list and decision routes.
-- [ ] Show evidence, approve/reject controls, reason input, and saved decision state.
+- [x] Build protected `/reviews` using the review-item list/decision routes, status filtering and bounded pagination.
+- [x] Show saved evidence, approve/reject controls, required reason, and persisted decision state; disable approval for stale inputs. Frontend build passes.
+- [ ] User browser review below.
+
+**Commands after UI12 (separate terminals):**
+
+```powershell
+npm run build --prefix frontend
+npm run dev --prefix backend
+npm run dev --prefix frontend
+```
+
+**Deferred phase-4 browser review:** Open a saved profile's candidate panel and inspect real/unknown/mismatched factors. Open a lead, choose a selected ICP, qualify it twice, and confirm one unchanged snapshot/review item. Use **Fit review queue** to approve one uncertain item and reject another with reasons. Reload and check decisions persist. Edit a previously approved lead; its old qualification must become stale and blocked, and requalifying should create a new snapshot. A known required mismatch must stay blocked even at 75 points. Optional AI prioritization may use Groq; all automatic tests used fake models. No Hunter calls are needed for this review.
 
 **Acceptance / Your browser test:** Approve one uncertain lead and reject another. Refresh and confirm decisions persist and duplicate clicks do not repeat actions.
 
@@ -1170,61 +1311,178 @@ npm run build --prefix frontend
 
 **Goal:** Give outreach drafting source-backed product information.
 
-### R01: Add authorized knowledge documents [ ]
+### R01: Add authorized knowledge documents [x]
 
-- [ ] Add small demo product facts or guidelines with source names.
-- [ ] Exclude raw contact lists and private secrets.
-- [ ] Record document version and location.
+- [x] Add author-written fictional product facts and messaging guidelines in `backend/src/fixtures/knowledge-demo.ts`, explicitly labeled synthetic and used only in isolated tests/demos.
+- [x] Keep dataset/contact lists and real secrets out of fixtures. Product-note input accepts no owner/profile overrides and rejects private-key headers and known credential assignments. No CSV import, URL fetching, or automatic ingestion is added.
+- [x] Record source names, immutable versions, and source-location labels. Product facts remain scoped to the owning user and the specific business profile.
+
+**Commands after R01:**
+
+```powershell
+npm run check --prefix backend
+npm test --prefix backend
+```
+
+Fixture source locations point to the author-written fixture file. These demo capabilities are fictional and do not describe a user's real business; they are not automatically inserted into normal CRM/product knowledge.
 
 **Acceptance:** Every fact used for drafting can be traced to a source.
 
-### R02: Split and store chunks [ ]
+### R02: Split and store chunks [x]
 
-- [ ] Make deterministic chunk IDs, text, document ID, and location.
-- [ ] Migrate document and chunk tables.
-- [ ] Test that chunk text maps back to its document.
+- [x] Make deterministic chunk IDs, exact text, document ID, source offsets, order, and chunk algorithm version; preserve Unicode boundaries.
+- [x] Apply `20261201000700_knowledge_documents` and regenerate Prisma Client. Scope documents to user and business profile; cascade deletion to passages.
+- [x] Test exact source slices, stable IDs, retry/concurrent ingestion, immutable versions, deletion, and isolation across users/products. All 84 regular and 21 isolated database tests pass; frontend build passes.
+
+**R02 implementation:** `knowledgeDocumentInput` validates bounded plain-text product notes and metadata. `knowledgeChunks` creates deterministic IDs from document ID, position, exact UTF-16 source offsets, text, and chunk algorithm version. Passages are at most 1000 UTF-16 code units with about 150 overlap; Unicode surrogate pairs stay intact. `KnowledgeDocument`/`KnowledgeChunk` are migrated with owner/profile/document relations. Identical source-name/version/content retries reuse the existing document and passages; changing the same version returns 409 and requires a new version. Source locations are labels, not fetched URLs or filesystem reads.
+
+**Commands after R02:**
+
+```powershell
+npm run db:generate --prefix backend
+npm run db:migrate --prefix backend
+npm run check --prefix backend
+npm test --prefix backend
+npm run test:db --prefix backend
+```
+
+Files: `services/knowledge-documents.service.ts` (owned/versioned persistence), `services/knowledge-chunks.service.ts` (deterministic source passages), `validators/knowledge.validation.ts`, separate knowledge-document controller/router, and `test/knowledge.test.ts` / `test/database/knowledge.test.ts`. All regular/database tests and the frontend build pass.
 
 **Acceptance:** Re-ingestion does not create duplicate chunks.
 
-### R03: pgvector and embeddings [ ]
+### UI13a: Product source entry and passage preview [ ]
 
-- [ ] Enable pgvector in the chosen PostgreSQL environment.
-- [ ] Download and cache a small Hugging Face embedding model locally using Transformers.js. Start by evaluating quantized `Xenova/all-MiniLM-L6-v2`.
-- [ ] Add an embeddings table and a LangChain-compatible embedding adapter, recording model revision and vector dimensions. Use the same model for document and query embeddings.
-- [ ] Add `knowledge:ingest` using fake embeddings in tests.
-- [ ] Test dimension errors and retry-safe ingestion.
+- [x] Build protected `/knowledge`: choose a business profile, save source name/version/location and product text, list versions, inspect exact passages, and explicitly delete a version. Frontend build passes.
+- [ ] User browser review: save a product note, resubmit the same version without duplicates, use a new version for changed text, inspect passages/source locations, and confirm each profile's sources remain separate after reload.
+
+**Commands after UI13a (separate terminals):**
+
+```powershell
+npm run build --prefix frontend
+npm run dev --prefix backend
+npm run dev --prefix frontend
+```
+
+Files: `frontend/src/Knowledge.tsx`, `App.tsx`, and `components/CrmPage.tsx`. Open **Product knowledge** from the CRM navigation. Source saving, listing, passage viewing, and deletion do not call Hunter or a model. Semantic search is still pending R03/R04/UI13.
+
+### R03: pgvector and embeddings [x]
+
+- [x] Enable pgvector and apply `20261201000800_knowledge_embeddings` in development/test PostgreSQL; regenerate Prisma Client. Store 384-dimensional vectors with model key, model ID, revision, input hash, and cascade linkage to passages.
+- [x] Install Transformers.js 3.8.1 (user completed installation; package/runtime import verified).
+- [x] Download and cache quantized `Xenova/all-MiniLM-L6-v2`. User confirmed `ready: true`, 384 dimensions and q8 CPU loading; the agent verified a successful cached offline run afterward.
+- [x] Add a lazy LangChain `Embeddings` adapter for the pinned quantized MiniLM revision, mean pooling, normalized 384-dimensional output, one-at-a-time CPU execution, and offline app operation. Query and document methods share the same pipeline.
+- [x] Add `knowledge:ingest` and a separate read-only `knowledge:ingest:preview` command. Add protected per-document status/index routes and a **Prepare for search** action on product knowledge. Tests use a distinctly labeled fake embedding model, never store fake vectors under the real model key, and never download model files.
+- [x] Test vector dimensions, finite/nonzero/normalized output, safe errors, cache integrity, atomic multi-batch writes, concurrent retries, model-version separation, ownership, and deletion during indexing. All 89 regular and 22 isolated database tests pass; frontend build passes.
+- [x] Fix first-download timeout: allow 15 minutes, display percentages/elapsed time, and detect incorrect model size/SHA-256. The explicit preparation command removes only the known incomplete/corrupt model-cache artifact before retrying; runtime/offline checks never repair or download files.
+- [x] Verify the complete model size/checksum and real local embedding output with `embeddings:prepare` (user) and `embeddings:check` (agent: `ready: true`, `offline: true`). The previous interrupted-download blocker is resolved. Browser review is tracked separately in UI13b below.
 
 **Acceptance:** The same document can be ingested twice without duplicates.
 
-### R04: Retrieval tool [ ]
+**Setup status:** Dependency installation and real model preparation are verified. The user completed the revised download and the agent ran a successful offline embedding check from the cache. Preparation allows 15 minutes, shows progress and validates the pinned model's 22,972,370-byte size and SHA-256. Cache-only progress messages say loading/reading cached files (the library emits a download-named event even for local reads). Use `embeddings:check` for future cached checks; do not start multiple preparations against the same cache. R04 retrieval, R05 grounding, UI13 semantic search and LangGraph remain pending.
 
-- [ ] Implement `retrieveKnowledge(question, limit)` against vector search.
-- [ ] Return text, source ID, location, and similarity score.
-- [ ] Test relevant, unrelated, and no-match fixtures.
+**Commands for R03 (repository root):**
+
+```powershell
+# First download or repair an interrupted model download (shows progress):
+npm run embeddings:prepare --prefix backend
+# After ready:true, verify cached operation without downloading or modifying files:
+npm run embeddings:check --prefix backend
+# The vector migration/client are already applied/generated in this workspace:
+npm run db:generate --prefix backend
+npm run db:migrate --prefix backend
+npm run check --prefix backend
+npm test --prefix backend
+npm run test:db --prefix backend
+npm run build --prefix frontend
+```
+
+The model is `Xenova/all-MiniLM-L6-v2`, pinned to revision `751bff37182d3f1213fa05d7196b954e230abad9`, quantized `q8`, mean-pooled/normalized on CPU. Cache: `backend/.cache/embeddings/` (ignored by Git). Its weights are about 23 MB plus tokenizer/config files, not the full multi-variant repository. The [model card](https://huggingface.co/Xenova/all-MiniLM-L6-v2) documents 384-dimensional embeddings; the [weight pointer](https://huggingface.co/Xenova/all-MiniLM-L6-v2/raw/main/onnx/model_quantized.onnx) publishes size/checksum. Normal app requests use `local_files_only` and never download or send product text to Hugging Face. No Hunter/Groq keys are needed for local embeddings.
+
+**Files:** `services/ai/embeddings.ts` (LangChain adapter, model metadata/key, output/cache validation), `embeddings-prepare.ts` (explicit download/repair/offline setup check), `services/knowledge-index.service.ts` (owned status, batch embedding and atomic/idempotent vector writes), separate `knowledge-index` controller/router, `knowledge-ingest.ts` (optional developer CLI), and `frontend/src/KnowledgeIndex.tsx` (preparation status/action). Tests: `test/embeddings.test.ts` and `test/database/knowledge-index.test.ts`.
+
+**Routes:** `GET/POST /api/knowledge-documents/:documentId/index`. GET only reads status; POST accepts no fields and derives the saved passages/model from server state. Ownership is checked before invoking embeddings. All vectors are validated before writes; deletion during computation produces a safe 404, not orphan vectors. Model/config revisions get separate keys, and identical input hashes reuse their vectors.
+
+**Normal browser workflow:** restart backend/frontend, open **Product knowledge**, choose the owning business profile, save/open a source, then click **Prepare for search**. This explicit action runs locally and reports prepared passage counts; semantic search itself is still R04/UI13. Existing source saving/viewing and status reads do not invoke embeddings.
+
+**Optional developer CLI:** set `KNOWLEDGE_OWNER_EMAIL` and `KNOWLEDGE_DOCUMENT_ID` in `backend/.env` for one existing owned source. `npm run knowledge:ingest:preview --prefix backend` is read-only and does not load model weights. `npm run knowledge:ingest --prefix backend` indexes that source and reports stored/reused counts. These settings are unnecessary for normal users using the authenticated screen. Fake embeddings are injected only in isolated tests, not exposed as an application fallback.
+
+### UI13b: Prepare product passages for search [ ]
+
+- [x] Show preparation status and an explicit **Prepare for search** action on an opened product source. Page loads only read status; already indexed passages are reused. Frontend build and mocked HTTP/database checks pass.
+- [ ] User browser review: save/open a product source, prepare its passages, reload status, and confirm repeated preparation reuses vectors. Leave pending until the user confirms.
+
+**Commands after UI13b (separate terminals):**
+
+```powershell
+npm run dev --prefix backend
+npm run dev --prefix frontend
+```
+
+Open **Product knowledge**, choose a business profile, open a source, and click **Prepare for search**. This runs the cached model locally and displays the prepared passage count. It does not call Hunter or Groq. Actual semantic search is still R04/UI13.
+
+### R04: Retrieval tool [x]
+
+- [x] Implement validated `retrieveKnowledge` against pgvector cosine search using the same pinned model/configuration as indexing. Bound questions, result count and concurrent requests; coalesce identical in-flight requests.
+- [x] Return exact passage text, chunk/document IDs, source name/version/location, source offsets, similarity and source-preparation warnings. Threshold 0.35 is a relevance policy, not an accuracy/confidence percentage.
+- [x] Test relevant/unrelated/no-match results, no-source/unprepared states, ownership, model revisions, input hashes, explicit versions and coalescing. Fix the read-only test assertion to count only its own fixtures while other DB tests run concurrently. All 94 regular and 23 database tests pass; frontend build passes.
+- [x] Scope every query to the acting owner/profile; select the newest saved version per source name by default. Do not substitute an older prepared version when the newest is unprepared. Explicit selections allow only owned versions from that profile and one version per source name.
+- [x] Verify real cached MiniLM ranking offline with synthetic stock/account questions. Relevant similarities were 0.573/0.665; an unrelated astronomy question stayed below 0.35. This is a smoke check, not the dataset evaluation.
+
+**Commands after R04:**
+
+```powershell
+npm run check --prefix backend
+npm test --prefix backend
+npm run test:db --prefix backend
+npm run build --prefix frontend
+```
+
+Files: `services/knowledge-retrieval.service.ts` (owned source/version selection, readiness, ranking), `validators/knowledge-search.validation.ts` (bounded input), separate knowledge-search controller/router, `test/knowledge-search.test.ts`, and `test/database/knowledge-retrieval.test.ts`. No migration or dependency install is needed for R04. GET/page loads do not search; the authenticated POST below uses the locally cached embedding model and makes no Hunter/Groq call.
 
 **Acceptance:** A relevant chunk ranks above an unrelated chunk.
 
-### R05: Grounding check [ ]
+### R05: Grounding check [x]
 
-- [ ] Supply retrieved passages and source IDs to the draft prompt.
-- [ ] Flag claims with no supporting passage.
-- [ ] Test an invented product claim.
+- [x] Add a LangChain `PromptTemplate` grounding section for later outreach drafting with bounded source text, IDs, versions and locations. Treat source content as data, not instructions; retain only whitelisted source fields.
+- [x] Validate structured product claims against the exact supplied excerpts and cited IDs. Hold invented/altered claims, unknown citations, malformed/oversized output and missing context. Render citation metadata from backend sources, never model-provided labels.
+- [x] Test invented capabilities/pricing, citation laundering, malformed responses, whitespace-only quotation differences, context bounds and supported excerpts. Human approval is required even for supported claims.
+
+**Commands after R05:**
+
+```powershell
+npm run check --prefix backend
+npm test --prefix backend
+```
+
+Files: `services/ai/grounding.ts` and `test/grounding.test.ts`. This is the grounding prompt/checker foundation for O01/O02; it does not create or send outreach yet. The conservative first policy accepts verbatim excerpts with whitespace normalization, not arbitrary paraphrases. It checks supplied structured product claims, not every statement in arbitrary free-form prose; later draft integration must invoke it and keep the review gate.
 
 **Acceptance:** Unsupported claims are held for review, not treated as facts.
 
 ### UI13: Knowledge search preview [ ]
 
-- [ ] Add authenticated `POST /api/knowledge/search` wrapping the tested retrieval service.
-- [ ] Build a small `/knowledge` search screen showing returned passages and source locations.
+- [x] Add authenticated `POST /api/knowledge/search`, accepting owned `profileId`, question, bounded limit and optional explicit document version IDs. Reject owner/model/threshold overrides.
+- [x] Add local search to `/knowledge` with source/version labels, exact passages/locations, relevance scores, unprepared-source warnings, loading/error/no-match states. Reset results when switching profiles; only explicit submit searches. Frontend build passes.
+- [ ] User browser review below.
+
+**Commands after UI13 (separate terminals):**
+
+```powershell
+npm run dev --prefix backend
+npm run dev --prefix frontend
+```
+
+Files: `frontend/src/KnowledgeSearch.tsx` and `Knowledge.tsx`. Open **Product knowledge**, select a profile, save/open and prepare its current source, then ask a question covered by that source. Inspect passage text/source/version/location, then try an unrelated question. Add a new source version without preparing it: the screen must warn and must not use the older version. No Hunter/Groq request is needed. Leave this browser review unchecked until the user confirms.
 
 **Acceptance / Your browser test:** Ask a question covered by the seeded documents and inspect its source passage. Ask an unrelated question and confirm a clear no-match state.
 
 
-**Phase check (ingest script planned in R03):**
+**Phase checks (developer CLI ingestion is optional; normal users use the preparation screen):**
 
 ```powershell
 npm run db:migrate --prefix backend
-npm run knowledge:ingest --prefix backend
+npm run embeddings:check --prefix backend
+# Optional only after setting the developer owner/document settings described in R03:
+# npm run knowledge:ingest --prefix backend
 npm run check --prefix backend
 npm test --prefix backend
 npm run build --prefix backend
@@ -1235,13 +1493,32 @@ npm run build --prefix frontend
 
 **Goal:** Coordinate tested services in one resumable sales run.
 
-### G01: Shared graph state [ ]
+### G01: Shared graph state [x]
 
-- [ ] Install LangGraph JS and define typed state for profile, ICP, leads, scores, reviews, drafts, replies, and errors.
-- [ ] Keep IDs and compact facts in state; durable CRM records stay in PostgreSQL.
-- [ ] Test valid initial and updated state.
+- [x] Use the installed LangGraph JS package and define typed state for owner/run/profile, ICP, leads, scores, reviews, drafts, replies, stage, usage, and safe error codes.
+- [x] Keep IDs and compact facts in state; durable CRM records stay in PostgreSQL. Validate bounded lists, scores, and counters; reject unknown fields and identity changes in node updates.
+- [x] Test valid initial and updated state, including a real LangGraph invocation with a fake node, invalid updates, independent checkpoint copies, and exhausted budgets. Four focused tests pass; backend compilation passes.
 
 **Acceptance:** Every node receives only the fields it needs and returns a valid update.
+
+Files: `backend/src/services/ai/workflow-state.ts` (typed state, runtime checks, immutable identity, usage limits) and `backend/test/workflow-state.test.ts` (state and graph checks). This is the state foundation; production nodes, durable checkpoints, and workflow screens are later tasks. UUID validation does not establish ownership: nodes must still call owner-scoped services. Each future node must validate its update through the shared helper.
+
+**Commands after G01 (repository root):**
+
+```powershell
+npm run check --prefix backend
+npm test --prefix backend
+```
+
+**Your verification:** No new screen exists in G01. Browser verification remains pending at UI14 after the workflow API and screen are implemented.
+
+**GitHub commands after G01:**
+
+```powershell
+git add -- AGENTS.md docs/TASKS.md progress.md backend/src/services/ai/workflow-state.ts backend/test/workflow-state.test.ts
+git commit -m "G01: add validated LangGraph workflow state"
+git push
+```
 
 ### G02: ICP and lead-finding nodes [ ]
 
@@ -1546,8 +1823,8 @@ npm run demo:seed --prefix backend
 ## Definition of done for every task
 
 - [ ] Its listed checkboxes and acceptance check are satisfied.
-- [ ] For a UI task, give the user the start commands and complete its **Your browser test** review before moving on.
+- [ ] For a UI task, record start commands and **Your browser test**, and leave user verification pending until confirmed. Reviews are currently deferred by the user.
 - [ ] Relevant tests and type/build checks pass; keep the result in `progress.md` to one short line.
 - [ ] Documentation and task status match the code that exists.
-- [ ] Commit only that task's files using its ID in the message.
-- [ ] Stop and ask the user to review before the next task.
+- [ ] Commit only that task's files using its ID in the message when the user resumes Git work; Git is currently deferred.
+- [ ] Record blocked dependencies and pending reviews accurately; continue only independent authorized work while a dependency is blocked.

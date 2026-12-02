@@ -25,12 +25,13 @@ import type { KnowledgePassage } from "../../src/services/knowledge-retrieval.se
 test("automatic campaign discovers/saves provider evidence, prepares knowledge, resumes saved reviews and drafts one grounded follow-up", async () => {
   const db = await openTestDatabase(); const suffix = randomUUID(); const domain = `campaign-${suffix}.example.test`;
   const emails = [`campaign-${suffix}@example.test`, `campaign-other-${suffix}@example.test`];
-  const runId = randomUUID(); const reuseId = randomUUID(); const budgetId=randomUUID();const legacyId=randomUUID();
+  const runId = randomUUID(); const reuseId = randomUUID(); const budgetId=randomUUID();const legacyId=randomUUID(); const productRunId = randomUUID();
   let checkpoints = createWorkflowCheckpointer(loadTestDatabaseUrl(process.env), "salesgenie_graph_test_campaign");
   let companyCalls = 0; let contactCalls = 0; let researchCalls = 0; let draftCalls = 0; let embeddingCalls = 0;
   const vector = () => [1, ...Array<number>(383).fill(0)];
   const embeddings = (): KnowledgeEmbeddings => ({ spec: { ...MINILM_SPEC, model: "synthetic-campaign", runtime: "test-only" }, embedDocuments: async texts => { embeddingCalls++; return texts.map(vector); }, embedQuery: async () => vector() });
   const model = { version: "mock-campaign", generate: async (prompt: string) => {
+    if (prompt.includes("BEGIN_REPLY_JSON")) return JSON.stringify({ classification: "product_question", certainty: "clear", evidence: "reminder features" });
     if (prompt.includes("BEGIN_OBSERVATION_JSON")) {
       researchCalls++;
       const observation = JSON.parse(prompt.split("BEGIN_OBSERVATION_JSON\n")[1].split("\nEND_OBSERVATION_JSON")[0]);
@@ -81,7 +82,8 @@ test("automatic campaign discovers/saves provider evidence, prepares knowledge, 
     const contactResult = await contacts.lookup(owner.id, prospect.id, 1, false);
     await assert.rejects(contacts.importReviewed(other.id, contactResult.id, lead.email, "agent", runId));
     assert.equal((await contacts.importReviewed(owner.id, contactResult.id, lead.email, "agent", runId))?.id, lead.id);
-    assert.equal(await contacts.importReviewed(owner.id,contactResult.id,`extra@${domain}`,"agent",runId),null);
+    assert.ok(await contacts.importReviewed(owner.id,contactResult.id,`extra@${domain}`,"agent",runId));
+    await db.lead.deleteMany({where:{ownerId:owner.id,email:`extra@${domain}`}});
     assert.equal(contactCalls, 1);
     // A process restart cannot grant review approval or repeat a provider request.
     await checkpoints.end(); checkpoints = createWorkflowCheckpointer(loadTestDatabaseUrl(process.env), "salesgenie_graph_test_campaign");
@@ -134,7 +136,7 @@ test("automatic campaign discovers/saves provider evidence, prepares knowledge, 
     assert.equal(researchCalls, 2); assert.equal(companyCalls, 1); assert.equal(contactCalls, 1);
     await db.lead.update({where:{id:reusable.id},data:{stage:"closed"}});
     await workflows.start(owner.id,{...start,requestId:budgetId,prepareOutreach:false});
-    const budgetExecutor=createWorkflowExecutor(()=>db,checkpoints,{model:{version:"mock-budget",generate:async()=>JSON.stringify({tool:"searchCompanies",arguments:{limit:1}})},tools:state=>({...createAgentToolServices(state,()=>db),searchCompanies:async()=>{throw new SearchBudgetError("Synthetic exhausted allowance");}})});
+    const budgetExecutor=createWorkflowExecutor(()=>db,checkpoints,{model:{version:"mock-budget",generate:async(prompt:string)=>{const observation=JSON.parse(prompt.split("BEGIN_OBSERVATION_JSON\n")[1].split("\nEND_OBSERVATION_JSON")[0]);return JSON.stringify({tool:"findBusinessContacts",arguments:{prospectId:observation.companies[0].id,limit:1}});}},tools:state=>({...createAgentToolServices(state,()=>db),findBusinessContacts:async()=>{throw new SearchBudgetError("Synthetic exhausted allowance");}})});
     await budgetExecutor.execute(budgetId);
     const exhausted=await workflows.detail(owner.id,budgetId);
     assert.equal(exhausted.status,"completed",JSON.stringify(exhausted));
@@ -146,8 +148,36 @@ test("automatic campaign discovers/saves provider evidence, prepares knowledge, 
     await db.workflowEvent.update({where:{runId_eventKey:{runId:legacyId,eventKey:"created"}},data:{details:{requestHash:createHash("sha256").update(JSON.stringify(legacyStart)).digest("hex")}}});
     assert.equal((await workflows.start(owner.id,legacyStart)).id,legacyId);
     await assert.rejects(workflows.start(owner.id,{...legacyStart,autonomous:true}));
+    // A clear product question resumes the graph without a human intent choice,
+    // but the source-grounded follow-up still waits for draft approval.
+    const productLead = await db.lead.create({ data: { ownerId: owner.id, email: `product@${domain}`, companyId: lead.companyId, jobTitle: "Owner", provider: "synthetic", retrievedAt: new Date() } });
+    await workflows.start(owner.id, { ...start, requestId: productRunId });
+    await executor.execute(productRunId);
+    let productRun = await workflows.detail(owner.id, productRunId);
+    assert.equal(productRun.state.stage, "draft_review", JSON.stringify(productRun));
+    await drafts.review(owner.id, productRun.state.draftIds[0], "approved", "Checked product evidence.");
+    assert.equal(await resumeReadyCampaign(() => db, productRunId), true);
+    await executor.execute(productRunId);
+    productRun = await workflows.detail(owner.id, productRunId);
+    assert.equal(productRun.state.stage, "awaiting_reply", JSON.stringify(productRun));
+    const productActivity = await db.activity.findFirstOrThrow({ where: { leadId: productLead.id, type: "simulated_contact" } });
+    const question = await createResponsesService(() => db, model).submit(owner.id, productLead.id, { requestId: randomUUID(), activityId: productActivity.id, text: "Which reminder features does your product provide?" });
+    assert.equal(question.classification, "product_question");
+    const intentReview = await db.followUpReview.findUniqueOrThrow({ where: { responseId: question.id } });
+    assert.equal(intentReview.status, "approved");
+    assert.match(intentReview.reason!, /Automatically resolved/);
+    assert.equal(await resumeReadyCampaign(() => db, productRunId), true);
+    await executor.execute(productRunId);
+    productRun = await workflows.detail(owner.id, productRunId);
+    assert.equal(productRun.state.stage, "followup_draft_review", JSON.stringify(productRun));
+    const productFollowUp = await drafts.detail(owner.id, productRun.state.draftIds[0]);
+    assert.equal(productFollowUp.responseId, question.id);
+    assert.equal(productFollowUp.status, "pending_review");
+    assert.equal(productFollowUp.canSimulate, false);
+    assert.equal(await db.opportunity.count({ where: { ownerId: owner.id, leadId: productLead.id } }), 0);
+    assert.equal(companyCalls, 1); assert.equal(contactCalls, 1);
   } finally {
-    for(const id of [runId,reuseId,budgetId,legacyId])await checkpoints.deleteThread(id);
+    for(const id of [runId,reuseId,budgetId,legacyId,productRunId])await checkpoints.deleteThread(id);
     await checkpoints.end();
     await db.user.deleteMany({ where: { email: { in: emails } } });
     await db.company.deleteMany({ where: { domain } }); await db.$disconnect();

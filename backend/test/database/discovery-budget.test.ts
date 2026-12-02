@@ -2,21 +2,26 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
 import { openTestDatabase } from "../../src/test-database.ts";
-import { reserveDiscovery, SearchBudgetError } from "../../src/services/discovery-budget.service.ts";
+import { createCompanySearchService } from "../../src/services/company-search.service.ts";
 
-test("concurrent discovery reservations cannot exceed the shared allowance", async () => {
+test("free discovery continues after historical daily and monthly attempts", async () => {
   const database = await openTestDatabase();
-  const emails = [1, 2, 3].map(index => `budget-${randomUUID()}-${index}@example.test`);
+  const email = `free-discovery-${randomUUID()}@example.test`;
   try {
-    const owners = await Promise.all(emails.map(email => database.user.create({ data: { email, passwordHash: "unusable-fixture-hash" } })));
-    const now = new Date("2038-06-12T12:00:00.000Z");
-    const results = await Promise.allSettled(owners.map(owner => reserveDiscovery(database, owner.id, now, { monthly: 2, daily: 2, userDaily: 1 })));
-    assert.equal(results.filter(result => result.status === "fulfilled").length, 2);
-    const rejected = results.filter(result => result.status === "rejected");
-    assert.equal(rejected.length, 1);
-    assert.ok(rejected[0].status === "rejected" && rejected[0].reason instanceof SearchBudgetError);
+    const owner = await database.user.create({ data: { email, passwordHash: "unusable" } });
+    await database.discoveryUsage.createMany({ data: Array.from({ length: 25 }, () => ({ ownerId: owner.id, status: "succeeded" })) });
+    let calls = 0;
+    const service = createCompanySearchService(() => database, () => ({ searchCompanies: async () => {
+      calls++;
+      return { companies: [], appliedFilters: null, retrievedAt: new Date().toISOString(), provenance: "live" };
+    } }));
+    const result = await service.searchCompanies(owner.id, { query: "Synthetic free discovery" }, 100);
+    assert.equal(result.source, "live");
+    assert.equal(calls, 1);
+    assert.deepEqual(await service.budget(owner.id), { free: true, maximumCompanies: 100 });
+    assert.equal(await database.discoveryUsage.count({ where: { ownerId: owner.id } }), 26);
   } finally {
-    try { await database.user.deleteMany({ where: { email: { in: emails } } }); }
+    try { await database.user.deleteMany({ where: { email } }); }
     finally { await database.$disconnect(); }
   }
 });

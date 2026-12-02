@@ -13,10 +13,10 @@ test("contact lookup validates domains and small limits before spending a reques
   for (const domain of ["", "https://example.test", "example.test/path", "127.0.0.1", "example.test?api_key=injected", "user@example.test"]) {
     await assert.rejects(client.findBusinessContacts(domain, 1));
   }
-  for (const limit of [0, 4, 1.5, NaN]) await assert.rejects(client.findBusinessContacts("example.test", limit));
+  for (const limit of [0, 11, 1.5, NaN]) await assert.rejects(client.findBusinessContacts("example.test", limit));
   await assert.rejects(createHunterContactsClient().findBusinessContacts("example.test", 1), hasCode("NOT_CONFIGURED"));
   assert.equal(calls, 0);
-  assert.deepEqual(contactSearchInput(" EXAMPLE.TEST "), { domain: "example.test", limit: 3 });
+  assert.deepEqual(contactSearchInput(" EXAMPLE.TEST "), { domain: "example.test", limit: 10 });
 });
 
 test("contact lookup uses header auth and retains only mapped evidence and available fields", async () => {

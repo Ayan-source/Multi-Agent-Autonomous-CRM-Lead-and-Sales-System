@@ -1,4 +1,5 @@
 import { InputError, objectBody } from "./crm.validation.ts";
+export const MAX_SEARCH_COMPANIES = 100;
 
 export const HUNTER_HEADCOUNTS = ["1-10", "11-50", "51-200", "201-500", "501-1000", "1001-5000", "5001-10000", "10001+"] as const;
 export interface CompanySearchCriteria {
@@ -13,7 +14,7 @@ export function companySearchInput(value: unknown, limit: number): CompanySearch
   const result: CompanySearchCriteria = {};
   const allowed = ["query", "industries", "countries", "headcounts"];
   for (const key of Object.keys(body)) if (!allowed.includes(key)) fields[key] = "Unsupported search field.";
-  if (!Number.isInteger(limit) || limit < 1 || limit > 25) fields.limit = "Choose a limit from 1 to 25.";
+  if (!Number.isInteger(limit) || limit < 1 || limit > MAX_SEARCH_COMPANIES) fields.limit = "Choose a limit from 1 to 100.";
   if (body.query !== undefined) {
     if (typeof body.query !== "string" || !body.query.trim() || body.query.length > 1000) fields.query = "Enter a search query up to 1000 characters.";
     else result.query = body.query.trim();

@@ -2,7 +2,7 @@
 
 Multi-Agent Autonomous CRM Lead and Sales System
 
-Project implementation and evaluation report - 2 December 2026
+Project implementation and evaluation report - 3 December 2026
 
 ## Abstract
 
@@ -46,9 +46,9 @@ Sentence embeddings allow related texts to be compared in a vector space [3]. Th
 | --- | --- | --- |
 | Public access and private workspaces | Register, login, session restoration and logout; owner-scoped CRM data. | Auth, registration and ownership tests. |
 | Business context | Multiple business profiles and versioned, selected ICPs. | Profile/ICP routes, services and frontend. |
-| External research | Hunter company discovery, contact lookup and email verification with bounded attempts and automatic campaign saving; manual imports remain optional. | Hunter adapters and mocked HTTP/database tests. |
+| External research | Free company discovery (up to 100 results), separately budgeted domain/contact lookup and verification, and automatic campaign saving; manual imports remain optional. | Hunter adapters and mocked HTTP/database tests. |
 | Explainable fit | Deterministic score factors, mandatory matching checks, missing-evidence uncertainty and saved human review. | Scoring, qualifications and review tests. |
-| Grounded drafting | Retrieve prepared product passages, validate structured draft claims, then require review. | Knowledge retrieval and outreach tests. |
+| Grounded drafting | Automatically prepare the saved business brief, retrieve passages, expose source snapshots, validate claims and require review. | Knowledge retrieval and outreach tests. |
 | Agent orchestration | Conditional LangGraph routing with persistent checkpoints, bounded state and resume validation. | Graph, workflow restart and database tests. |
 | CRM feedback | Simulated contacts/replies, opt-out suppression, opportunities, timeline and dashboard counts. | Outreach full-flow and reporting tests. |
 | Evaluation | Separate offline metrics, private input handling and human draft rubric. | Evaluation commands and tests. |
@@ -92,7 +92,7 @@ The backend remains a conventional Express application. Agent logic is added in 
 | Responsibility | Inputs and behavior | Output or handoff |
 | --- | --- | --- |
 | BusinessProfileAgent | Validated description and explicit business targets; model proposes a structured ICP. | Stored ICP version; human selects the active profile. |
-| LeadFinderAgent | The LLM chooses bounded tools using the ICP, saved facts, previous outcomes and allowance. | Reused suitable leads or automatically saved provider-returned contacts with provenance. |
+| LeadFinderAgent | Backend inspects saved leads; the LLM chooses an allowed discovery/contact action using the ICP, available evidence, previous outcomes and the user's company budget. | Reused suitable leads or automatically saved provider-returned contacts with provenance. |
 | QualifierAgent | Stored facts and ICP; deterministic matching and score with optional grounded evidence prioritization. | Qualification record and possible fit-review pause. |
 | OutreachAgent | Automatically prepare owned business knowledge; retrieve context; the LLM selects cited product excerpts. | Grounded draft requiring saved approval. |
 | ResponseAgent | Rules classify clear replies; optional model advice handles ambiguity; the LLM drafts sourced follow-up content. | Intent/review outcome and a sourced follow-up draft for an eligible saved reply. |
@@ -100,7 +100,7 @@ The backend remains a conventional Express application. Agent logic is added in 
 
 Automatic campaigns assess saved-lead fit, freshness, suppression and contact history before research. The research model sees the ICP, saved facts, previous results and allowances, then selects a validated tool or finishes. Returned records are saved with agent provenance and a bounded lead goal. The graph routes through ICP selection, research, qualification, draft review, simulated contact, reply review, grounded follow-up review and CRM update. It can stop at review, resume after a saved decision or terminate with a safe error. Fit-only runs use saved leads without Hunter or Groq when both external research and draft preparation are disabled.
 
-Shared state contains versioned run identity, owner/profile/ICP references, stage, bounded lead/qualification/review/draft/reply IDs, scores, usage and controlled error codes. It avoids raw provider payloads, credentials and entire documents. Current per-run ceilings are three leads, 30 steps, six model calls and ten tool calls. These are application limits, not provider account balances. Standalone user-triggered operations can have separate counters.
+Shared state contains versioned run identity, owner/profile/ICP references, stage, bounded lead/qualification/review/draft/reply IDs, scores, usage and controlled error codes. It avoids raw provider payloads, credentials and entire documents. Current per-run ceilings are three selected leads, 30 steps, sixteen model calls and ten tool calls. The saved company-lookup ceiling is chosen by the user from one to five, with a default of one. Up to ten contacts can be saved per looked-up company; the three-selected-lead ceiling controls the downstream qualification/outreach batch, not the total number of imported CRM contacts. These are application limits, not provider account balances. Standalone user-triggered operations can have separate counters.
 
 LangChain DynamicStructuredTool wrappers expose validated operations including finding saved leads, scoring, retrieving knowledge, saving CRM activity, searching companies, finding business contacts and verifying business email. External tools require the launch option and consume durable audit reservations. Tool use does not require building an MCP server; the wrappers are internal application capabilities.
 
@@ -134,7 +134,7 @@ The LLM can identify useful evidence or propose structured content, but it does 
 
 ### 4.2 Retrieval and grounded generation
 
-Before automatic drafting, the agent prepares a versioned source from the user's business description and notes. The user can also save additional source text under a business profile with source name, location and version. The backend creates overlapping chunks using a versioned chunking procedure. Local MiniLM produces normalized vectors for those chunks; model revision and input hashes allow reuse and prevent accidental cross-model comparison. Search is scoped to the authenticated owner and selected business context.
+Before either manual Generate draft or automatic campaign drafting, the backend prepares a versioned Business profile brief from the user's saved business description and notes. Re-entering the same product information is unnecessary. Preparation occurs on explicit drafting, not when a page is opened. The user can also save additional source text under a business profile with source name, location and version. The backend creates overlapping chunks using a versioned chunking procedure. Local MiniLM produces normalized vectors for those chunks; model revision and input hashes allow reuse and prevent accidental cross-model comparison. Search is scoped to the authenticated owner and selected business context.
 
 Draft preparation includes the owned product description alongside recipient facts or the saved reply in its retrieval query, then passes bounded passages from current prepared source versions to the model. A live preflight exposed recipient-only queries returning no match; contextual queries retrieved the actual brief in all four checked initial/follow-up cases at the unchanged similarity threshold. Structured output must reference valid saved passages. Unsupported or unavailable evidence holds the draft instead of silently accepting a claim. Generation, approval and simulated contact are separate stages. The worker resumes automatic campaigns after saved reviews or replies without creating approvals. Eligible replies trigger question-specific retrieval and a separate sourced response draft. A newer reply or opt-out blocks stale use; one reviewed follow-up batch completes the prototype conversation. Review does not authorize a real email operation, because no production sending integration is enabled.
 
@@ -142,11 +142,29 @@ The model artifact recorded in source is 22,972,370 bytes for the quantized ONNX
 
 ![Figure 4.1. Retrieval and source validation pipeline](deliverables/assets/rag.png)
 
+The business profile identifies the product; its selected ICP identifies the intended customers. Multiple ICP versions for one profile share that profile's source documents. A different product uses a different profile. The CSV is never the source of product knowledge. Customer reply text supplies the incoming question or intent, while the owned product passages supply supported product facts for a follow-up.
+
+Each new outreach or follow-up draft stores a retrieval snapshot in its grounding JSON: the source profile and ICP, product description, retrieval question, available embedding-model metadata, exact retrieved passages, source versions and similarity scores. The Product context used panel displays these snapshots and distinguishes cited passages from retrieved but uncited passages. Similarity is a retrieval ranking value, not an answer-confidence percentage or proof of factual truth. Older drafts without a snapshot are labelled accordingly rather than receiving reconstructed historical evidence. A saved snapshot remains historical when a later source edit makes the draft stale.
+
 ### 4.3 User interface and application flow
 
 The approved Studio design is implemented as a public homepage, authentication screens and a shared workspace shell. It uses a restrained blue palette, large medium-weight headings, rounded framed sections and hairline workflow rows. Persistent Light/Dark controls use semantic theme tokens. Fonts are served locally. Landing-page motion respects reduced-motion preferences and cleans up observers/animation frames.
 
-The primary Find leads action combines up to two suitable saved leads and one Hunter contact, then saves and displays contacts automatically. Manual research is optional. Lead lists refresh while visible; owners can delete a lead after confirmation. Navigation also exposes campaigns, product knowledge and review queues. Automated server rendering checks 13 screens in both themes; interactive browser acceptance remains pending.
+The primary Find leads action reuses suitable saved leads, discovers up to 100 company suggestions and lets the model choose contact lookups within a saved user budget of one to five companies. Valid returned contacts are saved and displayed automatically. Where suitable saved leads exist, they are reused while preserving a slot for a newly researched contact. All imported contacts remain in Leads; only up to three contacts are selected for qualification in the run. This action alone does not enable outreach drafting. A full campaign must enable Prepare sourced outreach drafts to continue into draft generation. Manual company discovery, contact review and Add to leads remain available. Lead lists refresh while visible; owners can delete a lead after confirmation. Navigation also exposes campaigns, product knowledge and review queues. Automated server rendering checks 13 screens in both themes; interactive browser acceptance remains pending.
+
+### 4.4 Discovery, paid lookups and application allowances
+
+Hunter Discover supplies company suggestions without charging search credits and supports up to 100 companies per response; paid pagination is outside the current free-plan flow [5]. The application therefore removes its former monthly/daily discovery-attempt quotas, while retaining cache reuse and basic request-rate/concurrency protection. Provider access, rate limits and any account-specific natural-language query allowances still apply. A saved company is an account-level prospect; a contact lead is a person or email associated with that company.
+
+Domain Search receives the saved company's domain, not an invented company identifier. It requests up to ten contacts per domain. Hunter documents one Search credit for one to ten returned addresses per domain on its Data Plan API; plan rules and the actual account balance remain provider-controlled [6]. Separate domains have separate lookup exposure. The app's configurable monthly, daily and per-user daily contact caps count live attempts, including failures, rather than displaying Hunter's remaining balance. Fresh cache reads do not consume those app attempts. The campaign's one-to-five-company ceiling is a separate upper bound that also counts cached company lookups; the agent can stop earlier when the lead goal is met.
+
+The backend reads contact caps from HUNTER_CONTACT_MONTHLY_LIMIT, HUNTER_CONTACT_DAILY_LIMIT and HUNTER_CONTACT_USER_DAILY_LIMIT in backend/.env. Verification uses a separate HUNTER_VERIFICATION prefix. Shared daily/monthly caps combine all users of that database; the per-user cap applies to the authenticated user. Calendar counters use UTC, so the daily window resets at 05:00 Pakistan time. Saving .env requires a backend restart. Increasing an app cap does not purchase provider credits or retry an old failed run. Timeout means no response arrived before the deadline; it does not by itself establish quota exhaustion.
+
+### 4.5 Bounded decisions and visible uncertainty
+
+Saved leads are inspected before the research model is called. Once fresh company suggestions exist, only contact lookup or finish is available to the automatic research decision; the model cannot repeatedly discover companies merely because metadata is incomplete or rerun an unnecessary saved-lead scan. When contact allowance is exhausted, the backend stops before more model/provider requests unless a fresh owned contact cache can be reused. A smaller available cache constrains the effective requested contact count. Model rate limits, timeouts and invalid decisions receive distinct safe failure summaries without automatic retries.
+
+Hunter name/domain suggestions do not establish current operating status, industry, size or buying intent. The model may choose a bounded exploratory lookup with an explicit uncertainty reason, while deterministic qualification checks the returned facts later. A current company-status evidence source is not yet connected; confirmed closure detection is pending, and the application must not describe an unknown-status company as verified active or closed. Seven fictional sample profiles and product-specific questions in samplebusiness.md support manual comparison of the product brief, retrieved passage and generated draft; they are test inputs rather than independently measured answer-quality results.
 
 ## Chapter 5 - Testing and Evaluation
 
@@ -156,8 +174,8 @@ The evidence ledger is `docs/deliverables/verification.json`; it records check r
 
 | Check | Observed result and interpretation |
 | --- | --- |
-| Backend regular suite | 134 tests passed in the recorded run; no live Hunter/Groq calls. |
-| Database suite | 30 tests passed; includes automatic campaign saving/reuse/follow-up, allowances,  migrations, owner isolation, retries, restart/review handling, reporting and demo seed. Extended full-flow reporting assertions also pass in a focused run. |
+| Backend regular suite | 141 tests passed in the recorded run; no live Hunter/Groq calls. |
+| Database suite | 32 tests passed; includes automatic campaign saving/reuse/follow-up, allowances,  migrations, owner isolation, retries, restart/review handling, reporting and demo seed. Extended full-flow reporting assertions also pass in a focused run. |
 | Frontend | Production build passes; 13 screens × 2 themes = 26 server-render checks pass. |
 | Offline fit harness | 12 author-written synthetic cases; zero provider calls and zero CRM writes. |
 | Browser/live verification | Real Groq/Hunter workflow completed; four sourced drafts, reply branches, opt-out and replay checks passed. Browser/human quality review pending. |
@@ -202,7 +220,7 @@ Remaining production limitations include process-local authentication rate limit
 
 Run Docker PostgreSQL, apply migrations, start the backend/frontend and register a normal account. Set DEMO_OWNER_EMAIL to that account and run demo:seed. The seed creates an owner-scoped fictional StockPilot profile, a prewritten selected ICP, three synthetic contacts and two product sources. It does not call a provider, overwrite the password or reset previous progress.
 
-For an offline demonstration, start a fit-only workflow with external research and draft preparation disabled. Inspect uncertain fit review, lead evidence, timeline and dashboard. For a reviewed model-assisted demonstration, prepare product embeddings, then explicitly enable draft preparation. Approve a sourced draft, simulate contact, save a simulated reply, resolve ambiguity if needed and resume the workflow. Use unsubscribe on a separate suitable path and confirm further drafting is blocked. A live Hunter example is optional and must be explicitly chosen by the operator.
+For an offline demonstration, start a fit-only workflow with external research and draft preparation disabled. Inspect uncertain fit review, lead evidence, timeline and dashboard. For a reviewed model-assisted demonstration, explicitly enable draft preparation. The campaign prepares the business brief and cached local embeddings automatically. For a manual demonstration, open an approved lead, select its eligible qualification and choose Generate draft; the same preparation is applied without duplicate product entry. Approve a sourced draft, simulate contact, save a simulated reply, resolve ambiguity if needed and resume the workflow. Use unsubscribe on a separate suitable path and confirm further drafting is blocked. A live Hunter example is optional and must be explicitly chosen by the operator.
 
 Exact commands and expected checkpoints are in `docs/DEMO.md`; browser outcomes must be recorded after the user performs them. The selected delivery remains a local demo. If the course requires hosting, deployment becomes a separate reviewed task.
 
@@ -210,7 +228,7 @@ Exact commands and expected checkpoints are in `docs/DEMO.md`; browser outcomes 
 
 The implemented prototype connects specialized responsibilities through a persistent and reviewable sales workflow. It demonstrates structured LLM generation, external tools, local retrieval, conditional routing and transactional CRM updates within a conventional web application. Automated evidence supports its tested behavior and failure boundaries. Real-world qualification quality, draft usefulness, live-provider performance and browser usability require the pending evaluations; this report does not infer them from passing software tests.
 
-Future work can add independently labeled evaluation, additional provider adapters, observed cost instrumentation, account recovery, deployment hardening and carefully authorized outbound messaging. These extensions should preserve ownership, evidence provenance and review controls.
+Future work can connect a current company-status evidence source and add independently labeled evaluation, additional provider adapters, observed cost instrumentation, account recovery, deployment hardening and carefully authorized outbound messaging. These extensions should preserve ownership, evidence provenance and review controls.
 
 ## References
 
@@ -221,6 +239,10 @@ Future work can add independently labeled evaluation, additional provider adapte
 [3] Reimers and Gurevych. Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks. 2019. https://aclanthology.org/D19-1410/
 
 [4] pgvector maintainers. pgvector source and documentation. https://github.com/pgvector/pgvector (accessed 1 December 2026).
+
+[5] Hunter. API V2 reference: Discover and Domain Search. https://hunter.io/api-documentation/v2 (accessed 3 December 2026).
+
+[6] Hunter Help Center. Hunter API for Data Plans. https://help.hunter.io/en/articles/12149400-hunter-api-for-data-plans (accessed 3 December 2026).
 
 Primary implementation evidence: `backend/src/services/ai/sales-graph.ts`, `workflow-state.ts`, `agent-tools.ts`, `embeddings.ts`; services for qualification, retrieval, outreach, responses, CRM reporting and demo seed; `backend/prisma/schema.prisma`; `backend/evaluation/`; `backend/test/`; `frontend/src/`; `frontend/check-ui.mjs`; and `.github/workflows/checks.yml`.
 
@@ -249,4 +271,4 @@ npm run test:ui --prefix frontend
 npm run eval:leads --prefix backend
 ```
 
-Set DEMO_OWNER_EMAIL to an already registered account before running demo:seed. Automatic campaigns prepare current local source embeddings before permitted model-enabled drafting; standalone knowledge preparation remains available. Consult docs/DEMO.md for the exact review checkpoints.
+Set DEMO_OWNER_EMAIL to an already registered account before running demo:seed. Both manual Generate draft and automatic campaigns prepare the saved business brief and current local source embeddings before permitted model-enabled drafting; standalone knowledge preparation remains available. Consult docs/DEMO.md for the exact review checkpoints.

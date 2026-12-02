@@ -1,5 +1,5 @@
 import { isIP } from "node:net";
-import { companySearchInput, type CompanySearchCriteria } from "../validators/company-search.validation.ts";
+import { companySearchInput, MAX_SEARCH_COMPANIES, type CompanySearchCriteria } from "../validators/company-search.validation.ts";
 
 export class HunterError extends Error {
   code: string;
@@ -69,7 +69,7 @@ function mapResponse(body: unknown, limit: number): Omit<DiscoveryResult, "retri
 }
 export function savedDiscovery(value: unknown): DiscoveryResult {
   if (!record(value) || !Array.isArray(value.companies) || typeof value.retrievedAt !== "string" || !Number.isFinite(Date.parse(value.retrievedAt))) throw new HunterError("INVALID_RESPONSE", "Saved company results are unavailable. Try a fresh search.");
-  const mapped = mapResponse({ data: value.companies.map(company => record(company) ? { domain: company.domain, organization: company.name } : null), meta: { filters: value.appliedFilters } }, 25);
+  const mapped = mapResponse({ data: value.companies.map(company => record(company) ? { domain: company.domain, organization: company.name } : null), meta: { filters: value.appliedFilters } }, MAX_SEARCH_COMPANIES);
   return { ...mapped, retrievedAt: new Date(value.retrievedAt).toISOString(), provenance: "live" };
 }
 export function createHunterClient(options: { apiKey?: string; fetcher?: Fetcher; timeoutMs?: number; now?: () => number } = {}): HunterClient {

@@ -5,7 +5,7 @@ import { REPLY_CLASSES, type ReplyClassification } from "./reply-classification.
 
 export const WORKFLOW_STAGES = ["created", "icp", "icp_review", "research", "research_review", "find_leads", "qualify", "fit_review", "draft_ready", "outreach", "draft_review", "simulate", "awaiting_reply", "reply_review", "response", "crm_update", "followup_draft_review", "followup_simulate", "completed", "failed"] as const;
 export const WORKFLOW_ERROR_CODES = ["provider_unavailable", "invalid_output", "budget_exceeded", "stale_input", "not_found", "internal_error"] as const;
-export const WORKFLOW_LIMITS = Object.freeze({ steps: 30, leads: 3, modelCalls: 6, toolCalls: 10 });
+export const WORKFLOW_LIMITS = Object.freeze({ steps: 30, leads: 3, modelCalls: 16, toolCalls: 10 });
 type Usage = { steps: number; modelCalls: number; toolCalls: number };
 type Score = { leadId: string; score: number; category: "High Fit" | "Medium Fit" | "Low Fit"; uncertain: boolean };
 
@@ -18,6 +18,7 @@ export const WorkflowState = Annotation.Root({
   icpId: Annotation<string | null>(),
   stage: Annotation<typeof WORKFLOW_STAGES[number]>(),
   resumeCount: Annotation<number>(),
+  contactCompanyLimit: Annotation<number>(),
   leadIds: Annotation<string[]>(),
   qualificationIds: Annotation<string[]>(),
   reviewIds: Annotation<string[]>(),
@@ -44,11 +45,13 @@ function uuid(value: unknown): value is string { return typeof value === "string
 export function validateWorkflowState(value: unknown): SalesWorkflowState {
   // Older fit-only checkpoints predate reply outcomes; an absent list means no replies yet.
   if (record(value) && !Object.hasOwn(value, "replyOutcomes")) value = { ...value, replyOutcomes: [] };
+  if (record(value) && !Object.hasOwn(value, "contactCompanyLimit")) value = { ...value, contactCompanyLimit: 1 };
   if (!record(value) || Object.keys(value).length !== keys.length || Object.keys(value).some(key => !keys.includes(key))) invalid();
   if (value.version !== 1 || !uuid(value.runId) || !uuid(value.ownerId) || !uuid(value.profileId)) invalid();
   if (value.icpId !== null && !uuid(value.icpId)) invalid();
   if (!WORKFLOW_STAGES.includes(value.stage as SalesWorkflowState["stage"])) invalid();
   if (typeof value.resumeCount !== "number" || !Number.isInteger(value.resumeCount) || value.resumeCount < 0 || value.resumeCount > WORKFLOW_LIMITS.steps) invalid();
+  if (typeof value.contactCompanyLimit !== "number" || !Number.isInteger(value.contactCompanyLimit) || value.contactCompanyLimit < 1 || value.contactCompanyLimit > 5) invalid();
   if (value.errorCode !== null && !WORKFLOW_ERROR_CODES.includes(value.errorCode as NonNullable<SalesWorkflowState["errorCode"]>)) invalid();
   for (const key of referenceLists) {
     const list = value[key];
@@ -78,9 +81,9 @@ export function validateWorkflowState(value: unknown): SalesWorkflowState {
 }
 
 /** Only trusted backend code creates identity; never pass request bodies here. */
-export function initialWorkflowState(ownerId: string, profileId: string, runId: string = randomUUID()): SalesWorkflowState {
+export function initialWorkflowState(ownerId: string, profileId: string, runId: string = randomUUID(), contactCompanyLimit = 1): SalesWorkflowState {
   return validateWorkflowState({ version: 1, runId, ownerId, profileId, icpId: null, stage: "created", resumeCount: 0,
-    leadIds: [], qualificationIds: [], reviewIds: [], draftIds: [], replyIds: [], replyOutcomes: [], scores: [],
+    contactCompanyLimit, leadIds: [], qualificationIds: [], reviewIds: [], draftIds: [], replyIds: [], replyOutcomes: [], scores: [],
     usage: { steps: 0, modelCalls: 0, toolCalls: 0 }, errorCode: null });
 }
 
@@ -89,6 +92,7 @@ export function applyWorkflowUpdate(current: SalesWorkflowState, update: unknown
   const state = validateWorkflowState(current);
   if (!record(update) || Object.keys(update).some(key => !keys.includes(key) || immutableKeys.includes(key))) invalid();
   const next = validateWorkflowState({ ...state, ...update });
+  if (next.contactCompanyLimit !== state.contactCompanyLimit) invalid();
   if (next.resumeCount < state.resumeCount) invalid();
   for (const key of ["steps", "modelCalls", "toolCalls"] as const) if (next.usage[key] < state.usage[key]) invalid();
   return next;

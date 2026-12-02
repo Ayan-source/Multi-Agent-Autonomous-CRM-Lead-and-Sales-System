@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
-import { createAgentTools, type AgentToolEvent, type AgentToolServices } from "../src/services/ai/agent-tools.ts";
+import { createAgentTools, agentToolSchema, type AgentToolEvent, type AgentToolServices } from "../src/services/ai/agent-tools.ts";
 import { initialWorkflowState, applyWorkflowUpdate } from "../src/services/ai/workflow-state.ts";
 import { agentToolInput, agentToolOutput, agentResearchDecision } from "../src/validators/agent-tools.validation.ts";
+import { ModelError } from "../src/services/ai/model.ts";
 
 const services = (run: (name: string) => void = () => {}): AgentToolServices => {
   const invoke = async (name: string) => { run(name); return { status: "ok" }; };
@@ -12,6 +13,21 @@ const services = (run: (name: string) => void = () => {}): AgentToolServices => 
     findBusinessContacts: () => invoke("findBusinessContacts"), verifyBusinessEmail: () => invoke("verifyBusinessEmail") };
 };
 const initial = () => initialWorkflowState(randomUUID(), randomUUID());
+test("research preserves a safe model rate-limit error without retrying or executing a tool", async () => {
+  let calls = 0;
+  const set = createAgentTools(initial(), services(() => calls++), async () => {}, true);
+  const error = new ModelError("Model rate allowance exhausted.", "model_rate_limited");
+  await assert.rejects(set.select({ version: "mock", generate: async () => { throw error; } }, {}), value => value === error);
+  assert.equal(calls, 0);
+});
+test("company discovery, paid contacts and saved-lead limits remain independent", () => {
+  assert.deepEqual(agentToolInput("searchCompanies", {}), { limit: 100 });
+  assert.deepEqual(agentToolInput("findBusinessContacts", { prospectId: randomUUID(), limit: 10 }).limit, 10);
+  assert.throws(() => agentToolInput("searchCompanies", { limit: 101 }));
+  assert.throws(() => agentToolInput("findBusinessContacts", { prospectId: randomUUID(), limit: 11 }));
+  assert.throws(() => agentToolInput("findLeads", { limit: 10 }));
+  assert.equal(agentToolSchema("searchCompanies").properties.limit?.maximum, 100);
+});
 test("tool validation rejects injected ownership, unbounded input and fabricated actions", () => {
   for (const [name, value] of [["searchCompanies", { ownerId: randomUUID() }], ["findLeads", { limit: 4 }], ["scoreLead", { leadId: "bad" }], ["retrieveKnowledge", { question: "x".repeat(1001) }], ["saveCrmActivity", { leadId: randomUUID(), type: "approved" }]] as const) assert.throws(() => agentToolInput(name, value));
   assert.throws(() => agentResearchDecision('{"tool":"deleteDatabase","arguments":{}}'));

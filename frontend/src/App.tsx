@@ -7,6 +7,7 @@ import { Reviews } from "./Reviews";
 import { Knowledge } from "./Knowledge";
 import { Workflows, WorkflowDetail } from "./Workflows";
 import { ReplyReviews } from "./ReplyReviews";
+import { DraftReviews } from "./Outreach";
 import { Dashboard } from "./Dashboard";
 import { ThemeProvider } from "./Theme";
 import { Landing } from "./Landing";
@@ -28,6 +29,7 @@ export default function App() {
         <Route path="/companies" element={<Protected><SavedCompanies /></Protected>} />
         <Route path="/companies/:prospectId" element={<Protected><CompanyDetail /></Protected>} />
         <Route path="/reviews" element={<Protected><Reviews /></Protected>} />
+        <Route path="/draft-reviews" element={<Protected><DraftReviews /></Protected>} />
         <Route path="/reply-reviews" element={<Protected><ReplyReviews /></Protected>} />
         <Route path="/workflows" element={<Protected><Workflows /></Protected>} />
         <Route path="/workflows/:runId" element={<Protected><WorkflowDetail /></Protected>} />

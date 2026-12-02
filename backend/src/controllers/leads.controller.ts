@@ -2,11 +2,13 @@ import type { RequestHandler } from "express";
 import type { PrismaClient } from "../generated/prisma/client.ts";
 import { isUuid, leadInput, pagination, objectBody, InputError } from "../validators/crm.validation.ts";
 import { createLeadsService } from "../services/leads.service.ts";
+import { leadListFilter } from "../validators/dashboard-filters.validation.ts";
 export function createLeadsController(database?: () => PrismaClient) {
   const service = createLeadsService(database);
   const list: RequestHandler = async (request, response) => {
+    if (Object.keys(request.query).some(key => !["limit", "offset", "filter"].includes(key))) throw new InputError({ query: "Only limit, offset and filter are supported." });
     const { take, skip } = pagination(request.query);
-    response.json(await service.list(response.locals.user.id, take, skip));
+    response.json(await service.list(response.locals.user.id, take, skip, leadListFilter(request.query.filter)));
   };
   const detail: RequestHandler = async (request, response) => {
     const lead = await service.find(response.locals.user.id, String(request.params.leadId));

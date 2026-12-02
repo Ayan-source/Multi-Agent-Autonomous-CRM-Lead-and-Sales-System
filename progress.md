@@ -76,4 +76,14 @@
 
 | CI02 | Fixed slide 17 caption overflow on Linux fonts; reproduced the original failure, verified fallback-font layout and document validation pass. Next GitHub run pending manual push. |
 
-**Current:** Live functional demo, English report (18 pages), presentation (20 slides), startup and frontend-proxy checks complete. Independent reference labels, human draft ratings and browser visual acceptance remain pending.
+**Current:** Live functional demo, English report (20 pages), presentation (22 slides), startup and frontend-proxy checks complete. Independent reference labels, human draft ratings and browser visual acceptance remain pending.
+
+| EX05/EX06 | Free 100-company discovery, up-to-10 contact lookup, saved company budgets and evidence-bounded agent choices added. 138 regular / 31 DB tests, frontend build and 26 render checks pass. Ten-contact migration applied to test and application databases; browser/live and current company-status source pending. Report/PPT unchanged by request. |
+
+| EX07 | Documented contact caps; removed redundant research choices, preserved cached-only lookups on exhausted allowance, and added safe model failure summaries. 141 regular / 3 focused DB checks pass; live review pending. Actual .env and report/PPT unchanged. |
+
+| R06 | Manual drafts now prepare business details automatically; draft/follow-up cards show saved retrieval evidence. Seven country-specific samples include product questions/expected outcomes. Builds, 9 focused regular / 3 DB checks and 26 renders pass; browser review pending. |
+
+| E05 | Report/PPT refreshed for current agents, budgets and visible RAG evidence. All 141 regular / 32 DB tests pass; 20 report pages and 22 slides validate/render with no detected slide overflow. Native Office/user review pending. |
+
+| RX01/BULK01/NAV01 | Clear product-reply follow-ups, Save all companies and overview/review navigation complete. Migration applied to both DBs; 143 regular / 32 DB tests, builds and 28 renders pass. Browser review pending; no live provider calls. |

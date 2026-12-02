@@ -1,16 +1,27 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createHunterClient, HunterError } from "../src/integrations/hunter-discover.ts";
+import { createHunterClient, HunterError, savedDiscovery } from "../src/integrations/hunter-discover.ts";
 import { companySearchInput } from "../src/validators/company-search.validation.ts";
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
+test("all 100 free Discover companies survive the live response and saved-result mapping", async () => {
+  const data = Array.from({ length: 100 }, (_, index) => ({ domain: `company-${index}.example.test`, organization: `Company ${index}` }));
+  const client = createHunterClient({ apiKey: "mock", fetcher: async (_url, options) => {
+    assert.equal(JSON.parse(String(options.body)).limit, 100);
+    return json({ data });
+  } });
+  const live = await client.searchCompanies({ query: "Retail companies" }, 100);
+  assert.equal(live.companies.length, 100);
+  assert.deepEqual(savedDiscovery(live).companies, live.companies);
+  assert.equal(savedDiscovery(live).companies[99].domain, data[99].domain);
+});
 test("Hunter company search validates criteria and never requests without a key", async () => {
   let calls = 0;
   const client = createHunterClient({ fetcher: async () => { calls++; return json({ data: [] }); } });
   await assert.rejects(client.searchCompanies({ query: "Retail companies" }, 1), (error: unknown) => error instanceof HunterError && error.code === "NOT_CONFIGURED");
   assert.equal(calls, 0);
   for (const value of [{}, { countries: ["Pakistan"] }, { headcounts: ["1-50"] }, { query: "Retail", apiKey: "injected" }]) assert.throws(() => companySearchInput(value, 1));
-  assert.throws(() => companySearchInput({ query: "Retail" }, 26));
+  assert.throws(() => companySearchInput({ query: "Retail" }, 101));
 });
 test("Hunter Discover uses a fixed endpoint, header auth, bounded filters and safe evidence", async () => {
   const client = createHunterClient({ apiKey: "fake-secret", now: () => 0, fetcher: async (url, options) => {

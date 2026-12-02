@@ -14,13 +14,13 @@ export interface HunterContactsClient {
 }
 type Fetcher = (url: URL, options: RequestInit) => Promise<Response>;
 
-export function contactSearchInput(value: unknown, limit: unknown = 3) {
+export function contactSearchInput(value: unknown, limit: unknown = 10) {
   const domain = typeof value === "string" ? value.trim().toLowerCase() : "";
   if (domain.length > 253 || isIP(domain) || !/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(domain)) {
     throw new InputError({ domain: "Choose a valid company domain without a URL or path." });
   }
-  if (typeof limit !== "number" || !Number.isInteger(limit) || limit < 1 || limit > 3) {
-    throw new InputError({ limit: "Choose 1, 2, or 3 contacts." });
+  if (typeof limit !== "number" || !Number.isInteger(limit) || limit < 1 || limit > 10) {
+    throw new InputError({ limit: "Choose between 1 and 10 contacts." });
   }
   return { domain, limit };
 }

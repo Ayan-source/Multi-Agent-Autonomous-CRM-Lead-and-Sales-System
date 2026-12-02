@@ -83,7 +83,7 @@
         "y": 7.03,
         "w": 0.8,
         "h": 0.25,
-        "text": "01 / 20",
+        "text": "01 / 22",
         "font": 10,
         "color": "C4D2E5",
         "fill": null,
@@ -217,7 +217,7 @@
         "y": 7.03,
         "w": 0.8,
         "h": 0.25,
-        "text": "02 / 20",
+        "text": "02 / 22",
         "font": 10,
         "color": "526175",
         "fill": null,
@@ -382,7 +382,7 @@
         "y": 7.03,
         "w": 0.8,
         "h": 0.25,
-        "text": "03 / 20",
+        "text": "03 / 22",
         "font": 10,
         "color": "526175",
         "fill": null,
@@ -699,7 +699,7 @@
         "y": 7.03,
         "w": 0.8,
         "h": 0.25,
-        "text": "04 / 20",
+        "text": "04 / 22",
         "font": 10,
         "color": "526175",
         "fill": null,
@@ -919,7 +919,7 @@
         "y": 7.03,
         "w": 0.8,
         "h": 0.25,
-        "text": "05 / 20",
+        "text": "05 / 22",
         "font": 10,
         "color": "526175",
         "fill": null,
@@ -1155,7 +1155,7 @@
         "y": 7.03,
         "w": 0.8,
         "h": 0.25,
-        "text": "06 / 20",
+        "text": "06 / 22",
         "font": 10,
         "color": "526175",
         "fill": null,
@@ -1337,7 +1337,7 @@
         "y": 7.03,
         "w": 0.8,
         "h": 0.25,
-        "text": "07 / 20",
+        "text": "07 / 22",
         "font": 10,
         "color": "526175",
         "fill": null,
@@ -1387,7 +1387,7 @@
         "y": 2.65,
         "w": 11.2,
         "h": 0.78,
-        "text": "Company discovery, business-contact lookup and email verification.",
+        "text": "Discover: up to 100 company suggestions; no search credits.",
         "font": 22,
         "color": "243348",
         "fill": null,
@@ -1418,7 +1418,7 @@
         "y": 3.53,
         "w": 11.2,
         "h": 0.78,
-        "text": "LangChain structured tools validate inputs and audit bounded results.",
+        "text": "Domain Search: up to 10 contacts per selected company.",
         "font": 22,
         "color": "243348",
         "fill": null,
@@ -1449,7 +1449,7 @@
         "y": 4.41,
         "w": 11.2,
         "h": 0.78,
-        "text": "External research is explicit; cache reuse avoids unnecessary requests.",
+        "text": "Verification has separate app attempt limits.",
         "font": 22,
         "color": "243348",
         "fill": null,
@@ -1480,7 +1480,7 @@
         "y": 5.29,
         "w": 11.2,
         "h": 0.78,
-        "text": "An MCP server is optional and is not required for these internal tools.",
+        "text": "Backend validates tool arguments, ownership and saved results.",
         "font": 22,
         "color": "243348",
         "fill": null,
@@ -1502,7 +1502,7 @@
         "y": 7.03,
         "w": 0.8,
         "h": 0.25,
-        "text": "08 / 20",
+        "text": "08 / 22",
         "font": 10,
         "color": "526175",
         "fill": null,
@@ -1512,6 +1512,171 @@
   },
   {
     "slide": 9,
+    "background": "FFFFFF",
+    "shapes": [
+      {
+        "x": 0.65,
+        "y": 0.38,
+        "w": 11.9,
+        "h": 0.35,
+        "text": "LEAD FINDER / CURRENT POLICY",
+        "font": 12,
+        "color": "526175",
+        "fill": null,
+        "bold": false
+      },
+      {
+        "x": 0.65,
+        "y": 1.05,
+        "w": 12,
+        "h": 1.35,
+        "text": "Discovery and contact lookup budgets",
+        "font": 37,
+        "color": "142D4E",
+        "fill": null,
+        "bold": true
+      },
+      {
+        "x": 0.65,
+        "y": 2.65,
+        "w": 0.45,
+        "h": 0.5,
+        "text": "01",
+        "font": 15,
+        "color": "3155D9",
+        "fill": null,
+        "bold": true
+      },
+      {
+        "x": 1.3,
+        "y": 2.65,
+        "w": 11.2,
+        "h": 0.78,
+        "text": "Discover up to 100 companies; reuse suitable saved leads.",
+        "font": 22,
+        "color": "243348",
+        "fill": null,
+        "bold": false
+      },
+      {
+        "kind": "line",
+        "x1": 1.3,
+        "y1": 3.42,
+        "x2": 12.5,
+        "y2": 3.42,
+        "color": "D7DFEA",
+        "width": 0.7
+      },
+      {
+        "x": 0.65,
+        "y": 3.53,
+        "w": 0.45,
+        "h": 0.5,
+        "text": "02",
+        "font": 15,
+        "color": "3155D9",
+        "fill": null,
+        "bold": true
+      },
+      {
+        "x": 1.3,
+        "y": 3.53,
+        "w": 11.2,
+        "h": 0.78,
+        "text": "User ceiling: 1-5 company lookups, up to 10 contacts per domain.",
+        "font": 22,
+        "color": "243348",
+        "fill": null,
+        "bold": false
+      },
+      {
+        "kind": "line",
+        "x1": 1.3,
+        "y1": 4.3,
+        "x2": 12.5,
+        "y2": 4.3,
+        "color": "D7DFEA",
+        "width": 0.7
+      },
+      {
+        "x": 0.65,
+        "y": 4.41,
+        "w": 0.45,
+        "h": 0.5,
+        "text": "03",
+        "font": 15,
+        "color": "3155D9",
+        "fill": null,
+        "bold": true
+      },
+      {
+        "x": 1.3,
+        "y": 4.41,
+        "w": 11.2,
+        "h": 0.78,
+        "text": "Save returned contacts; select at most 3 for this workflow.",
+        "font": 22,
+        "color": "243348",
+        "fill": null,
+        "bold": false
+      },
+      {
+        "kind": "line",
+        "x1": 1.3,
+        "y1": 5.18,
+        "x2": 12.5,
+        "y2": 5.18,
+        "color": "D7DFEA",
+        "width": 0.7
+      },
+      {
+        "x": 0.65,
+        "y": 5.29,
+        "w": 0.45,
+        "h": 0.5,
+        "text": "04",
+        "font": 15,
+        "color": "3155D9",
+        "fill": null,
+        "bold": true
+      },
+      {
+        "x": 1.3,
+        "y": 5.29,
+        "w": 11.2,
+        "h": 0.78,
+        "text": "Unknown company status stays unknown; fit checks use backend rules.",
+        "font": 22,
+        "color": "243348",
+        "fill": null,
+        "bold": false
+      },
+      {
+        "x": 0.65,
+        "y": 7.03,
+        "w": 10,
+        "h": 0.22,
+        "text": "SALESGENIE AI  /  SOFTWARE ENGINEERING PROJECT",
+        "font": 10,
+        "color": "526175",
+        "fill": null,
+        "bold": false
+      },
+      {
+        "x": 11.9,
+        "y": 7.03,
+        "w": 0.8,
+        "h": 0.25,
+        "text": "09 / 22",
+        "font": 10,
+        "color": "526175",
+        "fill": null,
+        "bold": false
+      }
+    ]
+  },
+  {
+    "slide": 10,
     "background": "FFFFFF",
     "shapes": [
       {
@@ -1819,7 +1984,7 @@
         "y": 7.03,
         "w": 0.8,
         "h": 0.25,
-        "text": "09 / 20",
+        "text": "10 / 22",
         "font": 10,
         "color": "526175",
         "fill": null,
@@ -1828,7 +1993,172 @@
     ]
   },
   {
-    "slide": 10,
+    "slide": 11,
+    "background": "FFFFFF",
+    "shapes": [
+      {
+        "x": 0.65,
+        "y": 0.38,
+        "w": 11.9,
+        "h": 0.35,
+        "text": "OUTREACH AND FOLLOW-UP / SOURCE EVIDENCE",
+        "font": 12,
+        "color": "526175",
+        "fill": null,
+        "bold": false
+      },
+      {
+        "x": 0.65,
+        "y": 1.05,
+        "w": 12,
+        "h": 1.35,
+        "text": "Product context visible beside each draft",
+        "font": 37,
+        "color": "142D4E",
+        "fill": null,
+        "bold": true
+      },
+      {
+        "x": 0.65,
+        "y": 2.65,
+        "w": 0.45,
+        "h": 0.5,
+        "text": "01",
+        "font": 15,
+        "color": "3155D9",
+        "fill": null,
+        "bold": true
+      },
+      {
+        "x": 1.3,
+        "y": 2.65,
+        "w": 11.2,
+        "h": 0.78,
+        "text": "Business description + notes prepare automatically; extra documents optional.",
+        "font": 22,
+        "color": "243348",
+        "fill": null,
+        "bold": false
+      },
+      {
+        "kind": "line",
+        "x1": 1.3,
+        "y1": 3.42,
+        "x2": 12.5,
+        "y2": 3.42,
+        "color": "D7DFEA",
+        "width": 0.7
+      },
+      {
+        "x": 0.65,
+        "y": 3.53,
+        "w": 0.45,
+        "h": 0.5,
+        "text": "02",
+        "font": 15,
+        "color": "3155D9",
+        "fill": null,
+        "bold": true
+      },
+      {
+        "x": 1.3,
+        "y": 3.53,
+        "w": 11.2,
+        "h": 0.78,
+        "text": "Product context used shows exact retrieved passages and source versions.",
+        "font": 22,
+        "color": "243348",
+        "fill": null,
+        "bold": false
+      },
+      {
+        "kind": "line",
+        "x1": 1.3,
+        "y1": 4.3,
+        "x2": 12.5,
+        "y2": 4.3,
+        "color": "D7DFEA",
+        "width": 0.7
+      },
+      {
+        "x": 0.65,
+        "y": 4.41,
+        "w": 0.45,
+        "h": 0.5,
+        "text": "03",
+        "font": 15,
+        "color": "3155D9",
+        "fill": null,
+        "bold": true
+      },
+      {
+        "x": 1.3,
+        "y": 4.41,
+        "w": 11.2,
+        "h": 0.78,
+        "text": "Cited and uncited chunks are labelled; similarity is not confidence.",
+        "font": 22,
+        "color": "243348",
+        "fill": null,
+        "bold": false
+      },
+      {
+        "kind": "line",
+        "x1": 1.3,
+        "y1": 5.18,
+        "x2": 12.5,
+        "y2": 5.18,
+        "color": "D7DFEA",
+        "width": 0.7
+      },
+      {
+        "x": 0.65,
+        "y": 5.29,
+        "w": 0.45,
+        "h": 0.5,
+        "text": "04",
+        "font": 15,
+        "color": "3155D9",
+        "fill": null,
+        "bold": true
+      },
+      {
+        "x": 1.3,
+        "y": 5.29,
+        "w": 11.2,
+        "h": 0.78,
+        "text": "Snapshots include the source profile and ICP; old drafts are not fabricated.",
+        "font": 22,
+        "color": "243348",
+        "fill": null,
+        "bold": false
+      },
+      {
+        "x": 0.65,
+        "y": 7.03,
+        "w": 10,
+        "h": 0.22,
+        "text": "SALESGENIE AI  /  SOFTWARE ENGINEERING PROJECT",
+        "font": 10,
+        "color": "526175",
+        "fill": null,
+        "bold": false
+      },
+      {
+        "x": 11.9,
+        "y": 7.03,
+        "w": 0.8,
+        "h": 0.25,
+        "text": "11 / 22",
+        "font": 10,
+        "color": "526175",
+        "fill": null,
+        "bold": false
+      }
+    ]
+  },
+  {
+    "slide": 12,
     "background": "FFFFFF",
     "shapes": [
       {
@@ -2012,7 +2342,7 @@
         "y": 7.03,
         "w": 0.8,
         "h": 0.25,
-        "text": "10 / 20",
+        "text": "12 / 22",
         "font": 10,
         "color": "526175",
         "fill": null,
@@ -2021,7 +2351,7 @@
     ]
   },
   {
-    "slide": 11,
+    "slide": 13,
     "background": "FFFFFF",
     "shapes": [
       {
@@ -2062,7 +2392,7 @@
         "y": 2.65,
         "w": 11.2,
         "h": 0.78,
-        "text": "LangGraph saves compact IDs, stage, scores and usage.",
+        "text": "Durable state, worker leases and validated review resumes.",
         "font": 22,
         "color": "243348",
         "fill": null,
@@ -2093,7 +2423,7 @@
         "y": 3.53,
         "w": 11.2,
         "h": 0.78,
-        "text": "PostgreSQL checkpoints preserve progress across worker restarts.",
+        "text": "Separate fit, draft and reply decisions; no invented approvals.",
         "font": 22,
         "color": "243348",
         "fill": null,
@@ -2124,7 +2454,7 @@
         "y": 4.41,
         "w": 11.2,
         "h": 0.78,
-        "text": "Saved decisions and input fingerprints prevent stale approvals.",
+        "text": "Company budget is saved; retries cannot reset it.",
         "font": 22,
         "color": "243348",
         "fill": null,
@@ -2155,7 +2485,7 @@
         "y": 5.29,
         "w": 11.2,
         "h": 0.78,
-        "text": "Current ceilings: 3 leads, 30 steps, 6 model calls, 10 tool calls per run.",
+        "text": "Ceilings: 3 selected leads, 30 steps, 16 model calls, 10 tools.",
         "font": 22,
         "color": "243348",
         "fill": null,
@@ -2177,7 +2507,7 @@
         "y": 7.03,
         "w": 0.8,
         "h": 0.25,
-        "text": "11 / 20",
+        "text": "13 / 22",
         "font": 10,
         "color": "526175",
         "fill": null,
@@ -2186,7 +2516,7 @@
     ]
   },
   {
-    "slide": 12,
+    "slide": 14,
     "background": "FFFFFF",
     "shapes": [
       {
@@ -2342,7 +2672,7 @@
         "y": 7.03,
         "w": 0.8,
         "h": 0.25,
-        "text": "12 / 20",
+        "text": "14 / 22",
         "font": 10,
         "color": "526175",
         "fill": null,
@@ -2351,7 +2681,7 @@
     ]
   },
   {
-    "slide": 13,
+    "slide": 15,
     "background": "FFFFFF",
     "shapes": [
       {
@@ -2381,7 +2711,7 @@
         "y": 2.65,
         "w": 5.7,
         "h": 0.9,
-        "text": "134",
+        "text": "141",
         "font": 48,
         "color": "3155D9",
         "fill": null,
@@ -2403,7 +2733,7 @@
         "y": 2.65,
         "w": 5.7,
         "h": 0.9,
-        "text": "30",
+        "text": "32",
         "font": 48,
         "color": "3155D9",
         "fill": null,
@@ -2491,7 +2821,7 @@
         "y": 7.03,
         "w": 0.8,
         "h": 0.25,
-        "text": "13 / 20",
+        "text": "15 / 22",
         "font": 10,
         "color": "526175",
         "fill": null,
@@ -2500,7 +2830,7 @@
     ]
   },
   {
-    "slide": 14,
+    "slide": 16,
     "background": "FFFFFF",
     "shapes": [
       {
@@ -2656,7 +2986,7 @@
         "y": 7.03,
         "w": 0.8,
         "h": 0.25,
-        "text": "14 / 20",
+        "text": "16 / 22",
         "font": 10,
         "color": "526175",
         "fill": null,
@@ -2665,7 +2995,7 @@
     ]
   },
   {
-    "slide": 15,
+    "slide": 17,
     "background": "FFFFFF",
     "shapes": [
       {
@@ -2821,7 +3151,7 @@
         "y": 7.03,
         "w": 0.8,
         "h": 0.25,
-        "text": "15 / 20",
+        "text": "17 / 22",
         "font": 10,
         "color": "526175",
         "fill": null,
@@ -2830,7 +3160,7 @@
     ]
   },
   {
-    "slide": 16,
+    "slide": 18,
     "background": "FFFFFF",
     "shapes": [
       {
@@ -2986,7 +3316,7 @@
         "y": 7.03,
         "w": 0.8,
         "h": 0.25,
-        "text": "16 / 20",
+        "text": "18 / 22",
         "font": 10,
         "color": "526175",
         "fill": null,
@@ -2995,7 +3325,7 @@
     ]
   },
   {
-    "slide": 17,
+    "slide": 19,
     "background": "FFFFFF",
     "shapes": [
       {
@@ -3303,7 +3633,7 @@
         "y": 7.03,
         "w": 0.8,
         "h": 0.25,
-        "text": "17 / 20",
+        "text": "19 / 22",
         "font": 10,
         "color": "526175",
         "fill": null,
@@ -3312,7 +3642,7 @@
     ]
   },
   {
-    "slide": 18,
+    "slide": 20,
     "background": "FFFFFF",
     "shapes": [
       {
@@ -3353,7 +3683,7 @@
         "y": 2.65,
         "w": 11.2,
         "h": 0.78,
-        "text": "User browser, keyboard and mobile acceptance.",
+        "text": "Current company-status verification is not connected.",
         "font": 22,
         "color": "243348",
         "fill": null,
@@ -3384,7 +3714,7 @@
         "y": 3.53,
         "w": 11.2,
         "h": 0.78,
-        "text": "Independent reference labels and human draft-quality ratings.",
+        "text": "Independent labels, human draft ratings and browser review remain pending.",
         "font": 22,
         "color": "243348",
         "fill": null,
@@ -3415,7 +3745,7 @@
         "y": 4.41,
         "w": 11.2,
         "h": 0.78,
-        "text": "Live functional evidence is separate from population-quality claims.",
+        "text": "Latest features use mocked regression; historic live evidence is separate.",
         "font": 22,
         "color": "243348",
         "fill": null,
@@ -3446,7 +3776,7 @@
         "y": 5.29,
         "w": 11.2,
         "h": 0.78,
-        "text": "Public hosting hardening and real messaging remain separate extensions.",
+        "text": "Public hosting and real messaging remain future extensions.",
         "font": 22,
         "color": "243348",
         "fill": null,
@@ -3468,7 +3798,7 @@
         "y": 7.03,
         "w": 0.8,
         "h": 0.25,
-        "text": "18 / 20",
+        "text": "20 / 22",
         "font": 10,
         "color": "526175",
         "fill": null,
@@ -3477,7 +3807,7 @@
     ]
   },
   {
-    "slide": 19,
+    "slide": 21,
     "background": "142D4E",
     "shapes": [
       {
@@ -3560,7 +3890,7 @@
         "y": 7.03,
         "w": 0.8,
         "h": 0.25,
-        "text": "19 / 20",
+        "text": "21 / 22",
         "font": 10,
         "color": "C4D2E5",
         "fill": null,
@@ -3569,7 +3899,7 @@
     ]
   },
   {
-    "slide": 20,
+    "slide": 22,
     "background": "FFFFFF",
     "shapes": [
       {
@@ -3684,6 +4014,28 @@
       },
       {
         "x": 0.65,
+        "y": 6.07,
+        "w": 12,
+        "h": 0.42,
+        "text": "Hunter \u2014 Discover, Domain Search and API credit rules",
+        "font": 22,
+        "color": "142D4E",
+        "fill": null,
+        "bold": false
+      },
+      {
+        "x": 0.65,
+        "y": 6.52,
+        "w": 12,
+        "h": 0.3,
+        "text": "hunter.io/api-documentation/v2",
+        "font": 15,
+        "color": "526175",
+        "fill": null,
+        "bold": false
+      },
+      {
+        "x": 0.65,
         "y": 7.03,
         "w": 10,
         "h": 0.22,
@@ -3698,7 +4050,7 @@
         "y": 7.03,
         "w": 0.8,
         "h": 0.25,
-        "text": "20 / 20",
+        "text": "22 / 22",
         "font": 10,
         "color": "526175",
         "fill": null,

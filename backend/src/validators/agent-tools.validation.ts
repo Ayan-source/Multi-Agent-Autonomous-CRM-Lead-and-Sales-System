@@ -17,8 +17,9 @@ export function agentToolInput(name: AgentToolName, value: unknown): AgentToolAr
     result[key] = body[key];
   }
   if (allowed[name].includes("limit")) {
-    const limit = body.limit ?? 3;
-    if (typeof limit !== "number" || !Number.isInteger(limit) || limit < 1 || limit > 3) throw new InputError({ limit: "Use a limit from 1 to 3." });
+    const maximum = name === "searchCompanies" ? 100 : name === "findBusinessContacts" ? 10 : 3;
+    const limit = body.limit ?? maximum;
+    if (typeof limit !== "number" || !Number.isInteger(limit) || limit < 1 || limit > maximum) throw new InputError({ limit: `Use a limit from 1 to ${maximum}.` });
     result.limit = limit;
   }
   if (name === "retrieveKnowledge") {
@@ -50,7 +51,7 @@ export function agentToolOutput(name: AgentToolName, value: unknown): Record<str
   const body = objectBody(value);
   const uuid = (key: string) => { if (typeof body[key] !== "string" || !isUuid(body[key])) throw new InputError({ tool: "Invalid tool reference." }); return body[key]; };
   const source = () => { if (!["live", "cached", "saved"].includes(String(body.source))) throw new InputError({ tool: "Invalid tool provenance." }); return body.source; };
-  const list = (key: string) => { if (!Array.isArray(body[key]) || body[key].length > 3) throw new InputError({ tool: "Invalid tool result list." }); return body[key] as unknown[]; };
+  const list = (key: string) => { const maximum = key === "companies" ? 100 : key === "contacts" ? 10 : 3; if (!Array.isArray(body[key]) || body[key].length > maximum) throw new InputError({ tool: "Invalid tool result list." }); return body[key] as unknown[]; };
   const sourceUrls = Array.isArray(body.sourceUrls) ? body.sourceUrls.slice(0, 10).filter((item): item is string => typeof item === "string" && item.length <= 1000) : [];
   if (name === "findLeads") {
     const leadIds = list("leadIds"); if (leadIds.some(id => typeof id !== "string" || !isUuid(id)) || new Set(leadIds).size !== leadIds.length) throw new InputError({ tool: "Invalid lead references." });

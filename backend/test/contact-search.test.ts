@@ -4,9 +4,9 @@ import { contactImportInput, contactLookupRequest } from "../src/validators/cont
 import { hunterToolLimits } from "../src/services/hunter-budget.service.ts";
 
 test("contact routes accept bounded requests and derive company/owner from server state", () => {
-  assert.deepEqual(contactLookupRequest({}), { limit: 3, refresh: false });
+  assert.deepEqual(contactLookupRequest({}), { limit: 10, refresh: false });
   assert.deepEqual(contactLookupRequest({ limit: 1, refresh: true }), { limit: 1, refresh: true });
-  for (const input of [{ limit: 4 }, { limit: "1" }, { refresh: "true" }, { domain: "injected.test" }, { ownerId: "injected" }]) assert.throws(() => contactLookupRequest(input));
+  for (const input of [{ limit: 11 }, { limit: "1" }, { refresh: "true" }, { domain: "injected.test" }, { ownerId: "injected" }]) assert.throws(() => contactLookupRequest(input));
   assert.equal(contactImportInput({ email: " ALEX@EXAMPLE.TEST " }), "alex@example.test");
   for (const input of [{}, { email: "bad" }, { email: "alex@example.test", confidence: 100 }, { email: "alex@example.test", ownerId: "injected" }]) assert.throws(() => contactImportInput(input));
 });

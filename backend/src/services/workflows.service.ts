@@ -26,8 +26,8 @@ export function createWorkflowsService(database: () => PrismaClient = getDatabas
   }
   return {
     detail,
-    async list(ownerId: string, take: number, skip: number) {
-      const rows = await database().workflowRun.findMany({ where: { ownerId }, orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: take + 1, skip,
+    async list(ownerId: string, take: number, skip: number, filter: "all" | "active" = "all") {
+      const rows = await database().workflowRun.findMany({ where: { ownerId, ...(filter === "active" ? { status: { in: ["queued", "running"] } } : {}) }, orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: take + 1, skip,
         select: { id: true, profileId: true, status: true, state: true, createdAt: true, updatedAt: true } });
       return { runs: rows.slice(0, take).map(row => ({ ...row, state: validateWorkflowState(row.state) })), nextOffset: rows.length > take ? skip + take : null };
     },
@@ -35,18 +35,20 @@ export function createWorkflowsService(database: () => PrismaClient = getDatabas
       const input = workflowStartInput(value); const requestHash = createHash("sha256").update(JSON.stringify(input)).digest("hex");
       const existing = await database().workflowRun.findFirst({ where: { id: input.requestId, ownerId }, include: { events: { where: { eventKey: "created" } } } });
       if (existing) {
-        const {includeHunterContact:_includeHunter,...previousInput}=input;
+        const {contactCompanyLimit:_companyLimit,...beforeCompanyLimit}=input;
+        const {includeHunterContact:_includeHunter,...previousInput}=beforeCompanyLimit;
         const {autonomous:_mode,targetLeadCount:_goal,...legacyInput}=previousInput;
         const legacyHash=createHash("sha256").update(JSON.stringify(legacyInput)).digest("hex");
         const savedHash=(existing.events[0]?.details as { requestHash?: string })?.requestHash;
         const compatibleLegacyRetry=!input.autonomous&&input.targetLeadCount===3&&!existing.autonomous&&existing.targetLeadCount===3&&savedHash===legacyHash;
         const compatiblePreviousRetry=!input.includeHunterContact&&!existing.includeHunterContact&&savedHash===createHash("sha256").update(JSON.stringify(previousInput)).digest("hex");
-        if(savedHash!==requestHash&&!(compatibleLegacyRetry&&!input.includeHunterContact)&&!compatiblePreviousRetry)throw new WorkflowConflictError("Use a new request ID for a different workflow.");
+        const compatibleCompanyLimitRetry=input.contactCompanyLimit===1&&validateWorkflowState(existing.state).contactCompanyLimit===1&&savedHash===createHash("sha256").update(JSON.stringify(beforeCompanyLimit)).digest("hex");
+        if(savedHash!==requestHash&&!compatibleCompanyLimitRetry&&!(input.contactCompanyLimit===1&&((compatibleLegacyRetry&&!input.includeHunterContact)||compatiblePreviousRetry)))throw new WorkflowConflictError("Use a new request ID for a different workflow.");
         return detail(ownerId, existing.id);
       }
       const services = createWorkflowNodeServices(database);
       const selected = await services.selectedIcp(ownerId, input.profileId, input.icpId);
-      const state = applyWorkflowUpdate(initialWorkflowState(ownerId, input.profileId, input.requestId), { icpId: selected });
+      const state = applyWorkflowUpdate(initialWorkflowState(ownerId, input.profileId, input.requestId, input.contactCompanyLimit), { icpId: selected });
       // Serialize starts for one user, so concurrent tabs cannot bypass the two-active-run cap.
       try {
         await database().$transaction(async tx => {

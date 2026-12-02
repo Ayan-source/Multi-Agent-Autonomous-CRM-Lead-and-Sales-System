@@ -8,6 +8,7 @@ import { CompanySearchNotFoundError } from "./company-search.service.ts";
 import type { SearchDatabase, SearchBudgetLimits } from "./discovery-budget.service.ts";
 import { hunterToolBudget, hunterToolLimits, inTransaction, reserveHunterTool } from "./hunter-budget.service.ts";
 import { isSuppressed } from "./suppression.service.ts";
+import { validateWorkflowState } from "./ai/workflow-state.ts";
 
 export interface ContactSearchOptions { now?: () => Date; limits?: SearchBudgetLimits }
 const missing = () => new CompanySearchNotFoundError("Saved company or contact search not found.");
@@ -92,11 +93,11 @@ export function createContactSearchService(database: () => SearchDatabase = getD
         if (actor === "agent" && await isSuppressed(tx, ownerId, email)) return null;
         if (campaignRunId) {
           await tx.user.update({where:{id:ownerId},data:{updatedAt:new Date()}});
-          const run=await tx.workflowRun.findFirst({where:{id:campaignRunId,ownerId,autonomous:true},select:{targetLeadCount:true,includeHunterContact:true}});
+          const run=await tx.workflowRun.findFirst({where:{id:campaignRunId,ownerId,autonomous:true},select:{state:true}});
           if(!run)throw missing();
           const existing=await tx.lead.findUnique({where:{ownerId_email:{ownerId,email}},select:{id:true,email:true}});
           if(existing)return existing;
-          if(await tx.lead.count({where:{ownerId,sourceEvidence:{path:["campaignRunId"],equals:campaignRunId}}})>=(run.includeHunterContact?1:run.targetLeadCount))return null;
+          if(await tx.lead.count({where:{ownerId,sourceEvidence:{path:["campaignRunId"],equals:campaignRunId}}})>=validateWorkflowState(run.state).contactCompanyLimit*10)return null;
         }
         const company = await tx.company.upsert({ where: { domain: row.domain }, update: {}, create: {
           domain: row.domain, name: prospect.name, provider: "hunter", sourceEvidence: { endpoint: "domain-search" }, retrievedAt: row.retrievedAt,

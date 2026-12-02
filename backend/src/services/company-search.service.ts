@@ -5,12 +5,11 @@ import { getHunterClient, savedDiscovery, type HunterClient } from "../integrati
 import { companySearchInput, type CompanySearchCriteria } from "../validators/company-search.validation.ts";
 import { InputError, isUuid } from "../validators/crm.validation.ts";
 import { parseIcp } from "./ai/icp.ts";
-import { discoveryBudget, reserveDiscovery, searchBudgetLimits, type SearchBudgetLimits } from "./discovery-budget.service.ts";
 
 export class CompanySearchNotFoundError extends Error {}
 const missing = () => new CompanySearchNotFoundError("Company search or business profile not found.");
 type Context = { profileId: string | null; icpId: string | null };
-export interface CompanySearchOptions { now?: () => Date; limits?: SearchBudgetLimits }
+export interface CompanySearchOptions { now?: () => Date }
 export function normalizedSearch(criteria: CompanySearchCriteria) {
   return {
     ...(criteria.query ? { query: criteria.query.replace(/\s+/g, " ").trim() } : {}),
@@ -28,7 +27,6 @@ export function createCompanySearchService(
   options: CompanySearchOptions = {},
 ) {
   const now = options.now ?? (() => new Date());
-  const limits = options.limits ?? searchBudgetLimits();
   const pending = new Map<string, Promise<Awaited<ReturnType<typeof runSearch>>>>();
 
   async function response(row: CompanySearch, source: "live" | "cached" | "saved", limit = row.requestLimit ?? 3) {
@@ -44,7 +42,9 @@ export function createCompanySearchService(
   async function runSearch(ownerId: string, criteria: CompanySearchCriteria, limit: number, context: Context, hash: string) {
     // Resolve configuration before reserving quota. Cache reads do not need a key.
     const provider = client();
-    const reservation = await reserveDiscovery(database(), ownerId, now(), limits);
+    // Discover is free: record attempts for diagnostics without paid-style quotas.
+    // Provider rate/concurrency limits still apply in the Hunter client.
+    const reservation = await database().discoveryUsage.create({ data: { ownerId, status: "reserved", createdAt: now() }, select: { id: true } });
     try {
       const result = await provider.searchCompanies(criteria, limit);
       const expiresAt = new Date(now().getTime() + (result.companies.length ? 24 : 1) * 60 * 60 * 1000);
@@ -113,15 +113,30 @@ export function createCompanySearchService(
       const result = savedDiscovery(row.evidence);
       const company = result.companies.find(item => item.domain === domain);
       if (!company) throw new InputError({ domain: "Choose a company from this saved search." });
-      return database().prospect.upsert({ where: { ownerId_domain: { ownerId, domain } }, update: {}, create: {
+      return database().prospect.upsert({ where: { ownerId_domain: { ownerId, domain } }, update: {
+        sourceSearchId: row.id, retrievedAt: new Date(result.retrievedAt),
+        ...(company.name ? { name: company.name } : {}),
+        sourceEvidence: { ...company.sourceEvidence, savedBy: actor },
+      }, create: {
         ownerId, domain, name: company.name, provider: "hunter", sourceSearchId: row.id,
         sourceEvidence: { ...company.sourceEvidence, savedBy: actor }, retrievedAt: new Date(result.retrievedAt),
       } });
+    },
+    async saveAllReviewed(ownerId: string, searchId: string) {
+      const row = isUuid(searchId) ? await database().companySearch.findFirst({ where: { id: searchId, ownerId } }) : null;
+      if (!row) throw missing();
+      const result = savedDiscovery(row.evidence);
+      const inserted = result.companies.length ? await database().prospect.createMany({ skipDuplicates: true, data: result.companies.map(company => ({
+        ownerId, domain: company.domain, name: company.name, provider: "hunter", sourceSearchId: row.id,
+        sourceEvidence: { ...company.sourceEvidence, savedBy: "user" }, retrievedAt: new Date(result.retrievedAt),
+      })) }) : { count: 0 };
+      const companies = await database().prospect.findMany({ where: { ownerId, domain: { in: result.companies.map(company => company.domain) } }, select: { id: true, domain: true } });
+      return { savedCount: inserted.count, alreadySavedCount: result.companies.length - inserted.count, companies };
     },
     async listProspects(ownerId: string, take: number, skip: number) {
       const rows = await database().prospect.findMany({ where: { ownerId }, take: take + 1, skip, orderBy: [{ reviewedAt: "desc" }, { id: "desc" }] });
       return { companies: rows.slice(0, take), nextOffset: rows.length > take ? skip + take : null };
     },
-    budget: (ownerId: string) => discoveryBudget(database(), ownerId, now(), limits),
+    budget: async (_ownerId: string) => ({ free: true, maximumCompanies: 100 }),
   };
 }

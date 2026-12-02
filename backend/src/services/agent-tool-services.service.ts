@@ -10,6 +10,8 @@ import { CompanySearchNotFoundError } from "./company-search.service.ts";
 import type { AgentToolServices } from "./ai/agent-tools.ts";
 import { validateWorkflowState, type SalesWorkflowState } from "./ai/workflow-state.ts";
 import { createCampaignCandidatesService } from "./campaign-candidates.service.ts";
+import { SearchBudgetError } from "./discovery-budget.service.ts";
+import { isSuppressed } from "./suppression.service.ts";
 
 type ToolServiceOptions = {
   companies?: ReturnType<typeof createCompanySearchService>;
@@ -52,7 +54,7 @@ export function createAgentToolServices(state: SalesWorkflowState, database: () 
     },
     async searchCompanies(args) {
       await context();
-      const result = await companies.searchForProfile(state.ownerId, state.profileId, Math.min(args.limit!,options.targetLeadCount??3), false);
+      const result = await companies.searchForProfile(state.ownerId, state.profileId, args.limit ?? 100, false);
       const saved = [];
       for (const company of result.companies) {
         const prospectId = options.automaticSaving ? (await companies.saveReviewed(state.ownerId,result.id,company.domain,"agent")).id : company.prospectId;
@@ -63,13 +65,28 @@ export function createAgentToolServices(state: SalesWorkflowState, database: () 
     },
     async findBusinessContacts(args) {
       await context();
-      const result = await contacts.lookup(state.ownerId, args.prospectId!, Math.min(args.limit!,options.targetLeadCount??3), false);
+      {
+        // The durable tool reservation already exists. Count it as this attempt,
+        // including a cache read, so a model cannot exceed the user's domain cap.
+        const attempts = await database().workflowEvent.findMany({ where: { runId: state.runId, kind: "tool", eventKey: { endsWith: ":started" }, details: { path: ["tool"], equals: "findBusinessContacts" } }, select: { details: true } });
+        if (attempts.length > state.contactCompanyLimit) throw new SearchBudgetError("The campaign company-lookup budget is exhausted.");
+        const sameCompany = attempts.filter(row => (row.details as { arguments?: { prospectId?: string } }).arguments?.prospectId === args.prospectId);
+        if (sameCompany.length > 1) throw new SearchBudgetError("This company was already looked up in this campaign.");
+      }
+      const result = await contacts.lookup(state.ownerId, args.prospectId!, args.limit ?? 10, false);
       const saved = [];
-      const count = options.targetLeadCount ?? 3;
+      const count = state.contactCompanyLimit * 10;
       const alreadySaved = options.automaticSaving ? await database().lead.count({where:{ownerId:state.ownerId,sourceEvidence:{path:["campaignRunId"],equals:state.runId}}}) : 0;
       let remaining = Math.max(0,count-alreadySaved);
       for (const contact of result.contacts) {
         let leadId=contact.leadId;
+        if (options.automaticSaving) {
+          if (await isSuppressed(database(), state.ownerId, contact.email)) continue;
+          if (leadId) {
+            const existing = await database().lead.findFirst({ where: { id: leadId, ownerId: state.ownerId }, select: { stage: true, activities: { where: { type: "simulated_contact" }, take: 1, select: { id: true } } } });
+            if (!existing || existing.stage !== "new" || existing.activities.length) continue;
+          }
+        }
         if (options.automaticSaving && !leadId && remaining>0) {
           const savedLead=await contacts.importReviewed(state.ownerId,result.id,contact.email,"agent",state.runId);leadId=savedLead?.id??null;
           if(savedLead)remaining--;

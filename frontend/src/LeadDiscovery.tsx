@@ -4,7 +4,7 @@ import { useAuth } from "./Auth";
 import { api, ApiError } from "./api/client";
 
 type Lead = { id: string; email: string; contactName: string | null; jobTitle: string | null; provider: string; company: { name: string | null; domain: string } | null };
-type SearchRun = { id: string; status: string; errorCode: string | null; state: { stage: string; leadIds: string[] }; events: { details: Record<string, unknown> }[] };
+type SearchRun = { id: string; status: string; errorCode: string | null; state: { stage: string; leadIds: string[]; contactCompanyLimit?: number }; events: { details: Record<string, unknown> }[] };
 const button = "rounded-md bg-brand px-4 py-2 text-sm text-on-brand disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 
 export function LeadResults({ leads }: { leads: Lead[] }) {
@@ -49,6 +49,7 @@ export function LeadFinder({ profileId, icpId }: { profileId: string; icpId: str
   const [runId, setRunId] = useState(() => { try { return typeof sessionStorage === "undefined" ? "" : sessionStorage.getItem(storageKey) ?? ""; } catch { return ""; } });
   const [run, setRun] = useState<SearchRun | null>(null);
   const [starting, setStarting] = useState(false);
+  const [contactCompanyLimit, setContactCompanyLimit] = useState(1);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
   const requestId = useRef(crypto.randomUUID());
@@ -69,7 +70,7 @@ export function LeadFinder({ profileId, icpId }: { profileId: string; icpId: str
     if (starting) return;
     setStarting(true); setError("");
     try {
-      const result = await api<{ run: SearchRun }>("/workflows", "POST", { requestId: requestId.current, profileId, icpId, autonomous: true, targetLeadCount: 3, includeHunterContact: true, allowExternalResearch: true, prepareOutreach: false });
+      const result = await api<{ run: SearchRun }>("/workflows", "POST", { requestId: requestId.current, profileId, icpId, autonomous: true, contactCompanyLimit, targetLeadCount: 3, includeHunterContact: true, allowExternalResearch: true, prepareOutreach: false });
       setRun(result.run); setRunId(result.run.id); requestId.current = crypto.randomUUID();
       try { sessionStorage.setItem(storageKey, result.run.id); } catch { /* Search still works without browser storage. */ }
       setAttempt(value => value + 1);
@@ -79,10 +80,11 @@ export function LeadFinder({ profileId, icpId }: { profileId: string; icpId: str
   const active = starting || (!!runId && !run && !error) || !!run && ["queued", "running"].includes(run.status);
   const summary = run?.events.map(event => event.details.summary).filter((value): value is string => typeof value === "string").at(-1);
   return <section className="my-6 rounded-lg border border-line bg-paper p-5" aria-label="Find leads with your agent">
-    <div className="flex flex-wrap items-center justify-between gap-4"><div><h3 className="font-medium">Find leads</h3><p className="mt-2 text-sm text-muted">Up to 2 suitable saved leads + 1 Hunter contact. The agent saves the results here and in Leads.</p></div><button className={button} disabled={active} onClick={() => void find()}>{starting || run?.status === "queued" || run?.status === "running" ? "Finding leads..." : "Find leads"}</button></div>
-    <p className="mt-3 text-xs leading-5 text-muted">Hunter lookup limit: 1 contact from up to 1 company. This may use one company search and one contact lookup; cached results avoid live calls. Duplicates or unavailable results can reduce the batch. Opening this page starts no search.</p>
+    <div className="flex flex-wrap items-center justify-between gap-4"><div><h3 className="font-medium">Find leads</h3><p className="mt-2 text-sm text-muted">Reuse suitable saved leads, discover companies and save returned contacts automatically. Up to 3 contacts are selected for this run; all imported contacts remain in Leads.</p></div><button className={button} disabled={active} onClick={() => void find()}>{starting || run?.status === "queued" || run?.status === "running" ? "Finding leads..." : "Find leads"}</button></div>
+    <label className="mt-4 block text-sm">Maximum company contact lookups for the next search<select className="ml-3 rounded-md border border-line bg-canvas p-2" disabled={active} value={contactCompanyLimit} onChange={event => { setContactCompanyLimit(Number(event.target.value)); requestId.current = crypto.randomUUID(); }}>{[1,2,3,4,5].map(value => <option key={value} value={value}>{value}</option>)}</select></label>
+    <p className="mt-3 text-xs leading-5 text-muted">Free discovery: up to 100 companies. The agent prioritizes using available evidence, then requests up to 10 contacts per selected company. At most {contactCompanyLimit} company lookups, subject to separate contact allowances; this is a ceiling, not a promise to use them all. Cached lookups also count toward this run's ceiling. Returned results and Hunter billing may vary. No company operating status is verified by name/domain alone. Opening this page starts no search.</p>
     {error && <p role="alert" className="mt-4 text-sm text-danger">{error} {runId && <button className="underline" onClick={() => setAttempt(value => value + 1)}>Reload search</button>}</p>}
-    {run && <><p role="status" className="mt-4 text-sm">{run.status === "failed" ? `Search stopped (${run.errorCode ?? "workflow_failed"}). Saved leads remain available.` : run.state.stage === "fit_review" ? "Leads are saved below. Review uncertain fit before using them for outreach." : run.status === "completed" ? "Search finished. Saved results are listed below." : "The agent is checking saved leads and researching contacts..."}</p>{summary && <p className="mt-2 text-sm text-muted">{summary}</p>}<CampaignLeads run={run} /><div className="mt-4 flex flex-wrap gap-4 text-sm"><Link to="/leads" className="text-brand underline">All saved leads</Link>{run.state.stage === "fit_review" && <Link to="/reviews" className="text-brand underline">Review uncertain fit</Link>}<Link to={`/workflows/${run.id}`} className="text-brand underline">Agent activity</Link></div></>}
+    {run && <><p role="status" className="mt-4 text-sm">{run.status === "failed" ? `Search stopped (${run.errorCode ?? "workflow_failed"}). Saved leads remain available.` : run.state.stage === "fit_review" ? "Leads are saved below. Review uncertain fit before using them for outreach." : run.status === "completed" ? "Search finished. Saved results are listed below." : "The agent is checking saved leads and researching contacts..."}</p><p className="mt-2 text-xs text-muted">Saved company-lookup ceiling for this search: {run.state.contactCompanyLimit ?? 1}.</p>{summary && <p className="mt-2 text-sm text-muted">{summary}</p>}<CampaignLeads run={run} /><div className="mt-4 flex flex-wrap gap-4 text-sm"><Link to="/leads" className="text-brand underline">All saved leads</Link>{run.state.stage === "fit_review" && <Link to="/reviews" className="text-brand underline">Review uncertain fit</Link>}<Link to={`/workflows/${run.id}`} className="text-brand underline">Agent activity</Link></div></>}
   </section>;
 }
 

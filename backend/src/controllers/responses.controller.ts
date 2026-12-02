@@ -2,9 +2,12 @@ import type { RequestHandler } from "express";
 import type { PrismaClient } from "../generated/prisma/client.ts";
 import type { TextModel } from "../services/ai/model.ts";
 import { createResponsesService } from "../services/responses.service.ts";
-import { InputError, pagination } from "../validators/crm.validation.ts";
-export function createResponsesController(database?: () => PrismaClient, model?: TextModel) {
-  const service = createResponsesService(database, model);
+import { InputError, pagination, objectBody } from "../validators/crm.validation.ts";
+import type { KnowledgeEmbeddings } from "../services/ai/embeddings.ts";
+import { createResponseDraftsService } from "../services/response-drafts.service.ts";
+export function createResponsesController(database?: () => PrismaClient, model?: TextModel, embeddings?: () => KnowledgeEmbeddings) {
+  const responseDrafts = createResponseDraftsService(database, model, embeddings);
+  const service = createResponsesService(database, model, responseDrafts.prepare);
   const submit: RequestHandler = async (req, res) => { res.status(201).json({ response: await service.submit(res.locals.user.id, String(req.params.leadId), req.body), simulated: true }); };
   const list: RequestHandler = async (req, res) => {
     if (Object.keys(req.query).some(key => !["limit", "offset"].includes(key))) throw new InputError({ query: "Only limit and offset are supported." });
@@ -17,5 +20,11 @@ export function createResponsesController(database?: () => PrismaClient, model?:
     const { take, skip } = pagination(req.query); res.json(await service.reviews(res.locals.user.id, take, skip, status));
   };
   const decide: RequestHandler = async (req, res) => { res.json({ review: await service.decide(res.locals.user.id, String(req.params.reviewId), req.body) }); };
-  return { submit, list, reviews, decide };
+  const prepare: RequestHandler = async (req, res) => {
+    if (Object.keys(objectBody(req.body ?? {})).length) throw new InputError({ body: "Preparation uses only the saved reply." });
+    const draft = await responseDrafts.prepare(res.locals.user.id, String(req.params.responseId));
+    if (!draft) { res.status(404).json({ error: { code: "NOT_FOUND", message: "Eligible manual product reply not found." } }); return; }
+    res.json({ draft });
+  };
+  return { submit, list, reviews, decide, prepare };
 }

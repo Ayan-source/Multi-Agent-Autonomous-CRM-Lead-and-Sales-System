@@ -3,8 +3,9 @@ import { createKnowledgeDocumentsService } from "./knowledge-documents.service.t
 import { createKnowledgeIndexService } from "./knowledge-index.service.ts";
 import { knowledgeDocumentInput } from "../validators/knowledge.validation.ts";
 import type { KnowledgeEmbeddings } from "./ai/embeddings.ts";
+import { getDatabase } from "../database.ts";
 /** The source is the user's actual description/notes, never fabricated product facts. */
-export function createCampaignKnowledgeService(database: () => PrismaClient, embeddings?: () => KnowledgeEmbeddings) {
+export function createCampaignKnowledgeService(database: () => PrismaClient = getDatabase, embeddings?: () => KnowledgeEmbeddings) {
     return {
         async prepare(ownerId: string, profileId: string) {
             const profile = await database().businessProfile.findFirstOrThrow({ where: { id: profileId, ownerId } });

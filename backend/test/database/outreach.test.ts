@@ -93,7 +93,8 @@ test("outreach drafts enforce owner/fit/source gates, idempotency, review and op
     assert.equal((await (await request(`/outreach-drafts/${draft.id}`)).json()).draft.stale, true);
     assert.equal((await request(simulationPath, "POST", {})).status, 409);
     const held = (await (await request(path, "POST", { ...input, requestId: randomUUID() })).json()).draft;
-    assert.equal(held.status, "held"); assert.equal(calls, 1); // Unprepared newest source must not use an older one.
+    assert.equal(held.status, "held"); assert.equal(calls, 2); // Auto-prepared newest source must reject the model's stale citation.
+    assert.ok(await database.knowledgeEmbedding.count({ where: { chunk: { documentId: newer.id } } }));
     await index.ingest(owner.id, newer.id); chunkId = newer.chunks[0].id; badClaim = true;
     const unsupported = (await (await request(path, "POST", { ...input, requestId: randomUUID() })).json()).draft;
     assert.equal(unsupported.status, "held"); assert.doesNotMatch(unsupported.body, /million/);

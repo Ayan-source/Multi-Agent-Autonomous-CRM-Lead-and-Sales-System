@@ -20,7 +20,7 @@ function ContactPanel({ company }: { company: Company }) {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [saving, setSaving] = useState<string | null>(null);
-  const [limit, setLimit] = useState(3);
+  const [limit, setLimit] = useState(10);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
@@ -57,7 +57,7 @@ function ContactPanel({ company }: { company: Company }) {
     <p className="mt-2 text-sm text-muted">Review each contact before adding it to your leads. Nothing is imported automatically. Opening this page only reads saved data.</p>
     <ToolAllowance budget={budget} />
     <div className="my-5 flex flex-wrap items-end gap-3">
-      <label className="text-sm">Maximum contacts<select className="ml-3 rounded-md border border-line bg-canvas p-2" value={limit} disabled={busy || !!saving} onChange={event => setLimit(Number(event.target.value))}>{[1, 2, 3].map(value => <option key={value}>{value}</option>)}</select></label>
+      <label className="text-sm">Maximum contacts<select className="ml-3 rounded-md border border-line bg-canvas p-2" value={limit} disabled={busy || !!saving} onChange={event => setLimit(Number(event.target.value))}>{[1, 3, 5, 10].map(value => <option key={value}>{value}</option>)}</select></label>
       <button className={button} disabled={loading || busy || !!saving} onClick={() => void lookup(false)}>{busy ? "Looking up..." : "Find contacts"}</button>
       <button className={secondary} disabled={loading || busy || !!saving || toolExhausted(budget)} onClick={() => void lookup(true)}>Refresh from Hunter</button>
     </div>

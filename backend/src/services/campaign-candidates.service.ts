@@ -46,11 +46,12 @@ export function createCampaignCandidatesService(database: () => PrismaClient) {
             const blocked = await database().suppression.findMany({ where: { ownerId, emailHash: { in: hashes } }, select: { emailHash: true } });
             const ranked = rankCampaignCandidates(leads.slice(0, 200), targets, new Set(blocked.map(row => row.emailHash)));
             const importedIds=new Set(leads.filter(lead=>runId&&lead.sourceEvidence&&typeof lead.sourceEvidence==="object"&&!Array.isArray(lead.sourceEvidence)&&lead.sourceEvidence.campaignRunId===runId).map(lead=>lead.id));
-            const imported=ranked.filter(lead=>importedIds.has(lead.leadId)&&!lead.stale).slice(0,includeHunterContact?1:limit);
+            const imported=ranked.filter(lead=>importedIds.has(lead.leadId)&&!lead.stale).slice(0,limit);
+            const reused = ranked.filter(lead=>!importedIds.has(lead.leadId)&&!lead.stale).slice(0,Math.max(0,limit-1));
             const selected = includeHunterContact
-              ? [...imported,...ranked.filter(lead=>!importedIds.has(lead.leadId)&&!lead.stale).slice(0,limit-1)]
+              ? [...imported.slice(0,limit-reused.length),...reused]
               : ranked.slice(0, limit);
-            return { icp: targets, businessDescription: icp.profile.description.slice(0, 1800), selected, readyCount: selected.filter(row => row.ready).length, scanned: Math.min(leads.length, 200), scanLimitReached: leads.length > 200 };
+            return { importedLeadIds: [...importedIds], icp: targets, businessDescription: icp.profile.description.slice(0, 1800), selected, readyCount: selected.filter(row => row.ready).length, scanned: Math.min(leads.length, 200), scanLimitReached: leads.length > 200 };
         },
     };
 }

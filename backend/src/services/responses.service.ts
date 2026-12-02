@@ -5,12 +5,13 @@ import { isUuid } from "../validators/crm.validation.ts";
 import { responseInput, followUpDecisionInput } from "../validators/responses.validation.ts";
 import { CompanySearchNotFoundError } from "./company-search.service.ts";
 import { OutreachConflictError } from "./outreach-drafts.service.ts";
-import { classifyReply, suggestReply } from "./ai/reply-classification.ts";
+import { classifyReply, suggestReply, canResolveReply } from "./ai/reply-classification.ts";
 import type { TextModel } from "./ai/model.ts";
-import { suppressionHash } from "./suppression.service.ts";
+import { suppressionHash, isSuppressed } from "./suppression.service.ts";
 import { persistResponseOutcome } from "./crm-update.service.ts";
+import { WORKFLOW_LIMITS } from "./ai/workflow-state.ts";
 
-export function createResponsesService(database: () => PrismaClient = getDatabase, model?: TextModel) {
+export function createResponsesService(database: () => PrismaClient = getDatabase, model?: TextModel, prepareProductReply?: (ownerId: string, responseId: string) => Promise<unknown>) {
   const pendingSuggestions = new Set<string>();
   async function lead(ownerId: string, leadId: string) {
     const row = isUuid(leadId) ? await database().lead.findFirst({ where: { id: leadId, ownerId } }) : null;
@@ -19,7 +20,7 @@ export function createResponsesService(database: () => PrismaClient = getDatabas
   return {
     async list(ownerId: string, leadId: string, take: number, skip: number) {
       const owned = await lead(ownerId, leadId);
-      const rows = await database().leadResponse.findMany({ where: { ownerId, leadId }, take: take + 1, skip, orderBy: [{ createdAt: "desc" }, { id: "desc" }], include: { followUpReview: true } });
+      const rows = await database().leadResponse.findMany({ where: { ownerId, leadId }, take: take + 1, skip, orderBy: [{ createdAt: "desc" }, { id: "desc" }], include: { followUpReview: true, followUpDrafts: { where: { ownerId }, select: { id: true, status: true } } } });
       const contacts = await database().activity.findMany({ where: { leadId, lead: { ownerId }, type: "simulated_contact" }, take: 100, orderBy: [{ createdAt: "desc" }, { id: "desc" }], select: { id: true, createdAt: true, details: true } });
       const suppressed = Boolean(await database().suppression.findUnique({ where: { ownerId_emailHash: { ownerId, emailHash: suppressionHash(owned.email) } }, select: { id: true } }));
       return { responses: rows.slice(0, take), nextOffset: rows.length > take ? skip + take : null, simulatedContacts: contacts, suppressed, stage: owned.stage };
@@ -48,16 +49,45 @@ export function createResponsesService(database: () => PrismaClient = getDatabas
         const retry = await database().leadResponse.findUniqueOrThrow({ where: { ownerId_requestId: { ownerId, requestId: input.requestId } } });
         if (retry.inputHash !== inputHash) throw new OutreachConflictError("This reply request ID is already used."); return retry;
       }
-      // Save ambiguous text/review first. Optional model advice cannot approve outreach or undo suppression.
-      if (response.classification === "review_needed" && !pendingSuggestions.has(ownerId) && pendingSuggestions.size < 2) {
+      // Reserve the reply/review first: retries cannot repeat a model request. A
+      // clear validated model intent may resolve this review, never a draft approval.
+      if (response.classification === "review_needed" && !await isSuppressed(database(), ownerId, owned.email) && !pendingSuggestions.has(ownerId) && pendingSuggestions.size < 2) {
         pendingSuggestions.add(ownerId);
         try {
-          const suggestion = await suggestReply(input.text, model);
-          if (suggestion) await database().leadResponse.updateMany({ where: { id: response.id, ownerId, classification: "review_needed", followUpReview: { status: "pending" } },
-            data: { suggestedClassification: suggestion.classification, evidence: suggestion.evidence, modelVersion: suggestion.modelVersion } });
+          let permitted = Boolean(model);
+          if (permitted && response.sourceRunId) {
+            permitted = await database().$transaction(async tx => {
+              const run = await tx.workflowRun.findFirst({ where: { id: response.sourceRunId!, ownerId } });
+              if (!run) return false;
+              await tx.workflowRun.update({ where: { id: run.id }, data: { updatedAt: run.updatedAt } });
+              const attempts = await tx.workflowEvent.count({ where: { runId: run.id, kind: "model", eventKey: { endsWith: ":started" } } });
+              const draftCalls = (await tx.outreachDraft.aggregate({ where: { sourceRunId: run.id, ownerId }, _sum: { modelCalls: true } }))._sum.modelCalls ?? 0;
+              if (attempts + draftCalls >= WORKFLOW_LIMITS.modelCalls) return false;
+              await tx.workflowEvent.create({ data: { runId: run.id, eventKey: `reply-model:${response.id}:started`, kind: "model", details: { responseId: response.id, purpose: "reply_classification", status: "started" } } });
+              return true;
+            });
+          }
+          const suggestion = permitted ? await suggestReply(input.text, model) : null;
+          if (suggestion) await database().$transaction(async tx => {
+            const currentLead = await tx.lead.findFirstOrThrow({ where: { id: leadId, ownerId } });
+            await tx.lead.update({ where: { id: leadId }, data: { updatedAt: currentLead.updatedAt } });
+            const latest = await tx.leadResponse.findFirst({ where: { ownerId, leadId }, orderBy: [{ createdAt: "desc" }, { id: "desc" }], select: { id: true } });
+            const automatic = latest?.id === response.id && suppressionHash(currentLead.email) === response.emailHash && canResolveReply(input.text, suggestion);
+            const changed = await tx.leadResponse.updateMany({ where: { id: response.id, ownerId, classification: "review_needed", followUpReview: { status: "pending" } },
+              data: { suggestedClassification: suggestion.classification, evidence: suggestion.evidence, modelVersion: suggestion.modelVersion, ...(automatic ? { classification: suggestion.classification } : {}) } });
+            if (automatic && changed.count) {
+              await tx.followUpReview.update({ where: { responseId: response.id }, data: { status: "approved", reason: "Automatically resolved clear reply intent from validated model evidence; not human review or outreach approval.", decidedAt: new Date() } });
+              await persistResponseOutcome(tx, await tx.leadResponse.findUniqueOrThrow({ where: { id: response.id } }), false, true);
+            }
+          });
         } finally { pendingSuggestions.delete(ownerId); }
       }
-      return database().leadResponse.findUniqueOrThrow({ where: { id: response.id } });
+      const saved = await database().leadResponse.findUniqueOrThrow({ where: { id: response.id } });
+      if (saved.classification === "product_question" && !saved.sourceRunId && prepareProductReply) {
+        try { await prepareProductReply(ownerId, saved.id); }
+        catch { return { ...saved, followUpPreparationError: "Reply saved, but the follow-up draft could not be prepared. Check the current fit, product sources and model configuration." }; }
+      }
+      return saved;
     },
     async reviews(ownerId: string, take: number, skip: number, status: string) {
       const rows = await database().followUpReview.findMany({ where: { ownerId, ...(status === "all" ? {} : { status }) }, take: take + 1, skip, orderBy: [{ createdAt: "desc" }, { id: "desc" }],
@@ -85,7 +115,11 @@ export function createResponsesService(database: () => PrismaClient = getDatabas
           await persistResponseOutcome(tx, response, true);
         }
       });
-      return database().followUpReview.findUniqueOrThrow({ where: { id: reviewId }, include: { response: true } });
+      const result = await database().followUpReview.findUniqueOrThrow({ where: { id: reviewId }, include: { response: true } });
+      if (result.status === "approved" && result.response.classification === "product_question" && !result.response.sourceRunId && prepareProductReply) {
+        try { await prepareProductReply(ownerId, result.responseId); } catch { /* The saved intent decision remains visible; preparation can be explicitly retried. */ }
+      }
+      return result;
     },
   };
 }

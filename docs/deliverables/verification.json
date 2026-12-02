@@ -1,22 +1,22 @@
 {
-  "recordedDate": "2026-12-02",
-  "scope": "Mocked-provider automated regression, plus separately authorized real Groq ICP generation and a provisional offline real-CSV diagnostic; not production certification or a population-quality benchmark.",
+  "recordedDate": "2026-12-03",
+  "scope": "Current implementation regression uses mocked Hunter/Groq and embeddings. The saved 2 December live demo and provisional CSV diagnostic remain separate historical evidence; latest discovery, manual preparation and visible retrieval features have not received a new live-provider/human-quality benchmark.",
   "backend": {
-    "command": "npm test --prefix backend",
-    "passed": 134,
+    "command": "node --test backend/dist/test/*.test.js (after TypeScript compilation)",
+    "passed": 141,
     "failed": 0
   },
   "database": {
-    "command": "npm run test:db --prefix backend",
+    "command": "node --test backend/dist/test/database/*.test.js (isolated test database; migrations previously applied)",
     "status": "passed",
-    "passed": 30,
+    "passed": 32,
     "failed": 0,
     "testProcessTimeoutSeconds": 180
   },
   "fullFlowReporting": {
-    "command": "node --test dist/test/database/outreach.test.js (from backend)",
+    "command": "node --test backend/dist/test/database/manual-knowledge.test.js backend/dist/test/database/outreach.test.js backend/dist/test/database/campaign.test.js",
     "status": "passed",
-    "scope": "Additional dashboard/timeline and opt-out assertions after the complete suite."
+    "scope": "Focused manual/automatic briefing, exact retrieval snapshots, source gates, owner isolation and full engagement regression passed; followed by the full 32-test database suite."
   },
   "frontend": {
     "command": "npm run build --prefix frontend",
@@ -49,18 +49,16 @@
     },
     "crmWrites": 0,
     "providerCalls": 0,
-    "realDatasetMetrics": "pending"
+    "realDatasetMetrics": "Measured separately in docs/evaluation/real-results.json with provisional references; independent confirmation pending."
   },
   "demoSeed": {
     "previewCommand": "npm run demo:seed:preview --prefix backend",
     "previewStatus": "passed",
     "userAccountSeed": "pending user DEMO_OWNER_EMAIL; repeatability tested only in isolated database"
   },
-  "liveHunterCalls": 2,
-  "liveGroqCalls": 7,
-  "githubActions": "Runs #1/#2 failed during backend install on optional ONNX CUDA download (404). CPU-only installer setting added locally; fixed hosted run pending push.",
-  "officeRendering": "Campaign revision reopens with python-docx/python-pptx; actual PDF rasterization checked separately. Desktop Office opening remains a user check.",
-  "deliverablesUserReview": "Earlier rebuilt documents accepted; campaign revision needs user review.",
+  "githubActions": "Hosted push checks previously failed on presentation text overflow. Caption fix verified locally with Windows and portable fonts. Current revision awaits manual push and hosted confirmation.",
+  "officeRendering": "Current DOCX and PPTX reopen with python-docx/python-pptx; package XML/relationship checks pass. All 20 report PDF pages and 22 presentation PDF pages rasterized with Windows.Data.Pdf. Contact sheets and new slides visually reviewed; Windows and portable Bitstream Vera layout checks report no slide text overflow. Native Word/PowerPoint opening remains a user check.",
+  "deliverablesUserReview": "3 December revision (20-page PDF report / 22-slide deck) pending user opening and content review.",
   "campaignAutonomy": {
     "status": "passed with mocked providers and local PostgreSQL",
     "test": "backend/test/database/campaign.test.ts",
@@ -79,16 +77,23 @@
     "liveProviderAcceptance": "pending"
   },
   "combinedDiscovery": {
-    "status": "passed",
+    "status": "passed with mocked providers and isolated PostgreSQL",
     "test": "backend/test/database/combined-discovery.test.ts",
-    "savedLeadSlots": 2,
-    "hunterContactSlots": 1,
-    "maxCompanySearches": 1,
-    "maxContactLookups": 1,
-    "extraVerificationTools": false,
-    "leadsApiVisibility": "passed",
+    "maximumDiscoveryCompanies": 100,
+    "companyLookupRange": [
+      1,
+      5
+    ],
+    "defaultCompanyLookupLimit": 1,
+    "maximumContactsPerDomain": 10,
+    "maximumSelectedWorkflowLeads": 3,
+    "savedContacts": "All eligible returned contacts are saved up to the saved run ceiling; suitable existing leads are reused. The selected workflow batch remains capped separately.",
+    "paidAttemptCaps": "Separate monthly/daily/per-user contact and verification caps; failed live attempts count, fresh cache reads do not.",
+    "discoveryAttemptQuota": "removed; provider/basic request-rate controls remain",
+    "companyCeilingCountsCachedLookups": true,
     "browserReview": "pending",
-    "liveProviderRequests": 0
+    "newLiveProviderVerification": "pending",
+    "providerRequestsDuringAutomatedRegression": 0
   },
   "leadDeletion": {
     "status": "passed",
@@ -206,5 +211,63 @@
     "completedWorkflowVisible": true,
     "browserVisualReview": "pending",
     "providerCalls": 0
+  },
+  "recordedTimezone": "Asia/Karachi",
+  "historicalDemoProviderCounts": {
+    "hunterRequests": 2,
+    "successfulGroqCalls": 7,
+    "scope": "Recorded authorized 2 December demonstration only. Subsequent manual user tests are not included in these historical totals."
+  },
+  "currentRetrievalProof": {
+    "status": "passed with mocked generation/embeddings and actual PostgreSQL",
+    "test": "backend/test/database/manual-knowledge.test.ts",
+    "automaticBusinessBrief": "manual Generate draft and automatic campaign",
+    "extraDocuments": "optional",
+    "snapshot": "profile/ICP references, product description, query, retrieved text, source versions, chunk/document references, similarity and available embedding-model metadata",
+    "display": "Product context used; cited/uncited passages; historical snapshots are not reconstructed",
+    "humanAnswerRatings": "pending",
+    "browserReview": "pending"
+  },
+  "currentResearchDiagnostics": {
+    "status": "passed",
+    "test": "backend/test/campaign-research.test.ts",
+    "behavior": [
+      "inspect saved leads before model selection",
+      "phase-specific allowed discovery/contact tools",
+      "stop before model/provider work when contact allowance is exhausted and no fresh cache exists",
+      "constrain exhausted-allowance reuse to existing cache size",
+      "safe model rate-limit/timeout and invalid-decision summaries"
+    ],
+    "liveProviderRequests": 0
+  },
+  "companyOperatingStatus": {
+    "verified": false,
+    "status": "unknown when no current evidence is supplied",
+    "currentStatusSource": "not connected",
+    "closureDetection": "pending; not claimed as implemented"
+  },
+  "sampleProfiles": {
+    "file": "samplebusiness.md",
+    "count": 7,
+    "countries": [
+      "Pakistan",
+      "United Arab Emirates",
+      "Singapore",
+      "United Kingdom",
+      "United States",
+      "Canada",
+      "Australia"
+    ],
+    "purpose": "Fictional product briefs and test questions/expected outcomes; not a measured answer-quality benchmark."
+  },
+  "documentBuild": {
+    "reportPdfPages": 20,
+    "slides": 22,
+    "officeLibrariesReopened": true,
+    "pdfPagesRendered": 42,
+    "windowsTextOverflow": 0,
+    "portableFallbackTextOverflow": 0,
+    "visualReview": "Full contact sheets and added slides inspected",
+    "nativeDesktopOpening": "pending user review"
   }
 }

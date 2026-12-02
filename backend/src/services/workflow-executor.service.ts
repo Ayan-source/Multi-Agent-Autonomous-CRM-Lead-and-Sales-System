@@ -6,7 +6,7 @@ import { createWorkflowNodeServices } from "./workflow-nodes.service.ts";
 import { createWorkflowHistory } from "./workflow-history.service.ts";
 import { buildSalesGraph } from "./ai/sales-graph.ts";
 import { applyWorkflowUpdate, validateWorkflowState, type SalesWorkflowState, type SalesWorkflowUpdate } from "./ai/workflow-state.ts";
-import { createAgentTools, type AgentToolServices } from "./ai/agent-tools.ts";
+import { createAgentTools, AgentDecisionError, type AgentToolServices } from "./ai/agent-tools.ts";
 import { createAgentToolServices } from "./agent-tool-services.service.ts";
 import { ModelError, type TextModel } from "./ai/model.ts";
 import { createEngagementServices, type EngagementServices } from "./workflow-engagement.service.ts";
@@ -39,6 +39,11 @@ export function createWorkflowExecutor(database: () => PrismaClient, checkpointe
           if (!options.model) throw new ModelError();
           const candidates = await services.findLeads(state.ownerId, state.icpId!, 3);
           state = applyWorkflowUpdate(state, { leadIds: candidates, scores: [], qualificationIds: [], reviewIds: [] });
+          const lookups = await database().workflowEvent.count({ where: { runId: state.runId, kind: "tool", eventKey: { endsWith: ":started" }, details: { path: ["tool"], equals: "findBusinessContacts" } } });
+          if (lookups >= state.contactCompanyLimit) {
+            await history.event(`company-budget:${state.usage.steps}`, "decision", { summary: "The campaign company-lookup budget is complete. Continuing with saved evidence." });
+            return { ...stateUpdate(state), stage: "find_leads" as const };
+          }
           const ownedProspects = await database().prospect.findMany({ where: { ownerId: state.ownerId }, take: 3, orderBy: [{ reviewedAt: "desc" }, { id: "desc" }], select: { id: true, domain: true } });
           const companySearch = await database().companySearch.findFirst({ where: { ownerId: state.ownerId, profileId: state.profileId, icpId: state.icpId }, orderBy: [{ retrievedAt: "desc" }, { id: "desc" }], select: { id: true } });
           const observation = { leadIds: state.leadIds, reviewedCompanies: ownedProspects, savedCompanySearchId: companySearch?.id ?? null,
@@ -88,7 +93,9 @@ export function createWorkflowExecutor(database: () => PrismaClient, checkpointe
         await history.event(`status:${row.resumeVersion}:${status}`, "run", { status, stage: final.stage, errorCode: final.errorCode });
         await database().workflowRun.updateMany({ where: { id: runId, leaseToken }, data: { status, state: asJson(final), errorCode: final.errorCode, leaseToken: null, leaseUntil: null } });
       } catch (error) {
-        const errorCode = error instanceof ModelError ? "model_unavailable" : "workflow_failed";
+        const errorCode = error instanceof ModelError ? error.code : error instanceof AgentDecisionError ? "invalid_agent_decision" : "workflow_failed";
+        const summary = error instanceof ModelError || error instanceof AgentDecisionError ? error.message : "The workflow stopped unexpectedly. Saved results remain available; no automatic provider retry was made.";
+        await history.event(`failure:${row.resumeVersion}`, "run", { status: "failed", errorCode, summary }).catch(() => {});
         await database().workflowRun.updateMany({ where: { id: runId, leaseToken }, data: { status: "failed", errorCode, leaseToken: null, leaseUntil: null } });
       } finally { clearInterval(heartbeat); }
       return true;

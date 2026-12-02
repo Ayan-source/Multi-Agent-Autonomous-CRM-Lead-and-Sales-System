@@ -22,7 +22,7 @@ export function outreachKnowledgeQuestion(description:string,facts:{industry?:st
 }
 export async function checkDraftReply(database:SearchDatabase,row:{responseId:string|null;ownerId:string;leadId:string;sourceRunId:string|null}) {
   if(!row.responseId)return;
-  const reply=await database.leadResponse.findFirst({where:{id:row.responseId,ownerId:row.ownerId,leadId:row.leadId,...(row.sourceRunId?{sourceRunId:row.sourceRunId}:{}),classification:{in:["interested","follow_up_required"]}},include:{followUpReview:true}});
+  const reply=await database.leadResponse.findFirst({where:{id:row.responseId,ownerId:row.ownerId,leadId:row.leadId,...(row.sourceRunId?{sourceRunId:row.sourceRunId}:{}),classification:{in:["interested","follow_up_required","product_question"]}},include:{followUpReview:true}});
   if(!reply||reply.followUpReview?.status==="pending")throw new OutreachConflictError("The saved reply no longer permits this follow-up draft.");
   const latest=await database.leadResponse.findFirst({where:{ownerId:row.ownerId,leadId:row.leadId},orderBy:[{createdAt:"desc"},{id:"desc"}],select:{id:true}});
   if(latest?.id!==reply.id)throw new OutreachConflictError("A newer reply needs review before this follow-up can be used.");
@@ -46,8 +46,8 @@ export async function readyQualification(database: SearchDatabase, ownerId: stri
   if (await isSuppressed(database, ownerId, evaluation.lead.email)) throw new OutreachConflictError("This contact opted out. Outreach is blocked.");
   return { row, evaluation };
 }
-type Retrieval = { retrieveKnowledge(ownerId: string, input: unknown): Promise<{ status: string; passages: KnowledgePassage[] }> };
-export function createOutreachDraftsService(database: () => PrismaClient = getDatabase, model?: TextModel, knowledge: Retrieval = createKnowledgeRetrievalService(database)) {
+type Retrieval = { retrieveKnowledge(ownerId: string, input: unknown): Promise<{ status: string; passages: KnowledgePassage[]; model?: { model: string; dimensions: number } }> };
+export function createOutreachDraftsService(database: () => PrismaClient = getDatabase, model?: TextModel, knowledge: Retrieval = createKnowledgeRetrievalService(database), prepareKnowledge?: (ownerId: string, profileId: string) => Promise<unknown>) {
   async function owned(ownerId: string, draftId: string) {
     const row = isUuid(draftId) ? await database().outreachDraft.findFirst({ where: { id: draftId, ownerId } }) : null;
     if (!row) throw new CompanySearchNotFoundError("Outreach draft not found.");
@@ -65,6 +65,10 @@ export function createOutreachDraftsService(database: () => PrismaClient = getDa
     return { ...row, stale, suppressed, canApprove: !stale && !suppressed && row.status === "pending_review", canSimulate: !stale && !suppressed && row.status === "approved" };
   }
   return {
+    async reviewQueue(ownerId: string, take: number, skip: number) {
+      const rows = await database().outreachDraft.findMany({ where: { ownerId, status: { in: ["pending_review", "held", "failed"] } }, take: take + 1, skip, orderBy: [{ createdAt: "desc" }, { id: "desc" }], include: { lead: { select: { id: true, email: true, contactName: true } } } });
+      return { drafts: await Promise.all(rows.slice(0, take).map(async row => ({ ...await view(row), lead: row.lead }))), nextOffset: rows.length > take ? skip + take : null };
+    },
     async detail(ownerId: string, draftId: string) { return view(await owned(ownerId, draftId)); },
     async list(ownerId: string, leadId: string, take: number, skip: number) {
       if (!isUuid(leadId) || !await database().lead.findFirst({ where: { id: leadId, ownerId }, select: { id: true } })) throw new CompanySearchNotFoundError("Lead not found.");
@@ -80,9 +84,12 @@ export function createOutreachDraftsService(database: () => PrismaClient = getDa
       }
       if (sourceRunId && !await database().workflowRun.findFirst({ where: { id: sourceRunId, ownerId }, select: { id: true } })) throw new CompanySearchNotFoundError("Workflow not found.");
       const { row: qualification, evaluation } = await readyQualification(database(), ownerId, input.qualificationId, leadId);
-      const reply=input.responseId?await database().leadResponse.findFirst({where:{id:input.responseId,ownerId,leadId,...(sourceRunId?{sourceRunId}:{}),classification:{in:["interested","follow_up_required"]}},include:{followUpReview:true}}):null;
+      const reply=input.responseId?await database().leadResponse.findFirst({where:{id:input.responseId,ownerId,leadId,...(sourceRunId?{sourceRunId}:{}),classification:{in:["interested","follow_up_required","product_question"]}},include:{followUpReview:true}}):null;
       if(input.responseId&&(!reply||reply.followUpReview?.status==="pending"))throw new OutreachConflictError("Resolve this reply before preparing a follow-up.");
       if(input.responseId)await checkDraftReply(database(),{responseId:input.responseId,ownerId,leadId,sourceRunId:sourceRunId??null});
+      // Manual drafting needs the same owned business brief and local indexing as
+      // automatic campaigns. Prepare before capturing the draft's source version.
+      if (prepareKnowledge) await prepareKnowledge(ownerId, evaluation.icpRow.profileId);
       const sourceFingerprint = await knowledgeFingerprint(database(), ownerId, evaluation.icpRow.profileId);
       let draft: OutreachDraft;
       try {
@@ -100,9 +107,13 @@ export function createOutreachDraftsService(database: () => PrismaClient = getDa
         }
         throw error;
       }
+      let retrievalEvidence: Record<string, unknown> | undefined;
       try {
-        const retrieved = await knowledge.retrieveKnowledge(ownerId, { profileId: evaluation.icpRow.profileId,
-          question: outreachKnowledgeQuestion(evaluation.icpRow.profile.description,evaluation.facts,reply?.text), limit: 3 });
+        const question = outreachKnowledgeQuestion(evaluation.icpRow.profile.description,evaluation.facts,reply?.text);
+        const retrieved = await knowledge.retrieveKnowledge(ownerId, { profileId: evaluation.icpRow.profileId, question, limit: 3 });
+        retrievalEvidence = { profileId: evaluation.icpRow.profileId, icpId: evaluation.icpRow.id, description: evaluation.icpRow.profile.description,
+          question, status: retrieved.status, embeddingModel: retrieved.model?.model ?? null, dimensions: retrieved.model?.dimensions ?? null,
+          passages: retrieved.passages.map(passage => ({ ...passage })) };
         let generated: Awaited<ReturnType<typeof generateOutreach>>;
         if (!retrieved.passages.length) generated = { status: "held", subject: "Product sources needed", body: "Add and prepare relevant product knowledge before generating this outreach draft.", tone: "professional", grounding: { status: "held", reason: "No relevant prepared source passages.", claims: [], requiresHumanReview: true, version: "extractive-v1" } };
         else {
@@ -115,11 +126,13 @@ export function createOutreachDraftsService(database: () => PrismaClient = getDa
           await checkDraftReply(tx,draft);
           const fresh = await readyQualification(tx, ownerId, qualification.id, leadId);
           if (fresh.evaluation.fingerprint !== evaluation.fingerprint || await knowledgeFingerprint(tx, ownerId, evaluation.icpRow.profileId) !== sourceFingerprint) throw new OutreachConflictError("Lead or product sources changed during generation.");
-          await tx.outreachDraft.update({ where: { id: draft.id }, data: { ...generated, grounding: json(generated.grounding) } });
+          await tx.outreachDraft.update({ where: { id: draft.id }, data: { ...generated, grounding: json({ ...generated.grounding,
+            retrievalEvidence,
+          }) } });
         });
       } catch (error) {
         await database().outreachDraft.update({ where: { id: draft.id }, data: { status: error instanceof InputError ? "held" : "failed", errorCode: error instanceof ModelError ? "model_unavailable" : error instanceof OutreachConflictError ? "inputs_changed_or_suppressed" : error instanceof InputError ? "invalid_model_output" : "generation_failed",
-          subject: "Draft unavailable", body: "Check the saved lead, fit decision and product knowledge before generating a new draft.", grounding: { status: "held", claims: [], requiresHumanReview: true } } });
+          subject: "Draft unavailable", body: "Check the saved lead, fit decision and product knowledge before generating a new draft.", grounding: json({ status: "held", claims: [], requiresHumanReview: true, ...(retrievalEvidence ? { retrievalEvidence } : {}) }) } });
       }
       return view(await owned(ownerId, draft.id));
     },

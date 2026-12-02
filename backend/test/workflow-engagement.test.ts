@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { test } from "node:test";
 import { MemorySaver, Command } from "@langchain/langgraph";
 import { buildSalesGraph } from "../src/services/ai/sales-graph.ts";
-import { initialWorkflowState, applyWorkflowUpdate, type SalesWorkflowUpdate } from "../src/services/ai/workflow-state.ts";
+import { initialWorkflowState, applyWorkflowUpdate, WORKFLOW_LIMITS, type SalesWorkflowUpdate } from "../src/services/ai/workflow-state.ts";
 import { createEngagementNodes, type EngagementServices } from "../src/services/workflow-engagement.service.ts";
 import { REPLY_CLASSES } from "../src/services/ai/reply-classification.ts";
 
@@ -37,7 +37,7 @@ test("rejected or suppressed candidates finish without simulated contact and mod
   f.services.drafts = async () => [{ id: f.draftId, leadId: f.leadId, status: "rejected" }];
   assert.equal((await createEngagementNodes(f.services).simulate(state)).stage, "completed"); assert.equal(f.counts().simulated, 0);
   f.services.eligible = async () => null; assert.equal((await createEngagementNodes(f.services).outreach(state)).stage, "completed");
-  f.services.eligible = async () => ({ leadId: f.leadId }); f.services.modelAttempts = async () => 6;
+  f.services.eligible = async () => ({ leadId: f.leadId }); f.services.modelAttempts = async () => WORKFLOW_LIMITS.modelCalls;
   assert.equal((await createEngagementNodes(f.services).outreach(state)).errorCode, "budget_exceeded"); assert.equal(f.counts().generated, 0);
 });
 test("response branches retain all supported intents and pause unresolved reviews", async () => {

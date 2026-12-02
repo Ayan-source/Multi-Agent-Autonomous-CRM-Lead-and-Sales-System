@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useSearchParams, Link, useNavigate, useParams } from "react-router-dom";
 import { CrmPage } from "./components/CrmPage";
 import { IcpPanel } from "./Icp";
 import { VerificationPanel } from "./Verification";
@@ -29,7 +29,11 @@ export function DeleteLeadButton({leadId,label,deleted}:{leadId:string;label:str
   return <span className="inline-flex flex-col items-start gap-2"><button type="button" className="rounded-md border border-danger px-3 py-2 text-sm text-danger disabled:opacity-50" aria-label={`Delete lead ${label}`} disabled={busy} onClick={()=>void remove()}>{busy?"Deleting...":"Delete lead"}</button>{error&&<span role="alert" className="text-xs text-danger">{error}</span>}</span>;
 }
 export function Leads() {
+  const [searchParams]=useSearchParams();
+  const filter=searchParams.get("filter")??"all";
+  const titles:Record<string,string>={all:"Leads",qualified:"Qualified leads",contacted:"Simulated contacts",replied:"Leads with replies",opportunities:"Open opportunities"};
   const [offset, setOffset] = useState(0);
+  useEffect(()=>setOffset(0),[filter]);
   const [data, setData] = useState<{ leads: Lead[]; nextOffset: number | null } | null>(null);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
@@ -41,14 +45,15 @@ export function Leads() {
   },[]);
   useEffect(() => {
     const controller = new AbortController(); setError("");
-    void api<{ leads: Lead[]; nextOffset: number | null }>(`/leads?limit=20&offset=${offset}`, "GET", undefined, controller.signal)
+    void api<{ leads: Lead[]; nextOffset: number | null }>(`/leads?limit=20&offset=${offset}&filter=${encodeURIComponent(filter)}`, "GET", undefined, controller.signal)
       .then(setData).catch(error => { if (!controller.signal.aborted) setError(error.message); });
     return () => controller.abort();
-  }, [offset, attempt]);
-  return <CrmPage title="Leads"><div className="mb-5 flex flex-wrap items-center justify-between gap-4"><p className="text-sm text-muted">Your saved contacts and their sources.</p><div className="flex items-center gap-4"><Link to="/workflows" className="text-sm text-brand underline">Campaign settings</Link><Link to="/leads/new" className="text-sm text-brand underline">Add manually</Link></div></div>
-    <LeadFinderPicker />
+  }, [offset, attempt, filter]);
+  return <CrmPage title={titles[filter]??"Leads"}><div className="mb-5 flex flex-wrap items-center justify-between gap-4"><p className="text-sm text-muted">Your saved contacts and their sources.</p><div className="flex items-center gap-4"><Link to="/workflows" className="text-sm text-brand underline">Campaign settings</Link><Link to="/leads/new" className="text-sm text-brand underline">Add manually</Link></div></div>
+    {filter!=="all"&&<p className="mb-5 text-sm text-muted">Showing {titles[filter]?.toLowerCase()??filter}. <Link className="text-brand underline" to="/leads">Show all saved leads</Link></p>}
+    {filter==="all"&&<LeadFinderPicker />}
     {error ? <LoadError message={error} retry={() => setAttempt(attempt + 1)} /> : !data ? <p role="status">Loading leads...</p> : <>
-      {data.leads.length === 0 ? <div className="rounded-lg border border-line bg-canvas p-8"><p>No leads saved yet. Choose your business above and click Find leads. Results appear here automatically.</p><Link className="mt-4 inline-block text-brand underline" to="/workflows">Start a campaign</Link></div> : <div className="overflow-x-auto rounded-lg border border-line bg-canvas"><table className="w-full text-left text-sm"><thead className="bg-paper text-muted"><tr>{["Contact", "Company", "Job title", "Source", "Actions"].map(label => <th key={label} className="px-5 py-3 font-medium">{label}</th>)}</tr></thead><tbody>{data.leads.map(lead => <tr key={lead.id} className="border-t border-line"><td className="px-5 py-4"><Link className="font-medium text-brand underline" to={`/leads/${lead.id}`}>{lead.contactName ?? lead.email}</Link><p className="mt-1 text-xs text-muted">{lead.contactName ? lead.email : "Name unknown"}</p></td><td className="px-5 py-4">{lead.company?.name ?? lead.company?.domain ?? "Unknown"}</td><td className="px-5 py-4">{lead.jobTitle ?? "Unknown"}</td><td className="px-5 py-4">{lead.provider}</td><td className="px-5 py-4"><DeleteLeadButton leadId={lead.id} label={lead.email} deleted={()=>{setData(current=>current?{...current,leads:current.leads.filter(row=>row.id!==lead.id)}:current);if(data.leads.length===1&&offset>0)setOffset(Math.max(0,offset-20));else setAttempt(value=>value+1);}}/></td></tr>)}</tbody></table></div>}
+      {data.leads.length === 0 ? <div className="rounded-lg border border-line bg-canvas p-8"><p>{filter==="all"?"No leads saved yet. Choose your business above and click Find leads. Results appear here automatically.":"No leads match this workspace filter."}</p><Link className="mt-4 inline-block text-brand underline" to="/workflows">Start a campaign</Link></div> : <div className="overflow-x-auto rounded-lg border border-line bg-canvas"><table className="w-full text-left text-sm"><thead className="bg-paper text-muted"><tr>{["Contact", "Company", "Job title", "Source", "Actions"].map(label => <th key={label} className="px-5 py-3 font-medium">{label}</th>)}</tr></thead><tbody>{data.leads.map(lead => <tr key={lead.id} className="border-t border-line"><td className="px-5 py-4"><Link className="font-medium text-brand underline" to={`/leads/${lead.id}`}>{lead.contactName ?? lead.email}</Link><p className="mt-1 text-xs text-muted">{lead.contactName ? lead.email : "Name unknown"}</p></td><td className="px-5 py-4">{lead.company?.name ?? lead.company?.domain ?? "Unknown"}</td><td className="px-5 py-4">{lead.jobTitle ?? "Unknown"}</td><td className="px-5 py-4">{lead.provider}</td><td className="px-5 py-4"><DeleteLeadButton leadId={lead.id} label={lead.email} deleted={()=>{setData(current=>current?{...current,leads:current.leads.filter(row=>row.id!==lead.id)}:current);if(data.leads.length===1&&offset>0)setOffset(Math.max(0,offset-20));else setAttempt(value=>value+1);}}/></td></tr>)}</tbody></table></div>}
       <div className="mt-5 flex items-center gap-4"><button className={button} disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - 20))}>Previous</button><span className="text-sm">Page {offset / 20 + 1}</span><button className={button} disabled={data.nextOffset === null} onClick={() => setOffset(data.nextOffset!)}>Next</button></div>
     </>}
   </CrmPage>;

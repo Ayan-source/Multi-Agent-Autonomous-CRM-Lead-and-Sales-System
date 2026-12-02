@@ -2,7 +2,7 @@ import { Prisma, type PrismaClient } from "../generated/prisma/client.ts";
 import { getDatabase } from "../database.ts";
 import { CompanySearchNotFoundError } from "./company-search.service.ts";
 import { isUuid } from "../validators/crm.validation.ts";
-import { SCORE_VERSION } from "./scoring.service.ts";
+import { qualifiedLeadIdsQuery } from "./qualified-leads-query.ts";
 
 type Event = { id: string; type: string; at: Date; summary: string; simulated: boolean };
 export function createCrmReportingService(database: () => PrismaClient = getDatabase) {
@@ -22,7 +22,7 @@ export function createCrmReportingService(database: () => PrismaClient = getData
         ...activities.map(row => {
           const details = row.details && typeof row.details === "object" && !Array.isArray(row.details) ? row.details : {};
           const classification = typeof details.classification === "string" ? details.classification.replaceAll("_", " ").slice(0, 100) : "saved";
-          const summary = row.type === "simulated_contact" ? "Simulated contact recorded" : row.type === "simulated_reply" ? `Simulated reply: ${classification}` : row.type === "reply_review" ? `Reply intent reviewed: ${classification}` : row.type === "agent_research" ? "Agent research logged" : "CRM activity recorded";
+          const summary = row.type === "simulated_contact" ? "Simulated contact recorded" : row.type === "simulated_reply" ? `Simulated reply: ${classification}` : row.type === "reply_classification" ? `ResponseAgent classified: ${classification}` : row.type === "reply_review" ? `Reply intent reviewed: ${classification}` : row.type === "agent_research" ? "Agent research logged" : "CRM activity recorded";
           return { id: `activity:${row.id}`, type: row.type, at: row.createdAt, summary, simulated: details.simulated === true };
         }),
         ...qualifications.map(row => ({ id: `qualification:${row.id}`, type: "qualification", at: row.createdAt, summary: `${row.uncertain ? "Provisional fit" : "Lead fit"}: ${row.score}/100 · ${row.category}`, simulated: false })),
@@ -37,17 +37,7 @@ export function createCrmReportingService(database: () => PrismaClient = getData
     },
     async summary(ownerId: string) {
       const [result] = await database().$queryRaw<Array<Record<string, number>>>(Prisma.sql`
-        WITH fresh_fit AS (
-          SELECT DISTINCT q.lead_id FROM qualifications q JOIN leads l ON l.id = q.lead_id AND l.owner_id = q.owner_id
-          JOIN icps i ON i.id = q.icp_id JOIN business_profiles p ON p.id = i.profile_id AND p.owner_id = q.owner_id
-          LEFT JOIN companies c ON c.id = l.company_id LEFT JOIN review_items r ON r.qualification_id = q.id AND r.owner_id = q.owner_id
-          WHERE q.owner_id = ${ownerId}::uuid AND p.selected_icp_id = q.icp_id AND q.rules_version = ${SCORE_VERSION}
-            AND q.match_status <> 'excluded' AND (q.category = 'High Fit' OR r.status = 'approved')
-            AND (NOT q.uncertain AND q.match_status <> 'uncertain' OR r.status = 'approved') AND coalesce(r.status, '') <> 'rejected'
-            AND q.created_at >= l.updated_at AND q.created_at >= p.updated_at AND q.created_at >= coalesce(c.updated_at, l.updated_at)
-            AND NOT EXISTS (SELECT 1 FROM qualifications newer WHERE newer.owner_id = q.owner_id AND newer.lead_id = q.lead_id AND newer.icp_id = q.icp_id AND (newer.created_at, newer.id) > (q.created_at, q.id))
-            AND NOT EXISTS (SELECT 1 FROM suppressions s WHERE s.owner_id = q.owner_id AND s.email_hash = encode(sha256(convert_to(lower(btrim(l.email)), 'UTF8')), 'hex'))
-        ) SELECT
+        WITH fresh_fit AS (${qualifiedLeadIdsQuery(ownerId)}) SELECT
           (SELECT count(*)::integer FROM leads WHERE owner_id = ${ownerId}::uuid) AS leads,
           (SELECT count(*)::integer FROM fresh_fit) AS qualified,
           (SELECT count(DISTINCT a.lead_id)::integer FROM activities a JOIN leads l ON l.id = a.lead_id WHERE l.owner_id = ${ownerId}::uuid AND a.type = 'simulated_contact') AS contacted,

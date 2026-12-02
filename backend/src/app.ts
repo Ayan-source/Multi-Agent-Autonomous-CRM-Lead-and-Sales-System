@@ -50,7 +50,7 @@ export function buildApp(store?: AuthStore, database?: () => PrismaClient, model
   app.use("/api", reviewsRouter(database));
   app.use("/api", workflowsRouter(database));
   app.use("/api", outreachDraftsRouter(database, model, embeddings));
-  app.use("/api", responsesRouter(database, model));
+  app.use("/api", responsesRouter(database, model, embeddings));
   app.use("/api", crmReportingRouter(database));
   app.use("/api", knowledgeDocumentsRouter(database));
   app.use("/api", knowledgeIndexRouter(database, embeddings));

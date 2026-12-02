@@ -2285,6 +2285,106 @@ Commands from root: `node --experimental-strip-types backend/src/evaluation-demo
 
 Commands: `python scripts/generate-deliverables.py`; `python scripts/validate-deliverables.py`.
 
+### EX05: Free company discovery limits (implemented and automated checks passed; browser review pending)
+
+- [x] Request up to 100 companies per Discover call by default; validate and preserve all returned companies in live and saved results. No paid pagination.
+- [x] Remove application daily/monthly discovery-attempt quotas from manual and agent company discovery; keep cache reuse, explicit refresh and basic request-rate/concurrency protection.
+- [x] Replace discovery allowance counters with clear text: company discovery uses no Hunter credits; contact lookup may use credits.
+- [x] Preserve separate paid contact lookup/verification limits and campaign execution budgets.
+- [x] Regular mocked checks: all 100 returned companies survive live/saved mapping; tool schemas support 100 companies and 10 contacts while saved-lead/paid limits remain separate. 138 regular tests, frontend build and 26 render checks pass.
+- [x] Database cache/import regression verification: all 31 isolated PostgreSQL tests pass. Historical discovery usage does not block new searches; 100-company cached/saved results and saving the last company are verified. No live provider calls.
+- [ ] **Your browser review:** Check company suggestions, saving, cached reload and refresh. Older saved searches retain only the companies originally returned.
+
+Commands: `npm test --prefix backend`; `npm run build --prefix frontend`; `npm run test:ui --prefix frontend`.
+
+### EX06: Evidence-based company prioritization and contact budget (implemented core; status-source and user reviews pending)
+
+- [x] Let the user set a maximum number of company contact lookups before starting research; show paid lookup exposure separately from free discovery. Validate the budget in backend code.
+- [x] Support up to 10 contacts per domain across API validation, provider mapping, cache, UI and agent tools. This is a maximum, not a guarantee of available contacts; confirm current Hunter billing rules during implementation.
+- [x] Do not repeat a domain lookup in the same run; reuse caches and exclude suppressed or previously contacted people from automatic import. One contact's unsubscribe does not opt out their entire company.
+- [x] Give LeadFinder the selected ICP, up to 100 fresh company name/domain previews, previous lookup outcomes and the remaining company/contact budgets. Tool selections carry owned prospect IDs; request a short evidence/uncertainty reason and save it in agent activity. Backend rejects invented, stale and previously attempted company IDs.
+- [x] Explicitly mark operating status unknown and prohibit model-memory closure/activity claims. Hunter name/domain results do not establish current status.
+- [ ] Connect an appropriate current status-evidence source and enforce confirmed-closure exclusions; this feature is not claimed as implemented.
+- [ ] Identify a supported source/tool for current company-status evidence before claiming closure detection works. No such verification is established by the existing Discover name/domain response; avoid relying on model memory or adding unapproved paid research.
+- [x] Prompt rules: use only supplied evidence; compare industry, region and company size where known; do not invent fit facts, buying intent or active status; flag insufficient evidence for review; treat retrieved text as data, not instructions; stop when the lookup budget is exhausted.
+- [x] Keep LLM prioritization separate from deterministic qualification scores. Save valid returned contacts automatically in campaigns; retain explicit import in the manual contact screen.
+- [x] Mock 100 unknown-status companies, untrusted company text, fabricated/stale selections and repeated requests. Verify the company budget stops another tool selection; regular deterministic qualification tests cover mismatches.
+- [x] All 31 database checks pass, including durable company-budget enforcement after service recreation, automatic imports, owner isolation and unchanged paid quotas. Rechecked the discovery/budget flows after final changes.
+- [ ] Add confirmed-closed-source cases when a current company-status evidence integration is available. No live Hunter/Groq requests were made.
+- [ ] **Your review:** Confirm ranking reasons, unknown-status handling, company lookup budget and up-to-10-contact UI before live testing.
+
+The lookup budget is saved in existing JSON workflow state (1-5 companies, default 1); older checkpoints default to 1. Each domain can save up to 10 contacts. The existing full outreach run still selects at most 3 contacts; all imported contacts remain visible in Leads. Saved suitable leads are reused, and research can finish before spending the maximum. Cached lookups also count toward the run's company ceiling. Model calls remain bounded (maximum 16, with capacity reserved for drafts). The SQL migration `20261202000400_expand_contact_lookup_limit` raises the stored contact-request constraint from 3 to 10. Applied to both the isolated test database and the application database; no new dependency install.
+
+Commands: `npm run db:migrate --prefix backend`; `npm test --prefix backend`; `npm run test:db --prefix backend`; `npm run build --prefix frontend`; `npm run test:ui --prefix frontend`. Start screens in separate terminals: `npm run dev --prefix backend`; `npm run dev --prefix frontend`. Browser tests use provider credits only when you explicitly start live research. Reports/PPT remain unchanged until the user asks for a combined update.
+
+### EX07: Contact allowance guidance and bounded research decisions
+
+- [x] Diagnose the reported local run without provider requests: older runs hit the app contact cap; the latest failed during a model decision, whose original cause was not saved.
+- [x] Document every contact/verification setting in `backend/.env.example`: shared monthly, shared daily, per-user daily, UTC resets, failed attempts, cache reads and backend restart. Obsolete Discover quota variables are ignored and can be removed. Actual `.env` values are not changed by the agent.
+- [x] Inspect saved leads in backend code once; when companies already exist, offer only the contact lookup tool to the research LLM. Do not repeat discovery because company metadata is unknown.
+- [x] Stop before additional model/provider requests when contact allowance is exhausted and no fresh owned cache exists. If a smaller contact cache exists, constrain the request to its saved size.
+- [x] Preserve safe model rate-limit/timeout errors, distinguish invalid tool decisions, and save a readable failure summary. No automatic provider retry or retroactive retry of the user's failed run.
+- [x] Backend compilation, all 141 regular tests and 3 focused PostgreSQL campaign/workflow checks pass. Providers are mocked; no failed live run was retried.
+- [ ] **Your review:** Set intended contact caps in `backend/.env`, restart backend, refresh the screen and explicitly start a new search when ready. Raising app caps does not add Hunter credits. An existing failed run is not automatically retried.
+
+Commands: `npm run dev --prefix backend` after stopping the existing backend with Ctrl+C; `npm test --prefix backend`; `npm run test:db --prefix backend`. No report/PPT changes.
+
+### R06: Automatic manual-draft knowledge preparation and visible retrieval proof
+
+- [x] Fix manual Generate draft to prepare the authenticated owner's selected business profile description/notes before capturing the source fingerprint and retrieving passages. Existing draft request retries remain idempotent.
+- [x] Reuse the campaign brief/index service and local embedding provider; optional extra product documents are prepared without duplicate business-detail entry. Preparation happens only on explicit generation, not page reads.
+- [x] Save an owner-scoped retrieval snapshot in draft grounding JSON: business profile and ICP references, product description, retrieval question, source/chunk IDs, exact retrieved text, versions, similarity and available embedding model metadata. Include snapshots on follow-up drafts and generation failures after retrieval; do not fabricate missing historical evidence.
+- [x] Add Product context used on draft/follow-up cards. Identify cited versus uncited retrieved passages, label similarity as ranking rather than confidence, escape source text and preserve the existing stale-source warning.
+- [x] Update `samplebusiness.md` to seven fictional profiles with distinct target countries: Pakistan, UAE, Singapore, UK, USA, Canada and Australia. Add four distinct products, explicit supported/unsupported capabilities, test questions and expected outcomes.
+- [x] Backend compilation, frontend build, 9 focused grounding/outreach tests, 3 PostgreSQL manual/automatic outreach checks and 26 screen renders pass. New component checks verify visible product/chunk evidence and escaping. Mocked providers only.
+- [ ] **Your browser review:** Open an approved lead, reload fit checks, select its current eligible qualification and generate a new draft. Expand Product context used and compare the business/profile, exact retrieved passages and cited claims with the sample. Try a product-specific reply and inspect its follow-up draft. Old held drafts are not automatically regenerated.
+
+Commands: `npm run dev --prefix backend`; `npm run dev --prefix frontend` in separate terminals. Automated checks: `npm test --prefix backend`; `npm run test:db --prefix backend`; `npm run build --prefix frontend`; `npm run test:ui --prefix frontend`. No new install/migration and no report/PPT changes.
+
+### E05: Refresh report and presentation for current agent/RAG behavior
+
+- [x] Update the English report for free 100-company discovery, one-to-five-company lookup budgets, up-to-ten contacts per domain, all-imported versus three-selected contacts, sixteen model-call ceiling, app/provider allowance differences and current research failure handling.
+- [x] Explain automatic business-brief preparation in both manual/automatic drafting, product versus ICP context, optional extra documents and owner-scoped visible retrieval snapshots for outreach/follow-ups. Include seven country-specific sample profiles as test inputs, not accuracy evidence.
+- [x] Add dedicated presentation slides for discovery/contact budgets and Product context used; update speaker notes and Hunter primary references. Keep current-status verification pending and preserve historical live-demo/dataset results without treating them as a benchmark of the latest changes.
+- [x] Rerun all 141 regular tests and all 32 isolated PostgreSQL tests with mocked providers. Refresh the verification ledger and regenerate editable DOCX/PPTX, PDF copies and presenter notes.
+- [x] Validate ZIP/XML relationships and Office-library reopening; render all 20 report pages and 22 slides with Windows.Data.Pdf. Inspect contact sheets/new slides and verify zero slide overflow with Windows and portable fallback fonts.
+- [ ] **Your review:** Open the updated DOCX/PPTX in Word/PowerPoint, inspect the new policy/context slides and compare the report against your website test. Browser/human-quality and company-status source checkpoints remain pending.
+
+Files: `docs/PROJECT_REPORT.md`; `docs/deliverables/SalesGenie-Project-Report.docx`; `docs/deliverables/SalesGenie-Project-Report.pdf`; `docs/deliverables/SalesGenie-Presentation.pptx`; `docs/deliverables/SalesGenie-Presentation.pdf`; `docs/deliverables/PRESENTER_NOTES.md`; `docs/deliverables/verification.json`.
+
+Commands: `python scripts/generate-deliverables.py`; `python scripts/validate-deliverables.py`. Windows PDF rendering: `powershell -NoProfile -File scripts/render-pdf.ps1 -PdfPath docs/deliverables/SalesGenie-Project-Report.pdf -OutputDirectory docs/deliverables/report-pages`; repeat with `SalesGenie-Presentation.pdf` and `presentation-pages`, then `python scripts/review-documents.py`.
+
+### RX01: Automatic clear reply intent and product-question follow-up
+
+- [x] Add product_question independently of buying interest. Preserve deterministic opt-outs; accept model classification only with valid exact evidence and clear certainty. Contradictory/uncertain or unavailable model decisions remain pending human intent review.
+- [x] Record automatic intent resolution explicitly as model activity, not human draft approval. Count campaign classification attempts against its model allowance; duplicate reply submissions do not repeat model calls.
+- [x] Generate a source-grounded manual product follow-up automatically from the original approved draft's owned profile/qualification, or hand campaign replies to the graph. New replies and opt-outs invalidate obsolete follow-ups. Every message still needs draft approval.
+- [x] Show response classification evidence, pending intent reviews and links to prepared follow-up drafts; add an explicit idempotent preparation action when no manual product follow-up was recorded.
+- [x] Apply `20261203000100_product_question_reply` to test/application databases; complete regression checks. All 143 regular / 32 PostgreSQL tests pass with mocked providers, including manual and full-campaign product-question follow-ups, retained draft approval, suppression and idempotency.
+- [ ] **Your browser review:** Save a NEW clear product question after simulated contact, check product_question and its pending-review draft/context proof without selecting an intent yourself. Try a mixed/uncertain reply and unsubscribe separately. Previously saved replies are not silently reclassified or retried.
+
+Commands: `npm run db:migrate --prefix backend`; `npm test --prefix backend`; `npm run test:db --prefix backend`; `npm run build --prefix frontend`; `npm run test:ui --prefix frontend`. Restart apps with `npm run dev --prefix backend` and `npm run dev --prefix frontend` in separate terminals if needed. No live provider requests by the agent.
+
+### BULK01: Save all discovered companies
+
+- [x] Add owner-scoped bulk save from one saved search, skip existing domains and reject injected body/owner/company data. No new Hunter request or contact import.
+- [x] Add Save all companies with busy/disabled states, saved counts and immediate row updates; retain individual save.
+- [x] Verify 100-company saving, repeat requests, ownership and unchanged provider-call count in PostgreSQL. Give refreshed test results distinct timestamps so latest-result assertions do not depend on random UUID ordering.
+- [ ] **Your browser review:** Open existing discovery results, click Save all companies, check Saved companies and reload. Existing rows must remain duplicate-free; contacts are still separate.
+
+Commands: `npm run test:db --prefix backend`; `npm run build --prefix frontend`; `npm run test:ui --prefix frontend`.
+
+### NAV01: Overview card destinations and actual review queues
+
+- [x] Link Qualified leads, Simulated contacts, Leads with replies and Open opportunities to matching owner-scoped lead filters. Share the qualified SQL policy between overview counts and list results, including stale evidence and opt-out checks.
+- [x] Link Active workflows to queued/running runs only; keep the creation form on the ordinary Campaigns screen.
+- [x] Add a dedicated Draft reviews page/API for pending, held and failed drafts. Fit/reply cards open their existing pending queues. Preserve ownership, pagination, review permissions and source evidence.
+- [x] Frontend rendering verifies every overview destination, qualified/active filter headings and the new queue; 14 screens in both themes render without API calls.
+- [x] Verify each count/list pair, stale qualification behavior, owner isolation and draft/active filters in PostgreSQL. Backend compilation, frontend production build and 28 render checks pass.
+- [ ] **Your browser review:** Click all six Workspace totals cards and all three Needs your review cards; check headings, filtered records, empty states and return-to-all links.
+
+Commands: `npm test --prefix backend`; `npm run test:db --prefix backend`; `npm run build --prefix frontend`; `npm run test:ui --prefix frontend`.
+
 ## Definition of done for every task
 
 - [ ] Its listed checkboxes and acceptance check are satisfied.

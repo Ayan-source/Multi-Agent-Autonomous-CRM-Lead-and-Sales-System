@@ -6,13 +6,12 @@ import type { HunterClient } from "../../src/integrations/hunter-discover.ts";
 import { HunterError } from "../../src/integrations/hunter-discover.ts";
 import { buildApp } from "../../src/app.ts";
 import { createCompanySearchService } from "../../src/services/company-search.service.ts";
-import { reserveDiscovery, SearchBudgetError } from "../../src/services/discovery-budget.service.ts";
 
 export async function checkCompanyResearch(database: PrismaClient) {
   const emails = [`research-a-${randomUUID()}@example.test`, `research-b-${randomUUID()}@example.test`];
   let clock = Date.parse("2036-04-12T12:00:00.000Z");
   let actor = ""; let calls = 0; let fail = false; let empty = false;
-  const domains = [1, 2, 3].map(index => `research-${randomUUID()}-${index}.example.test`);
+  const domains = Array.from({ length: 100 }, (_, i) => i + 1).map(index => `research-${randomUUID()}-${index}.example.test`);
   const provider: HunterClient = { async searchCompanies(_criteria, limit) {
     calls++;
     if (fail) throw new HunterError("UNAVAILABLE", "Synthetic provider failure.");
@@ -22,7 +21,7 @@ export async function checkCompanyResearch(database: PrismaClient) {
     })), retrievedAt: new Date(clock).toISOString(), appliedFilters: { industry: { include: ["Retail"] } }, provenance: "live" };
   } };
   const now = () => new Date(clock);
-  const options = { now, limits: { monthly: 100, daily: 100, userDaily: 100 } };
+  const options = { now };
   const token = "d".repeat(64);
   const store = {
     createUser: async () => { throw new Error("Not used"); }, findUser: async () => null,
@@ -49,7 +48,7 @@ export async function checkCompanyResearch(database: PrismaClient) {
     assert.equal((await fetch(base + "/company-searches", { method: "POST", headers: { "Content-Type": "application/json", Origin: headers.Origin }, body: JSON.stringify({ profileId: a.id }) })).status, 401);
     assert.deepEqual(await (await request(`/company-searches?profileId=${a.id}`)).json(), { search: null });
     assert.equal(calls, 0);
-    assert.equal((await request("/company-searches", "POST", { profileId: a.id, limit: 4 })).status, 400);
+    assert.equal((await request("/company-searches", "POST", { profileId: a.id, limit: 101 })).status, 400);
     const live = await request("/company-searches", "POST", { profileId: a.id, limit: 3 });
     assert.equal(live.status, 201); const first = (await live.json()).search;
     assert.equal(first.source, "live"); assert.equal(first.companies.length, 3); assert.equal(calls, 1);
@@ -114,19 +113,32 @@ export async function checkCompanyResearch(database: PrismaClient) {
     const beforeMissing = await database.discoveryUsage.count({ where: { ownerId: owner.id } });
     await assert.rejects(offline.searchForProfile(owner.id, a.id, 3, true));
     assert.equal(await database.discoveryUsage.count({ where: { ownerId: owner.id } }), beforeMissing);
-    const capped = createCompanySearchService(() => database, () => provider, { now, limits: { monthly: 1, daily: 1, userDaily: 1 } });
-    const beforeCap = calls;
-    assert.equal((await capped.searchForProfile(owner.id, a.id, 3)).source, "cached");
-    await assert.rejects(capped.searchForProfile(owner.id, a.id, 3, true), error => error instanceof SearchBudgetError);
-    assert.equal(calls, beforeCap);
+    clock += 1001; // Make the refreshed search strictly newer than the cached empty result.
+    const full = await service.searchForProfile(owner.id, a.id, 100, true);
+    assert.equal(full.companies.length, 100);
+    const cachedFull = await service.searchForProfile(owner.id, a.id, 100);
+    assert.equal(cachedFull.source, "cached");
+    assert.equal(cachedFull.companies.length, 100);
+    const fullSaved = await service.latestForProfile(owner.id, a.id);
+    assert.equal(fullSaved?.companies.length, 100);
+    assert.equal((await service.saveReviewed(owner.id, full.id, domains[99])).domain, domains[99]);
+    assert.deepEqual(await service.budget(owner.id), { free: true, maximumCompanies: 100 });
+    const beforeBulkCalls=calls;
+    const beforeBulkCount=await database.prospect.count({where:{ownerId:owner.id}});
+    const bulk=await request(`/company-searches/${full.id}/companies/bulk`,"POST",{});
+    assert.equal(bulk.status,200);
+    const allSaved=await bulk.json();
+    assert.equal(allSaved.savedCount,100-beforeBulkCount);
+    assert.equal(allSaved.companies.length,100);assert.equal(calls,beforeBulkCalls);
+    const again=await (await request(`/company-searches/${full.id}/companies/bulk`,"POST",{})).json();
+    assert.equal(again.savedCount,0);assert.equal(again.alreadySavedCount,100);
+    assert.equal((await request(`/company-searches/${full.id}/companies/bulk`,"POST",{ownerId:other.id})).status,400);
+    actor=other.id;
+    assert.equal((await request(`/company-searches/${full.id}/companies/bulk`,"POST",{})).status,404);
+    actor=owner.id;
+    assert.equal(await database.lead.count({where:{ownerId:owner.id}}),0);
 
-    // A separate clock window isolates allowance checks from other test fixtures.
-    const budgetDate = new Date("2037-02-03T12:00:00.000Z");
-    const caps = { monthly: 2, daily: 2, userDaily: 1 };
-    await reserveDiscovery(database, owner.id, budgetDate, caps);
-    await assert.rejects(reserveDiscovery(database, owner.id, budgetDate, caps), error => error instanceof SearchBudgetError);
-    await reserveDiscovery(database, other.id, budgetDate, caps);
-    await assert.rejects(reserveDiscovery(database, other.id, budgetDate, { ...caps, userDaily: 10 }), error => error instanceof SearchBudgetError);
+
   } finally {
     await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
     await database.user.deleteMany({ where: { email: { in: emails } } });

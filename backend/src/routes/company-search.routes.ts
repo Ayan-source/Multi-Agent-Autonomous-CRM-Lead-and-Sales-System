@@ -11,6 +11,7 @@ export function companySearchRouter(database?: () => PrismaClient, client?: () =
   router.get("/company-searches/budget", controller.budget);
   router.get("/company-searches/:searchId", controller.detail);
   router.post("/company-searches/:searchId/companies", controller.save);
+  router.post("/company-searches/:searchId/companies/bulk", controller.saveAll);
   router.get("/prospects", controller.companies);
   return router;
 }

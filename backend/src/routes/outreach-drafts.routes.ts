@@ -7,6 +7,7 @@ export function outreachDraftsRouter(database?: () => PrismaClient, model?: Text
   const router = Router(); const controller = createOutreachDraftsController(database, model, embeddings);
   router.post("/leads/:leadId/outreach-drafts", controller.generate);
   router.get("/leads/:leadId/outreach-drafts", controller.list);
+  router.get("/outreach-drafts/reviews", controller.queue);
   router.get("/outreach-drafts/:draftId", controller.detail);
   router.patch("/outreach-drafts/:draftId/review", controller.review);
   router.post("/outreach-drafts/:draftId/simulate", controller.simulate);

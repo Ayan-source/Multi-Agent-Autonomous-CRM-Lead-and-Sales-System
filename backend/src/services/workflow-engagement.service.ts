@@ -36,7 +36,7 @@ export function createEngagementServices(database: () => PrismaClient, model?: T
   const contacts = createSimulatedContactService(database);
   return {
     ...(automaticKnowledge?{async prepareFollowUps(state:SalesWorkflowState){
-      const responses=await database().leadResponse.findMany({where:{id:{in:state.replyIds},ownerId:state.ownerId,sourceRunId:state.runId,classification:{in:["interested","follow_up_required"]}},include:{followUpReview:true}});
+      const responses=await database().leadResponse.findMany({where:{id:{in:state.replyIds},ownerId:state.ownerId,sourceRunId:state.runId,classification:{in:["interested","follow_up_required","product_question"]}},include:{followUpReview:true}});
       const ids:string[]=[];
       const attempts=async()=>await database().workflowEvent.count({where:{runId:state.runId,kind:"model",eventKey:{endsWith:":started"}}})+((await database().outreachDraft.aggregate({where:{ownerId:state.ownerId,sourceRunId:state.runId},_sum:{modelCalls:true}}))._sum.modelCalls??0);
       for(const response of responses){

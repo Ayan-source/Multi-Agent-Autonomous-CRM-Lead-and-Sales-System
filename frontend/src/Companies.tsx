@@ -5,39 +5,34 @@ import { CrmPage } from "./components/CrmPage";
 
 type Suggestion = { domain: string; name: string | null; prospectId: string | null; sourceEvidence: { endpoint: string; domain: string; organization: string | null } };
 type Search = { id: string; companies: Suggestion[]; source: "live" | "cached" | "saved"; retrievedAt: string; expiresAt: string | null; stale: boolean; appliedFilters: Record<string, unknown> | null };
-type Budget = { limits: { monthly: number; daily: number; userDaily: number }; monthlyUsed: number; dailyUsed: number; userDailyUsed: number };
 type SavedCompany = { id: string; domain: string; name: string | null; reviewedAt: string; retrievedAt: string; provider: string };
 const button = "rounded-md bg-brand px-4 py-2 text-sm font-medium text-on-brand disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 const secondary = "rounded-md border border-line px-4 py-2 text-sm disabled:opacity-50";
 
 export function CompanySearchPanel({ profileId }: { profileId: string }) {
   const [result, setResult] = useState<Search | null>(null);
-  const [budget, setBudget] = useState<Budget | null>(null);
-  const [limit, setLimit] = useState(3);
+  const [limit, setLimit] = useState(100);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [saving, setSaving] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    const controller = new AbortController(); setLoading(true); setResult(null); setError("");
-    void Promise.all([
-      api<{ search: Search | null }>(`/company-searches?profileId=${profileId}`, "GET", undefined, controller.signal),
-      api<{ budget: Budget }>("/company-searches/budget", "GET", undefined, controller.signal),
-    ]).then(([saved, allowance]) => { if (!controller.signal.aborted) { setResult(saved.search); setBudget(allowance.budget); } })
+    const controller = new AbortController(); setLoading(true); setResult(null); setError(""); setNotice("");
+    void api<{ search: Search | null }>(`/company-searches?profileId=${profileId}`, "GET", undefined, controller.signal).then(saved => { if (!controller.signal.aborted) setResult(saved.search); })
       .catch(error => { if (!controller.signal.aborted) setError(error.message); })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
   }, [profileId, attempt]);
   async function find(refresh: boolean) {
-    if (refresh && !window.confirm("Request fresh results from Hunter? This uses one live search attempt from the shared application allowance.")) return;
-    setBusy(true); setError("");
+    if (refresh && !window.confirm("Request fresh company results from Hunter? Discovery uses no Hunter credits. Contact lookup is separate.")) return;
+    setBusy(true); setError(""); setNotice("");
     try {
       const data = await api<{ search: Search }>("/company-searches", "POST", { profileId, limit, refresh });
       setResult(data.search);
     } catch (error) { setError(error instanceof Error ? error.message : "Company search failed."); }
     finally {
-      try { setBudget((await api<{ budget: Budget }>("/company-searches/budget")).budget); } catch { /* Main request shows the relevant error. */ }
       setBusy(false);
     }
   }
@@ -50,17 +45,28 @@ export function CompanySearchPanel({ profileId }: { profileId: string }) {
     } catch (error) { setError(error instanceof Error ? error.message : "Could not save this company."); }
     finally { setSaving(null); }
   }
-  const exhausted = budget && (budget.monthlyUsed >= budget.limits.monthly || budget.dailyUsed >= budget.limits.daily || budget.userDailyUsed >= budget.limits.userDaily);
+  async function saveAll() {
+    if (!result || saving || busy) return;
+    setSaving("all"); setError(""); setNotice("");
+    try {
+      const data = await api<{ savedCount: number; alreadySavedCount: number; companies: { id: string; domain: string }[] }>(`/company-searches/${result.id}/companies/bulk`, "POST", {});
+      const saved = new Map(data.companies.map(company => [company.domain, company.id]));
+      setResult(current => current?.id === result.id ? { ...current, companies: current.companies.map(company => ({ ...company, prospectId: saved.get(company.domain) ?? company.prospectId })) } : current);
+      setNotice(`${data.savedCount} companies saved; ${data.alreadySavedCount} already saved. No Hunter request was made.`);
+    } catch (error) { setError(error instanceof Error ? error.message : "Could not save all companies."); }
+    finally { setSaving(null); }
+  }
   return <section className="my-7 rounded-lg border border-brand/15 bg-paper p-5" aria-labelledby="company-search-title">
     <div className="mb-3 flex flex-wrap items-center justify-between gap-3"><h3 id="company-search-title" className="font-medium">Find companies for the selected ICP</h3><Link to="/companies" className="text-sm text-brand underline">Saved companies</Link></div>
-    <p className="mb-4 text-sm text-muted">Recent results are reused when available. Opening this page never starts a Hunter search. Review each company before saving it.</p>
-    {budget && <p className="mb-4 text-xs text-muted">App monthly attempts: {budget.monthlyUsed}/{budget.limits.monthly} · App today: {budget.dailyUsed}/{budget.limits.daily} · Your attempts today: {budget.userDailyUsed}/{budget.limits.userDaily}. These are app limits, not Hunter's remaining balance.</p>}
-    <div className="mb-4 flex flex-wrap items-end gap-3"><label className="text-sm">Maximum companies<select value={limit} onChange={event => setLimit(Number(event.target.value))} disabled={busy} className="ml-3 rounded-md border border-line bg-canvas p-2">{[1, 2, 3].map(value => <option key={value} value={value}>{value}</option>)}</select></label>
+    <p className="mb-4 text-sm text-muted">Recent results are reused when available. Opening this page never starts a Hunter search. Save companies individually or save the full result list; contacts are a separate step.</p>
+    <p className="mb-4 text-xs text-muted">Company discovery uses no Hunter credits. Up to 100 companies per search; contact lookup may use credits.</p>
+    <div className="mb-4 flex flex-wrap items-end gap-3"><label className="text-sm">Maximum companies<select value={limit} onChange={event => setLimit(Number(event.target.value))} disabled={busy} className="ml-3 rounded-md border border-line bg-canvas p-2">{[10, 25, 50, 100].map(value => <option key={value} value={value}>{value}</option>)}</select></label>
       <button className={button} disabled={loading || busy || !!saving} onClick={() => void find(false)}>{busy ? "Searching..." : "Find companies"}</button>
-      <button className={secondary} disabled={loading || busy || !!saving || !!exhausted} onClick={() => void find(true)}>Refresh from Hunter</button>
+      <button className={secondary} disabled={loading || busy || !!saving} onClick={() => void find(true)}>Refresh from Hunter</button>
+      <button className={secondary} disabled={loading || busy || !!saving || !result?.companies.some(company => !company.prospectId)} onClick={() => void saveAll()}>{saving === "all" ? "Saving companies..." : "Save all companies"}</button>
     </div>
-    {exhausted && <p className="mb-4 text-sm text-warning">The live search allowance is exhausted. You can still use saved and cached results.</p>}
     {error && <p className="mb-4 rounded-md border border-danger bg-danger-soft p-3 text-sm text-danger" role="alert">{error}</p>}
+    {notice && <p role="status" className="mb-4 text-sm text-brand">{notice}</p>}
     {loading ? <p className="text-sm" role="status">Loading saved results...</p> : !result ? <p className="text-sm text-muted">No saved search for this selected ICP yet.</p> : <>
       <p className="mb-4 text-xs text-muted" role="status">{result.source === "live" ? "Live Hunter request" : result.source === "cached" ? "Reused cached result — no new Hunter call" : "Saved result — no Hunter call"}. Retrieved {new Date(result.retrievedAt).toLocaleString()}{result.stale ? " · Expired snapshot" : ""}.</p>
       {result.companies.length === 0 ? <p className="mb-4 text-sm">No matching companies were returned. Review the selected ICP's targets before trying a different search.</p> : <ul className="space-y-3">{result.companies.map(company => <li key={company.domain} className="rounded-md border border-line bg-canvas p-4">
@@ -70,7 +76,7 @@ export function CompanySearchPanel({ profileId }: { profileId: string }) {
       </li>)}</ul>}
       {result.appliedFilters && <details className="mt-4 text-xs text-muted"><summary className="cursor-pointer">Filters applied by Hunter</summary><pre className="mt-2 whitespace-pre-wrap break-words">{JSON.stringify(result.appliedFilters, null, 2)}</pre></details>}
     </>}
-    <button className="mt-4 text-xs text-brand underline disabled:opacity-50" disabled={busy || !!saving} onClick={() => setAttempt(attempt + 1)}>Reload saved results and allowance</button>
+    <button className="mt-4 text-xs text-brand underline disabled:opacity-50" disabled={busy || !!saving} onClick={() => setAttempt(attempt + 1)}>Reload saved results</button>
   </section>;
 }
 

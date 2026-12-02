@@ -43,7 +43,7 @@
       "Sourced draft / saved approval",
       "Reply / sourced follow-up / CRM"
     ],
-    "notes": "Start one automatic campaign after selecting an ICP. The LeadFinderAgent can reuse suitable evidence or choose Hunter tools and save returned records. Qualification, knowledge preparation, drafting and CRM handoffs follow automatically. Save fit/draft/reply decisions where required; the worker continues without routine Resume clicks. Contact remains simulated. The primary Find leads action reserves up to two saved-lead slots and one Hunter-contact slot, with one company search and one contact lookup at most. Contacts are saved and displayed without manual import."
+    "notes": "Select a business profile and ICP, then start an automatic campaign with explicit research/outreach options. The backend inspects suitable saved leads first. Discover can return up to 100 companies; the user chooses a one-to-five-company contact lookup ceiling. The model selects eligible company IDs, the backend enforces limits, and valid contacts are saved automatically. Only up to three contacts are selected for the downstream qualification/outreach batch. Human fit and draft decisions remain separate. Contact and replies are simulated."
   },
   {
     "eyebrow": "SYSTEM ARCHITECTURE",
@@ -84,12 +84,24 @@
     "eyebrow": "TOOLS AND EXTERNAL INTEGRATION",
     "title": "External tools and API integration",
     "body": [
-      "Company discovery, business-contact lookup and email verification.",
-      "LangChain structured tools validate inputs and audit bounded results.",
-      "External research is explicit; cache reuse avoids unnecessary requests.",
-      "An MCP server is optional and is not required for these internal tools."
+      "Discover: up to 100 company suggestions; no search credits.",
+      "Domain Search: up to 10 contacts per selected company.",
+      "Verification has separate app attempt limits.",
+      "Backend validates tool arguments, ownership and saved results."
     ],
-    "notes": "Distinguish Hunter from a generic search engine. Mention the application daily/monthly limits separately from Hunter account credits. All automated verification uses mocked providers; do not initiate a live search during this presentation unless you deliberately choose to spend the allowance."
+    "notes": "Company discovery uses the selected ICP query and is separate from finding contact emails. Domain Search receives the company domain. Hunter documents one Search credit per one-to-ten returned addresses per domain on Data Plan APIs; actual billing/access and query allowances remain account-specific. There is no application daily/monthly Discover cap now; basic rate/concurrency protection remains. Contact and verification app counters are not Hunter balance readings. See Hunter API V2 and Data Plan documentation, accessed 3 December 2026."
+  },
+  {
+    "eyebrow": "LEAD FINDER / CURRENT POLICY",
+    "title": "Discovery and contact lookup budgets",
+    "kind": "discovery-budget",
+    "body": [
+      "Discover up to 100 companies; reuse suitable saved leads.",
+      "User ceiling: 1-5 company lookups, up to 10 contacts per domain.",
+      "Save returned contacts; select at most 3 for this workflow.",
+      "Unknown company status stays unknown; fit checks use backend rules."
+    ],
+    "notes": "Company suggestions can be explored without search-credit charges, subject to Hunter access, rate and query allowances. The backend has already scanned saved leads; when companies exist, the model selects a contact target or finishes, rather than repeatedly discovering or scanning. Backend code validates owned company IDs, freshness, duplicate attempts and the saved company ceiling. It saves eligible contacts and enforces separate paid contact/verification attempt caps. A company name/domain does not prove current operating status, size, industry or buying intent. No company-status research source is connected; closure detection is pending."
   },
   {
     "eyebrow": "RETRIEVAL-AUGMENTED GENERATION",
@@ -102,7 +114,19 @@
       "Vector retrieval / Owner and profile filters",
       "Draft checks / Source support and review"
     ],
-    "notes": "A product document is divided into chunks, embedded locally and searched for relevant passages. The LLM sees retrieved context, then its claim references are checked. The pinned q8 model weights are about 23 MB; runtime and additional cache files take more space. Missing support holds the draft. Automatic drafting creates a traceable business brief from the owner's description/notes and indexes current sources locally. Follow-up retrieval uses the saved reply question; unsupported answers remain held."
+    "notes": "Both manual Generate draft and automatic campaigns prepare a versioned Business profile brief from the saved business description and notes. Duplicate entry in Product knowledge is unnecessary; additional documents are optional. The pinned local MiniLM embeds chunks into pgvector. Retrieval uses the selected profile and the reply or outreach question. An ICP defines the customer target; it is not a substitute for product facts. Multiple ICP versions for a profile share its product sources."
+  },
+  {
+    "eyebrow": "OUTREACH AND FOLLOW-UP / SOURCE EVIDENCE",
+    "title": "Product context visible beside each draft",
+    "kind": "retrieval-proof",
+    "body": [
+      "Business description + notes prepare automatically; extra documents optional.",
+      "Product context used shows exact retrieved passages and source versions.",
+      "Cited and uncited chunks are labelled; similarity is not confidence.",
+      "Snapshots include the source profile and ICP; old drafts are not fabricated."
+    ],
+    "notes": "Manual and automatic drafting now share business-brief preparation. New drafts save the actual retrieval snapshot in owner-scoped grounding JSON: source profile/ICP, product description, question, available embedding metadata, passage text, versions, document/chunk references and similarity. The same card displays evidence for ResponseAgent follow-ups. Source text is escaped, and later source edits preserve historical snapshots while marking stale drafts. The view supports inspection, not independent proof of product truth or answer quality. Older drafts without saved retrieval evidence are labelled as such and need explicit new generation to record a new snapshot."
   },
   {
     "eyebrow": "EXPLAINABLE QUALIFICATION",
@@ -120,12 +144,12 @@
     "eyebrow": "PERSISTENCE AND RECOVERY",
     "title": "Persistent workflow and recovery",
     "body": [
-      "LangGraph saves compact IDs, stage, scores and usage.",
-      "PostgreSQL checkpoints preserve progress across worker restarts.",
-      "Saved decisions and input fingerprints prevent stale approvals.",
-      "Current ceilings: 3 leads, 30 steps, 6 model calls, 10 tool calls per run."
+      "Durable state, worker leases and validated review resumes.",
+      "Separate fit, draft and reply decisions; no invented approvals.",
+      "Company budget is saved; retries cannot reset it.",
+      "Ceilings: 3 selected leads, 30 steps, 16 model calls, 10 tools."
     ],
-    "notes": "Explain the difference between relational records and graph checkpoints. Resume does not itself approve a review. Replay and idempotency protections avoid duplicating a logical action; recovery tests use actual PostgreSQL with mocked external providers. Automatic campaigns continue after saved reviews and replies. The worker never invents approval. One reviewed follow-up batch completes the prototype; exhausted lookup allowance uses saved evidence and a visible decision summary."
+    "notes": "The selected-lead ceiling controls the qualification/outreach batch; additional valid imported contacts remain in Leads. The user company-lookup ceiling is one to five and also counts cached company lookups. Paid contact attempt caps are separate. Provider failures are not retried automatically; safe summaries distinguish model rate limits/timeouts and invalid decisions. When contact allowance is exhausted, fresh owned cache reads can still work; otherwise research stops before another model/provider call. Historic live-demo consumption is measured separately from current execution ceilings."
   },
   {
     "eyebrow": "SECURITY AND USER CONTROL",
@@ -143,8 +167,8 @@
     "title": "Automated verification results",
     "kind": "evidence",
     "body": [
-      "134 / Backend tests passed",
-      "30 / PostgreSQL tests passed",
+      "141 / Backend tests passed",
+      "32 / PostgreSQL tests passed",
       "26 / React render checks passed",
       "Pending / Independent human evaluation"
     ],
@@ -196,16 +220,16 @@
       "Draft approval / Simulated contact",
       "Follow-up review / CRM and timeline"
     ],
-    "notes": "Use docs/DEMO.md. The saved-lead, fit-only run needs no provider request. Generating a draft requires explicit Groq configuration and permission. Do not enable Hunter research casually. Repeat an interested reply and inspect one opportunity, then demonstrate opt-out on a suitable separate path. Reseeding preserves previous progress."
+    "notes": "Use a profile from samplebusiness.md, select its ICP and set the company ceiling. Find leads alone discovers/saves/qualifies contacts; enable Prepare sourced outreach drafts for the full campaign. Resolve fit reviews, inspect a sourced draft and Product context used, approve it and record simulated contact. Enter a product-specific simulated reply, inspect the grounded follow-up and its source snapshot, then review CRM activity. All seven samples have country-specific targets and expected supported/unsupported answers; these are test prompts, not a measured accuracy benchmark."
   },
   {
     "eyebrow": "LIMITATIONS AND NEXT WORK",
     "title": "Limitations and future work",
     "body": [
-      "User browser, keyboard and mobile acceptance.",
-      "Independent reference labels and human draft-quality ratings.",
-      "Live functional evidence is separate from population-quality claims.",
-      "Public hosting hardening and real messaging remain separate extensions."
+      "Current company-status verification is not connected.",
+      "Independent labels, human draft ratings and browser review remain pending.",
+      "Latest features use mocked regression; historic live evidence is separate.",
+      "Public hosting and real messaging remain future extensions."
     ],
     "notes": "Separate implementation readiness from acceptance and measurement. No email/SMS delivery, conversion uplift or production readiness has been demonstrated. The current setup is a local course demo; ask the course evaluator whether hosting is required."
   },
@@ -228,8 +252,9 @@
       "LangGraph — JavaScript orchestration documentation",
       "Lewis et al. (2020) — Retrieval-Augmented Generation",
       "Reimers & Gurevych (2019) — Sentence-BERT",
-      "pgvector — PostgreSQL vector extension"
+      "pgvector — PostgreSQL vector extension",
+      "Hunter — Discover, Domain Search and API credit rules"
     ],
-    "notes": "Primary references: https://docs.langchain.com/oss/javascript/langgraph/overview ; https://arxiv.org/abs/2005.11401 ; https://aclanthology.org/D19-1410/ ; https://github.com/pgvector/pgvector . Project-specific behavior is evidenced by the repository source and verification ledger."
+    "notes": "Primary references: https://docs.langchain.com/oss/javascript/langgraph/overview ; https://arxiv.org/abs/2005.11401 ; https://aclanthology.org/D19-1410/ ; https://github.com/pgvector/pgvector ; https://hunter.io/api-documentation/v2 ; https://help.hunter.io/en/articles/12149400-hunter-api-for-data-plans . Project-specific behavior is evidenced by the repository source and verification ledger."
   }
 ]

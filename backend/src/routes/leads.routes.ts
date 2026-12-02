@@ -8,5 +8,6 @@ export function leadsRouter(database?: () => PrismaClient) {
   router.get("/leads/:leadId", controller.detail);
   router.post("/leads", controller.create);
   router.patch("/leads/:leadId", controller.update);
+  router.delete("/leads/:leadId", controller.remove);
   return router;
 }

@@ -1,24 +1,27 @@
-# Project deliverables plan
+﻿# Project deliverables plan
 
-The user requested project report, presentation and evaluation deliverables on 2026-12-01. Prepare them from the implemented system and observed checks; do not invent student details, business results, human ratings or live-provider measurements.
+The user requested report, presentation and evaluation deliverables. The original generated Office files failed their review; the report and deck have now been rebuilt with maintained document libraries and PDF copies.
 
-| Task | Small steps | Status |
+| Task | Small steps | Current status |
 | --- | --- | --- |
-| P04a: Report outline | Define problem, objectives, requirements, architecture, agents, implementation, testing, evaluation, limitations and references. | Complete |
-| P04b: Report content | Map each major claim to code, tests or a primary reference. Separate synthetic measurements from real evaluation still pending. | Complete |
-| P04c: Word report | Generate editable DOCX from the Markdown report and validate its package structure. | Complete; Office rendering review pending |
-| P05a: Presentation story | Explain problem → workflow → architecture → agents/tools → RAG → demo → evidence → limits. | Complete |
-| P05b: PowerPoint | Generate an editable widescreen PPTX, architecture/workflow diagrams and presenter notes. | Complete; 17 slides |
-| P05c: Presentation checks | Check slide count, bounds, XML, relationships and matching claims; provide a visual overview. | Complete; schematic preview has no estimated overflow |
-| P06: Evaluation handoff | Provide labeled-set instructions, draft rubric, result table, rehearsal steps and a clear pending-review checklist. | Complete; actual human evaluation pending |
+| P04a: Report structure | Cover, abstract, contents, seven numbered chapters, references and reproduction appendix. | Rebuilt |
+| P04b: Report content | Requirements, architecture, roles, data model, RAG, verification and honest evaluation limits; three labeled diagrams. | Revised |
+| P04c: Word and PDF | Editable DOCX, 18-page PDF, library reopen checks and native Windows PDF rendering. | Automated checks passed; user desktop Word opening pending |
+| P05a: Presentation | Problem, objectives, workflow, architecture, agents, tools/RAG, evidence, demonstration and limits. | Rebuilt |
+| P05b: PowerPoint and PDF | 18 editable slides, diagrams, references and embedded presenter notes. | Automated checks passed; user desktop PowerPoint opening pending |
+| P05c: Visual checks | Check text bounds and inspect actual PDF page renders/contact sheets. | Passed; no measured text overflow |
+| P06: Evaluation handoff | Independent-label method, rubric, evidence ledger and rehearsal instructions. | Prepared; actual human evaluation pending |
 
-Commands after P04–P06, from the repository root:
+Commands, from the repository root:
 
 ```powershell
+python -m pip install -r requirements-documents.txt
 python scripts/generate-deliverables.py
 python scripts/validate-deliverables.py
+Start-Process ".\docs\deliverables\SalesGenie-Project-Report.pdf"
+Start-Process ".\docs\deliverables\SalesGenie-Presentation.pdf"
 Start-Process ".\docs\deliverables\SalesGenie-Project-Report.docx"
 Start-Process ".\docs\deliverables\SalesGenie-Presentation.pptx"
 ```
 
-User verification remains pending: open Word/PowerPoint, inspect page/slide formatting, add course-required identification/formatting if applicable, rehearse the demo, and complete the real evaluation inputs. Generation and XML checks do not prove rendering in Microsoft Office.
+Word/PowerPoint automation is not functional in this agent environment even for control documents. Actual desktop Office opening remains explicitly pending. The PDFs were independently opened/rasterized through Windows.Data.Pdf; the editable files were reopened through python-docx/python-pptx, not merely parsed as XML.

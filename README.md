@@ -153,7 +153,7 @@ npm run eval:leads --prefix backend
 
 The evaluation default is a 12-case synthetic harness, not a real-data quality result. Permitted CSV use, independent labels, held-out comparison and human draft ratings remain pending; see [docs/EVALUATION.md](docs/EVALUATION.md). Private evaluation files stay under the ignored `backend/evaluation/private/` directory.
 
-The [implementation report](docs/PROJECT_REPORT.md), [deliverables plan](docs/DELIVERABLES.md), editable Word report and 17-slide PowerPoint live under `docs/`. Sources and regeneration instructions are in [docs/deliverables/README.md](docs/deliverables/README.md).
+The [implementation report](docs/PROJECT_REPORT.md), [deliverables plan](docs/DELIVERABLES.md), editable Word report and 20-slide PowerPoint live under `docs/`. Sources and regeneration instructions are in [docs/deliverables/README.md](docs/deliverables/README.md).
 
 ```powershell
 python scripts/generate-deliverables.py
@@ -162,7 +162,24 @@ Start-Process ".\docs\deliverables\SalesGenie-Project-Report.docx"
 Start-Process ".\docs\deliverables\SalesGenie-Presentation.pptx"
 ```
 
-Generation/validation use Python's standard library and make no provider requests. Office rendering and browser acceptance need your review. The observed check ledger is `docs/deliverables/verification.json`; the GitHub workflow's hosted result remains pending after push.
+Install `requirements-documents.txt` before generation. DOCX/PPTX reopening and actual Windows PDF rendering checks passed; desktop Office opening and browser acceptance still need your review. Generation makes no provider requests. The observed check ledger is `docs/deliverables/verification.json`; the GitHub workflow's hosted result remains pending after push.
+
+## Automatic agent campaigns
+
+For lead finding alone, open **Leads**, choose a business with a selected ICP, and click **Find leads**. The agent combines up to two suitable saved leads with one Hunter contact and saves/displays the results automatically. The small default permits at most one company search and one contact lookup; cache hits avoid live calls. You can also start this action from the business profile. Manual research/import controls are optional.
+
+**Delete lead** is available on list rows and details, with confirmation. Existing opt-outs survive deletion.
+
+Open **Campaigns** or **Start agent campaign** on a saved business profile. Select its approved ICP, choose a lead goal (1–3) and explicitly enable Hunter research and/or draft preparation. Automatic mode assesses saved leads first, saves returned Hunter contacts when needed, qualifies evidence, prepares business-profile knowledge and produces sourced drafts. After you save fit/draft/reply decisions, the worker continues the campaign. Eligible replies produce a separate sourced follow-up draft for approval. All contact remains simulated.
+
+The changes include two migrations; apply them before starting the updated API:
+
+```powershell
+npm run db:migrate --prefix backend
+npm run db:generate --prefix backend
+```
+
+No new dependencies are needed. Manual lead entry and step-by-step research review remain available. See [autonomy plan](docs/AUTONOMY_PLAN.md), [review instructions](docs/DEMO.md) and [task checklist](docs/TASKS.md). Browser/live-provider acceptance remains pending; automated tests use mock providers.
 
 ## Theme and verification
 

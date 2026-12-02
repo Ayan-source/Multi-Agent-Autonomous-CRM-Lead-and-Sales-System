@@ -1,15 +1,210 @@
 {
-  "recordedDate": "2026-12-01",
-  "scope": "Local automated verification with mocked external providers; not production certification or a real-world quality benchmark.",
-  "backend": {"command": "npm test --prefix backend", "passed": 124, "failed": 0},
-  "database": {"command": "npm run test:db --prefix backend", "status": "passed", "passed": 28, "failed": 0, "testProcessTimeoutSeconds": 180},
-  "fullFlowReporting": {"command": "node --test dist/test/database/outreach.test.js (from backend)", "status": "passed", "scope": "Additional dashboard/timeline and opt-out assertions after the complete suite."},
-  "frontend": {"command": "npm run build --prefix frontend", "status": "passed"},
-  "ui": {"command": "npm run test:ui --prefix frontend", "screens": 13, "themes": 2, "serverRendersPassed": 26, "browserReview": "pending"},
-  "evaluation": {"command": "npm run eval:leads --prefix backend", "dataset": "synthetic-harness-only", "samples": 12, "development": {"samples": 6, "tp": 2, "tn": 4, "fp": 0, "fn": 0}, "heldOut": {"samples": 6, "tp": 2, "tn": 4, "fp": 0, "fn": 0}, "crmWrites": 0, "providerCalls": 0, "realDatasetMetrics": "pending"},
-  "demoSeed": {"previewCommand": "npm run demo:seed:preview --prefix backend", "previewStatus": "passed", "userAccountSeed": "pending user DEMO_OWNER_EMAIL; repeatability tested only in isolated database"},
-  "liveHunterCalls": 0,
-  "liveGroqCalls": 0,
+  "recordedDate": "2026-12-02",
+  "scope": "Mocked-provider automated regression, plus separately authorized real Groq ICP generation and a provisional offline real-CSV diagnostic; not production certification or a population-quality benchmark.",
+  "backend": {
+    "command": "npm test --prefix backend",
+    "passed": 134,
+    "failed": 0
+  },
+  "database": {
+    "command": "npm run test:db --prefix backend",
+    "status": "passed",
+    "passed": 30,
+    "failed": 0,
+    "testProcessTimeoutSeconds": 180
+  },
+  "fullFlowReporting": {
+    "command": "node --test dist/test/database/outreach.test.js (from backend)",
+    "status": "passed",
+    "scope": "Additional dashboard/timeline and opt-out assertions after the complete suite."
+  },
+  "frontend": {
+    "command": "npm run build --prefix frontend",
+    "status": "passed"
+  },
+  "ui": {
+    "command": "npm run test:ui --prefix frontend",
+    "screens": 13,
+    "themes": 2,
+    "serverRendersPassed": 26,
+    "browserReview": "pending"
+  },
+  "evaluation": {
+    "command": "npm run eval:leads --prefix backend",
+    "dataset": "synthetic-harness-only",
+    "samples": 12,
+    "development": {
+      "samples": 6,
+      "tp": 2,
+      "tn": 4,
+      "fp": 0,
+      "fn": 0
+    },
+    "heldOut": {
+      "samples": 6,
+      "tp": 2,
+      "tn": 4,
+      "fp": 0,
+      "fn": 0
+    },
+    "crmWrites": 0,
+    "providerCalls": 0,
+    "realDatasetMetrics": "pending"
+  },
+  "demoSeed": {
+    "previewCommand": "npm run demo:seed:preview --prefix backend",
+    "previewStatus": "passed",
+    "userAccountSeed": "pending user DEMO_OWNER_EMAIL; repeatability tested only in isolated database"
+  },
+  "liveHunterCalls": 2,
+  "liveGroqCalls": 7,
   "githubActions": "Runs #1/#2 failed during backend install on optional ONNX CUDA download (404). CPU-only installer setting added locally; fixed hosted run pending push.",
-  "officeRendering": "pending user Word/PowerPoint review"
+  "officeRendering": "Campaign revision reopens with python-docx/python-pptx; actual PDF rasterization checked separately. Desktop Office opening remains a user check.",
+  "deliverablesUserReview": "Earlier rebuilt documents accepted; campaign revision needs user review.",
+  "campaignAutonomy": {
+    "status": "passed with mocked providers and local PostgreSQL",
+    "test": "backend/test/database/campaign.test.ts",
+    "covered": [
+      "empty CRM research and automatic provider evidence saving",
+      "owner isolation and per-run lead cap",
+      "pause/restart and continuation after saved user decisions",
+      "business brief preparation and idempotent local vector indexing",
+      "grounded initial and response drafts",
+      "newer reply blocks earlier follow-up",
+      "exhausted lookup allowance finishes with saved evidence",
+      "suitable saved lead avoids model/provider requests",
+      "legacy request retry compatibility"
+    ],
+    "browserAcceptance": "pending",
+    "liveProviderAcceptance": "pending"
+  },
+  "combinedDiscovery": {
+    "status": "passed",
+    "test": "backend/test/database/combined-discovery.test.ts",
+    "savedLeadSlots": 2,
+    "hunterContactSlots": 1,
+    "maxCompanySearches": 1,
+    "maxContactLookups": 1,
+    "extraVerificationTools": false,
+    "leadsApiVisibility": "passed",
+    "browserReview": "pending",
+    "liveProviderRequests": 0
+  },
+  "leadDeletion": {
+    "status": "passed",
+    "test": "backend/test/database/crm.test.ts",
+    "checks": [
+      "session ownership",
+      "anonymous and cross-user denial",
+      "invalid ID and injected body rejection",
+      "related activity cascade",
+      "repeat delete returns 404",
+      "existing suppression remains"
+    ],
+    "browserConfirmationReview": "pending"
+  },
+  "realDataDiagnostic": {
+    "status": "measured with provisional assistant references",
+    "resultFile": "docs/evaluation/real-results.json",
+    "sourceRecords": 763,
+    "sampleRecords": 20,
+    "development": 10,
+    "heldOut": 10,
+    "industryRegionMatches": 5,
+    "excluded": 15,
+    "reviewRequired": 5,
+    "automaticallyApproved": 0,
+    "heldOutApprovalAccuracy": 0.7,
+    "heldOutApprovalRecall": 0,
+    "heldOutApprovalPrecision": null,
+    "humanLabelConfirmation": "pending",
+    "datasetCrmWrites": 0
+  },
+  "liveIcp": {
+    "status": "passed",
+    "model": "groq:openai/gpt-oss-120b:adapter-v1",
+    "prompt": "icp-v1",
+    "retainedIndustries": 8,
+    "retainedRegions": 3,
+    "instrumentedAttempts": 2,
+    "successfulIcpGenerations": 1,
+    "failedEarlierAttempt": 1,
+    "workflowVerification": "completed; separate live evidence recorded"
+  },
+  "liveResearch": {
+    "status": "passed",
+    "savedSyntheticLeads": 2,
+    "savedHunterLeads": 1,
+    "companySearchAttempts": 1,
+    "contactLookupAttempts": 1,
+    "workflowStage": "completed",
+    "fitReviews": 1,
+    "engagement": "passed",
+    "evidenceFile": "docs/evaluation/live-demo-results.json"
+  },
+  "localRagPreflight": {
+    "status": "passed",
+    "model": "Xenova/all-MiniLM-L6-v2",
+    "dimensions": 384,
+    "supportedProductQuestionSimilarity": 0.6549123915977723,
+    "unsupportedStandalonePriceQuestion": "no_match",
+    "draftQueriesBeforeContextFix": {
+      "matched": 0,
+      "total": 4
+    },
+    "draftQueriesAfterContextFix": {
+      "matched": 4,
+      "total": 4,
+      "similarityRange": [
+        0.9001575052832086,
+        0.9154132554181387
+      ]
+    },
+    "retrievalThresholdChanged": false,
+    "liveProviderCalls": 0
+  },
+  "liveDemoCompleted": {
+    "status": "passed",
+    "evidenceFile": "docs/evaluation/live-demo-results.json",
+    "workflowUsage": {
+      "steps": 12,
+      "toolCalls": 2,
+      "modelCalls": 6
+    },
+    "drafts": {
+      "total": 4,
+      "supported": 4,
+      "followUps": 1
+    },
+    "postRunChecks": {
+      "status": "passed",
+      "approvedSourceBackedDrafts": 4,
+      "claimsChecked": 5,
+      "citationsChecked": 5,
+      "allCitationsOwned": true,
+      "automatedDemoApprovalCount": 4,
+      "optOutBlocked": true,
+      "completedRunReplayBlocked": true,
+      "contactActivitiesUnchanged": true,
+      "providerCallsDuringPostRunChecks": 0
+    },
+    "simulatedContacts": 4,
+    "opportunities": 1,
+    "optOuts": 1,
+    "instrumentedModelAttempts": 9,
+    "humanDraftRatings": "pending",
+    "browserAcceptance": "pending",
+    "realMessagesSent": 0,
+    "httpOwnershipChecks": "Primary and secondary login passed; secondary profile/lead detail denied; both lead lists contain owned rows only."
+  },
+  "websiteReadiness": {
+    "status": "passed",
+    "file": "docs/evaluation/website-readiness.json",
+    "frontendProxy": "passed",
+    "login": "passed",
+    "savedLeads": 3,
+    "completedWorkflowVisible": true,
+    "browserVisualReview": "pending",
+    "providerCalls": 0
+  }
 }

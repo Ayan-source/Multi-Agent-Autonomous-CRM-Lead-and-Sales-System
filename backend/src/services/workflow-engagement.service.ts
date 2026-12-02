@@ -8,8 +8,9 @@ import type { TextModel } from "./ai/model.ts";
 import { applyWorkflowUpdate, consumeWorkflowBudget, validateWorkflowState, WORKFLOW_LIMITS, type SalesWorkflowState, type SalesWorkflowUpdate } from "./ai/workflow-state.ts";
 import { REPLY_CLASSES, type ReplyClassification } from "./ai/reply-classification.ts";
 import { persistResponseOutcome } from "./crm-update.service.ts";
-import { suppressionHash } from "./suppression.service.ts";
+import { suppressionHash, isSuppressed } from "./suppression.service.ts";
 import { CompanySearchNotFoundError } from "./company-search.service.ts";
+import { createCampaignKnowledgeService } from "./campaign-knowledge.service.ts";
 
 type DraftRef = { id: string; leadId: string; status: string };
 type ReplyRef = { id: string; leadId: string; classification: ReplyClassification; reviewPending: boolean };
@@ -23,16 +24,34 @@ export interface EngagementServices {
   contacted(ownerId: string, runId: string): Promise<string[]>;
   replies(ownerId: string, runId: string, leadIds: string[]): Promise<ReplyRef[]>;
   updateCrm(ownerId: string, runId: string, responseId: string): Promise<void>;
+  prepareFollowUps?(state:SalesWorkflowState):Promise<{draftIds:string[];modelCalls:number;budgetExceeded:boolean}>;
 }
 export function workflowDraftRequestId(runId: string, qualificationId: string) {
   const bytes = createHash("sha256").update(JSON.stringify(["workflow-draft-v1", runId, qualificationId])).digest().subarray(0, 16);
   bytes[6] = (bytes[6] & 15) | 64; bytes[8] = (bytes[8] & 63) | 128;
   const hex = bytes.toString("hex"); return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
-export function createEngagementServices(database: () => PrismaClient, model?: TextModel, embeddings?: () => KnowledgeEmbeddings): EngagementServices {
+export function createEngagementServices(database: () => PrismaClient, model?: TextModel, embeddings?: () => KnowledgeEmbeddings, automaticKnowledge=false): EngagementServices {
   const drafts = createOutreachDraftsService(database, model, createKnowledgeRetrievalService(database, embeddings));
   const contacts = createSimulatedContactService(database);
   return {
+    ...(automaticKnowledge?{async prepareFollowUps(state:SalesWorkflowState){
+      const responses=await database().leadResponse.findMany({where:{id:{in:state.replyIds},ownerId:state.ownerId,sourceRunId:state.runId,classification:{in:["interested","follow_up_required"]}},include:{followUpReview:true}});
+      const ids:string[]=[];
+      const attempts=async()=>await database().workflowEvent.count({where:{runId:state.runId,kind:"model",eventKey:{endsWith:":started"}}})+((await database().outreachDraft.aggregate({where:{ownerId:state.ownerId,sourceRunId:state.runId},_sum:{modelCalls:true}}))._sum.modelCalls??0);
+      for(const response of responses){
+        if(response.followUpReview?.status==="pending")continue;
+        const qualification=await database().qualification.findFirst({where:{id:{in:state.qualificationIds},ownerId:state.ownerId,leadId:response.leadId},select:{id:true}});
+        if(!qualification||await isSuppressed(database(),state.ownerId,(await database().lead.findFirstOrThrow({where:{id:response.leadId,ownerId:state.ownerId},select:{email:true}})).email))continue;
+        const requestId=workflowDraftRequestId(state.runId,`reply:${response.id}`);
+        const existing=await database().outreachDraft.findUnique({where:{ownerId_requestId:{ownerId:state.ownerId,requestId}}});
+        if(existing?.status==="generating")await database().outreachDraft.update({where:{id:existing.id},data:{status:"failed",errorCode:"interrupted_generation"}});
+        if(!existing&&await attempts()>=WORKFLOW_LIMITS.modelCalls)return {draftIds:ids,modelCalls:await attempts(),budgetExceeded:true};
+        const result=existing??await drafts.generate(state.ownerId,response.leadId,{qualificationId:qualification.id,requestId,responseId:response.id},state.runId);
+        ids.push(result.id);
+      }
+      return {draftIds:ids,modelCalls:await attempts(),budgetExceeded:false};
+    }}:{}),
     async eligible(ownerId, qualificationId) {
       try { return { leadId: (await readyQualification(database(), ownerId, qualificationId)).row.leadId }; }
       catch (error) { if (error instanceof OutreachConflictError || error instanceof CompanySearchNotFoundError) return null; throw error; }
@@ -54,6 +73,10 @@ export function createEngagementServices(database: () => PrismaClient, model?: T
       return draft;
     },
     async draft(ownerId, leadId, qualificationId, runId) {
+      if(automaticKnowledge){
+        const owned=await readyQualification(database(),ownerId,qualificationId,leadId);
+        await createCampaignKnowledgeService(database,embeddings).prepare(ownerId,owned.evaluation.icpRow.profileId);
+      }
       const result = await drafts.generate(ownerId, leadId, { qualificationId, requestId: workflowDraftRequestId(runId, qualificationId) }, runId);
       if (result.status === "generating") {
         // A recovered node found an interrupted generation reservation. Never spend model credit again.
@@ -131,7 +154,13 @@ export function createEngagementNodes(services: EngagementServices) {
       for (const responseId of state.replyIds) await services.updateCrm(state.ownerId, state.runId, responseId);
       const replies = await services.replies(state.ownerId, state.runId, state.leadIds);
       const contacted = await services.contacted(state.ownerId, state.runId);
-      const stage = replies.some(reply => reply.reviewPending) ? "reply_review" : contacted.some(id => !replies.some(reply => reply.leadId === id)) ? "awaiting_reply" : "completed";
+      let stage:SalesWorkflowState["stage"] = replies.some(reply => reply.reviewPending) ? "reply_review" : contacted.some(id => !replies.some(reply => reply.leadId === id)) ? "awaiting_reply" : "completed";
+      if(stage==="completed"&&services.prepareFollowUps){
+        const prepared=await services.prepareFollowUps(state);
+        state=applyWorkflowUpdate(state,{draftIds:prepared.draftIds,usage:{...state.usage,modelCalls:Math.max(state.usage.modelCalls,prepared.modelCalls)}});
+        if(prepared.budgetExceeded)return applyWorkflowUpdate(state,{stage:"failed",errorCode:"budget_exceeded"});
+        if(prepared.draftIds.length)stage="followup_draft_review";
+      }
       return applyWorkflowUpdate(state, { stage, replyIds: replies.map(reply => reply.id), replyOutcomes: replies.map(reply => ({ leadId: reply.leadId, responseId: reply.id, classification: reply.classification })) });
     }),
   };

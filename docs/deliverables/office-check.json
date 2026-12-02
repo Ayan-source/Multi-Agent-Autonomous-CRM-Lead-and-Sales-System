@@ -1,0 +1,10 @@
+{
+  "word": {
+    "opened": false,
+    "error": "Installed Word automation returned no document; the supplied original proposal also failed this automation check."
+  },
+  "powerpoint": {
+    "opened": false,
+    "error": "(-2147352567, 'Exception occurred.', (0, 'Microsoft PowerPoint 2010', 'PowerPoint could not open the file.', '', 0, -2147467259), None)"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "generator": "python-docx / python-pptx / ReportLab",
+  "docx": {
+    "paragraphs": 145,
+    "tables": 7,
+    "figures": 3
+  },
+  "reportPdf": {
+    "pages": 18
+  },
+  "pptx": {
+    "slides": 20,
+    "editableText": true,
+    "notes": 20
+  },
+  "nativeOfficeAndPdfRendering": "run separate verification"
+}

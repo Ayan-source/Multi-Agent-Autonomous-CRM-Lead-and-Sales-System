@@ -1,9 +1,25 @@
 {
-  "docxXmlParts": 7,
-  "slides": 17,
-  "presenterNotes": 17,
-  "relationships": "passed",
-  "geometry": "passed",
-  "xml": "passed",
-  "officeRendering": "pending user review"
+  "docx": {
+    "reopenedBy": "python-docx",
+    "parts": 22,
+    "paragraphs": 145,
+    "tables": 7,
+    "figures": 3
+  },
+  "pptx": {
+    "reopenedBy": "python-pptx",
+    "parts": 119,
+    "slides": 20,
+    "presenterNotes": 20
+  },
+  "reportPdf": {
+    "pages": 18,
+    "bytes": 381952
+  },
+  "presentationPdf": {
+    "pages": 20,
+    "bytes": 84009
+  },
+  "textOverflow": [],
+  "desktopOffice": "Native automation is unavailable here, including saving a new blank deck; user desktop opening remains pending."
 }

@@ -5,7 +5,7 @@ import type { Qualification } from "./Qualifications";
 import { SimulatedContact } from "./SimulatedContact";
 
 type Citation = { chunkId: string; documentId: string; sourceName: string; version: string; sourceLocation: string };
-export type Draft = { id: string; status: string; subject: string; body: string; tone: string; stale: boolean; suppressed: boolean; canApprove: boolean; canSimulate: boolean; errorCode: string | null; createdAt: string; reviewReason: string | null;
+export type Draft = { responseId?: string | null; id: string; status: string; subject: string; body: string; tone: string; stale: boolean; suppressed: boolean; canApprove: boolean; canSimulate: boolean; errorCode: string | null; createdAt: string; reviewReason: string | null;
   grounding: { status: string; reason?: string; claims?: { text: string; citations: Citation[] }[] } };
 const button = "rounded-md bg-brand px-4 py-2 text-sm text-on-brand disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 function DraftCard({ draft, saved }: { draft: Draft; saved: () => void }) {
@@ -17,7 +17,7 @@ function DraftCard({ draft, saved }: { draft: Draft; saved: () => void }) {
     finally { setBusy(false); }
   }
   return <article className="rounded-lg border border-line bg-canvas p-5"><div className="mb-3 flex flex-wrap justify-between gap-3"><h3 className="font-medium">{draft.subject || "Generating draft"}</h3><span className="text-xs text-muted">{draft.status.replaceAll("_", " ")}</span></div>
-    {draft.suppressed && <p className="mb-3 text-sm text-danger">This contact opted out. Outreach is blocked.</p>}
+    {draft.responseId && <p className="mb-3 text-xs text-brand">ResponseAgent follow-up draft, based on the saved reply and product sources.</p>}{draft.suppressed && <p className="mb-3 text-sm text-danger">This contact opted out. Outreach is blocked.</p>}
     {draft.stale && !draft.suppressed && <p className="mb-3 text-sm text-warning">Lead fit, ICP or product sources changed. Generate a new draft before approval or contact.</p>}
     <p className="whitespace-pre-wrap break-words text-sm leading-7">{draft.body || "Generation is still pending. Reload to check the saved result."}</p>
     <details className="mt-4 text-sm"><summary className="cursor-pointer text-brand">Supporting product sources</summary><div className="mt-3 space-y-3">{draft.grounding.claims?.filter(claim => claim.citations.length).map((claim, index) => <div key={index} className="border-l-2 border-line pl-3"><p className="text-ink">{claim.text}</p>{claim.citations.map(source => <div key={source.chunkId} className="mt-2 text-xs text-muted"><Link to="/knowledge" className="text-brand underline">{source.sourceName} · {source.version}</Link><span className="ml-2 break-all">{source.sourceLocation}</span></div>)}</div>)}{draft.grounding.reason && <p className="text-xs text-muted">{draft.grounding.reason}</p>}</div></details>

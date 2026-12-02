@@ -7,6 +7,7 @@ import { InputError, isUuid } from "../validators/crm.validation.ts";
 import { CompanySearchNotFoundError } from "./company-search.service.ts";
 import type { SearchDatabase, SearchBudgetLimits } from "./discovery-budget.service.ts";
 import { hunterToolBudget, hunterToolLimits, inTransaction, reserveHunterTool } from "./hunter-budget.service.ts";
+import { isSuppressed } from "./suppression.service.ts";
 
 export interface ContactSearchOptions { now?: () => Date; limits?: SearchBudgetLimits }
 const missing = () => new CompanySearchNotFoundError("Saved company or contact search not found.");
@@ -81,18 +82,27 @@ export function createContactSearchService(database: () => SearchDatabase = getD
       const operation = perform(ownerId, prospectId, company.domain, limit, refresh); pending.set(key, operation);
       try { return await operation; } finally { if (pending.get(key) === operation) pending.delete(key); }
     },
-    async importReviewed(ownerId: string, searchId: string, email: string) {
+    async importReviewed(ownerId: string, searchId: string, email: string, actor: "user" | "agent" = "user", campaignRunId?: string) {
       const row = isUuid(searchId) ? await database().contactSearch.findFirst({ where: { id: searchId, ownerId } }) : null;
       if (!row) throw missing();
       const prospect = await ownedCompany(ownerId, row.prospectId);
       const contact = storedContacts(row).find(contact => contact.email === email);
       if (!contact) throw new InputError({ email: "Choose an email from this saved contact search." });
       return inTransaction(database(), async tx => {
+        if (actor === "agent" && await isSuppressed(tx, ownerId, email)) return null;
+        if (campaignRunId) {
+          await tx.user.update({where:{id:ownerId},data:{updatedAt:new Date()}});
+          const run=await tx.workflowRun.findFirst({where:{id:campaignRunId,ownerId,autonomous:true},select:{targetLeadCount:true,includeHunterContact:true}});
+          if(!run)throw missing();
+          const existing=await tx.lead.findUnique({where:{ownerId_email:{ownerId,email}},select:{id:true,email:true}});
+          if(existing)return existing;
+          if(await tx.lead.count({where:{ownerId,sourceEvidence:{path:["campaignRunId"],equals:campaignRunId}}})>=(run.includeHunterContact?1:run.targetLeadCount))return null;
+        }
         const company = await tx.company.upsert({ where: { domain: row.domain }, update: {}, create: {
           domain: row.domain, name: prospect.name, provider: "hunter", sourceEvidence: { endpoint: "domain-search" }, retrievedAt: row.retrievedAt,
         } });
         return tx.lead.upsert({ where: { ownerId_email: { ownerId, email } }, update: {}, create: {
-          ...contact, ownerId, companyId: company.id,
+          ...contact, ownerId, companyId: company.id, sourceEvidence: { ...contact.sourceEvidence, savedBy: actor, ...(campaignRunId?{campaignRunId}:{}) },
         }, select: { id: true, email: true } });
       });
     },

@@ -1,6 +1,6 @@
 import type { RequestHandler } from "express";
 import type { PrismaClient } from "../generated/prisma/client.ts";
-import { isUuid, leadInput, pagination } from "../validators/crm.validation.ts";
+import { isUuid, leadInput, pagination, objectBody, InputError } from "../validators/crm.validation.ts";
 import { createLeadsService } from "../services/leads.service.ts";
 export function createLeadsController(database?: () => PrismaClient) {
   const service = createLeadsService(database);
@@ -23,5 +23,10 @@ export function createLeadsController(database?: () => PrismaClient) {
     if (!isUuid(id)) { response.status(404).json({ error: { code: "NOT_FOUND", message: "Lead not found." } }); return; }
     response.json({ lead: await service.update(response.locals.user.id, id, data) });
   };
-  return { list, detail, create, update };
+  const remove:RequestHandler=async(request,response)=>{
+    if(request.body!==undefined&&Object.keys(objectBody(request.body)).length)throw new InputError({body:"Delete lead accepts no body fields."});
+    if(!await service.remove(response.locals.user.id,String(request.params.leadId))){response.status(404).json({error:{code:"NOT_FOUND",message:"Lead not found."}});return;}
+    response.status(204).end();
+  };
+  return { list, detail, create, update, remove };
 }

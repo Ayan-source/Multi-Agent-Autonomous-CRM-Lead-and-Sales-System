@@ -24,7 +24,7 @@ export function createWorkflowHistory(database: () => PrismaClient, runId: strin
           if (!succeeded) throw new Error("Previous tool attempt is incomplete; automatic retry is blocked.");
           const saved = succeeded.details as unknown as AgentToolEvent;
           // Replay references only; never repeat an external request after an uncertain crash.
-          return { replay: { ...saved.result, requiresCompanyReview: value.tool === "searchCompanies", requiresContactReview: value.tool === "findBusinessContacts" } as AgentToolResult };
+          return { replay: { ...saved.result, requiresCompanyReview: saved.result?.requiresCompanyReview ?? value.tool === "searchCompanies", requiresContactReview: saved.result?.requiresContactReview ?? value.tool === "findBusinessContacts" } as AgentToolResult };
         }
         // A unique key reserves the real call before provider use. Do not upsert a reservation.
         await database().workflowEvent.create({ data: { runId, eventKey: `${value.callId}:started`, kind: "tool", details: JSON.parse(JSON.stringify(value)) } });

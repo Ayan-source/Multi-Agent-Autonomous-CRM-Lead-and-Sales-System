@@ -1,4 +1,4 @@
-﻿# SalesGenie AI — Architecture
+# SalesGenie AI — Architecture
 
 The implemented application is a conventional React/Express/PostgreSQL web app with agent services and a persistent LangGraph workflow. Application lead discovery uses Hunter APIs; the supplied CSV belongs exclusively to offline evaluation. All automated provider checks use mocks.
 
@@ -86,6 +86,29 @@ Product text is chunked with 1,000-character windows and 150-character overlap, 
 `/` is the public homepage. `/login` and `/register` are public; `/dashboard` and CRM routes are protected. The shared CrmPage supplies navigation/account/theme controls. ThemeProvider stores only appearance locally; sessions remain HttpOnly cookies. The public homepage can render while the session API is unavailable. Motion cleans up on unmount and respects reduced motion. The approved design guide is preserved in `docs/DESIGN_GUIDE.md`; temporary HTML previews were removed after implementation.
 
 Docker runs the development database at 127.0.0.1:5433 and the isolated test service at 127.0.0.1:5434. Express runs at port 3000 and Vite at 5173. Vite proxies API requests so cookies and origin validation use the frontend origin. `db:migrate` applies versioned migrations; `workflows:setup` prepares checkpoint storage. The test runner validates the dedicated database name/user/URL before writes and applies migrations twice to check repeatability.
+
+## Automatic campaign coordination
+
+The primary **Find leads** action is available directly on the selected ICP and Leads page. It creates an automatic fit-only run with `includeHunterContact: true` and a three-lead batch: up to two eligible saved leads and one Hunter contact. This policy reserves the Hunter slot even when sufficient saved leads exist. The model receives that goal; server tools cap company results and contact lookup limits at one, permit at most one company search and one contact lookup, and omit email-verification tools in this mode. Cached evidence can avoid live calls; missing results and duplicates can leave a partial batch. Older/advanced campaigns retain the saved-first policy below.
+
+The frontend polls saved workflow state, resolves contact references through the owner-scoped Leads API and renders actual contact rows, including automatically saved records that later need fit review. The main Leads list refreshes while visible. Search IDs are remembered per authenticated user/profile/ICP in browser session storage; opening/restoring a page never starts a provider request. Optional manual research controls remain collapsed.
+
+`DELETE /api/leads/:leadId` runs through the normal routes/controllers/services layout. The service atomically deletes by lead ID and authenticated owner. Foreign keys remove related CRM children; owner-level suppression hashes remain. Confirmation is handled in the browser. Deleting a CRM lead does not erase provider search snapshots or add a new suppression rule, so an explicitly requested later search can rediscover it.
+
+The campaign form defaults to automatic mode with a one-lead goal (maximum three). External research and draft preparation are explicit launch permissions. Older runs and the optional step-by-step mode retain manual research review.
+
+1. LeadFinderAgent ranks up to 200 owned new leads against the selected ICP, freshness, suppression and contact history. Complete suitable saved evidence can satisfy the goal without a model/Hunter call. Otherwise the research model sees bounded ICP/fact summaries, previous outcomes, available companies and allowances, and selects a validated tool or finishes.
+2. Campaign tool services save only companies/contacts returned by owned stored provider evidence. Records carry `savedBy: agent` and new leads carry `campaignRunId`. Owner locks, unique email constraints and a stored run goal bound imports. Search filters are never copied into missing contact facts.
+3. QualifierAgent applies the explainable fit policy automatically. Missing facts remain unknown and can require a saved human fit decision. The worker checks paused automatic campaigns every five seconds and queues eligible runs after saved decisions; this creates no approval.
+4. OutreachAgent prepares a versioned business-profile brief from the user's description/notes, indexes current profile sources locally and retrieves passages before drafting. Additional product documents remain supported. Supported drafts still require saved user approval before simulated contact.
+
+Draft retrieval queries include a bounded copy of the owned profile's business description plus recipient industry/role or the saved reply. Recipient-only queries can miss relevant product passages even when the brief is indexed. No retrieval threshold is lowered to force a match; missing or unsupported evidence still holds the draft.
+5. ResponseAgent interprets saved replies; ambiguous replies require review. For eligible interested/follow-up replies, it retrieves passages using the reply question and produces a separate grounded response draft linked by `OutreachDraft.responseId`. A newer reply, opt-out, changed facts or changed sources blocks stale use.
+6. CRMUpdateAgent records validated stages, activities and simulated opportunities idempotently. LangGraph pauses for follow-up draft review, records one approved follow-up batch, then completes. This prototype does not run an unlimited conversation or send real messages.
+
+`WorkflowRun.autonomous` and `targetLeadCount` are stored policy. The worker resumes from PostgreSQL checkpoints and durable tool/model reservations; it never repeats a completed external call merely because the process restarted. Exhausted lookup allowance completes research with saved evidence and an explicit activity summary. A provider authentication/outage failure stops the run with a safe error.
+
+Tests: `backend/test/database/campaign.test.ts`, `backend/test/campaign-candidates.test.ts`, `backend/test/campaign-policy.test.ts`, and graph/outreach regressions. Browser and live-provider acceptance remain separate checkpoints in `TASKS.md`.
 
 ## Evaluation, security and delivery
 

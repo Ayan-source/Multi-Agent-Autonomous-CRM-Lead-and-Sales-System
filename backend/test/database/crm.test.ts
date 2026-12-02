@@ -5,6 +5,7 @@ import { test } from "node:test";
 import { buildApp } from "../../src/app.ts";
 import { recordActivity } from "../../src/services/activities.service.ts";
 import { openTestDatabase } from "../../src/test-database.ts";
+import { suppressionHash } from "../../src/services/suppression.service.ts";
 
 test("CRM HTTP persistence, profile ownership and activity retries", async () => {
   const database = await openTestDatabase();
@@ -59,12 +60,24 @@ test("CRM HTTP persistence, profile ownership and activity retries", async () =>
     assert.equal((await profiles.json()).profiles[0].id, profile.id);
     assert.equal((await request("/business-profiles?limit=101")).status, 400);
     userId = randomUUID();
+    assert.equal((await request(`/leads/${leadId}`,"DELETE")).status,404);
     assert.equal((await request(`/business-profiles/${profile.id}`)).status, 404);
     const otherProfiles = await request("/business-profiles");
     assert.deepEqual(await otherProfiles.json(), { profiles: [], nextOffset: null });
     const changes = { description: "Updated synthetic studio", targetIndustries: ["Retail"], regions: ["Pakistan"], companySize: "1-50", notes: "Edited synthetic notes" };
     assert.equal((await request(`/business-profiles/${profile.id}`, "PATCH", changes)).status, 404);
     assert.equal((await request(`/business-profiles/${profile.id}`, "DELETE")).status, 404);
+    userId=owner.id;
+    assert.equal((await request("/leads/not-a-uuid","DELETE")).status,404);
+    assert.equal((await fetch(base+`/leads/${leadId}`,{method:"DELETE",headers:{Origin:headers.Origin}})).status,401);
+    assert.equal((await request(`/leads/${leadId}`,"DELETE",{ownerId:owner.id})).status,400);
+    await database.suppression.create({data:{ownerId:owner.id,emailHash:suppressionHash(email),reason:"Synthetic opt-out"}});
+    const deleted=await request(`/leads/${leadId}`,"DELETE");assert.equal(deleted.status,204);assert.equal(await deleted.text(),"");
+    assert.equal(await database.activity.count({where:{leadId:leadId!}}),0);
+    assert.equal((await request(`/leads/${leadId}`)).status,404);
+    assert.equal((await request(`/leads/${leadId}`,"DELETE")).status,404);
+    assert.ok(await database.suppression.findUnique({where:{ownerId_emailHash:{ownerId:owner.id,emailHash:suppressionHash(email)}}}));
+    leadId=undefined;
     userId = owner.id;
     assert.equal((await request("/business-profiles", "POST", {})).status, 400);
     const icp = await database.icp.create({ data: { profileId: profile.id, content: { synthetic: true }, promptVersion: "test", modelVersion: "test" } });

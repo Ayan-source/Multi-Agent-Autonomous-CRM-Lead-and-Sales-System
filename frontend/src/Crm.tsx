@@ -8,6 +8,7 @@ import { OutreachPanel } from "./Outreach";
 import { ResponsesPanel } from "./Responses";
 import { LeadTimeline } from "./Timeline";
 import { api, ApiError } from "./api/client";
+import { LeadFinderPicker } from "./LeadDiscovery";
 
 type Lead = { id: string; email: string; contactName: string | null; country: string | null; industry: string | null; jobTitle: string | null; provider: string; sourceEvidence: unknown; verificationStatus: string | null; verifiedAt: string | null; company: { name: string | null; domain: string } | null };
 type Profile = { id: string; description: string; targetIndustries: string[]; regions: string[]; companySize: string; notes: string | null; createdAt: string };
@@ -16,20 +17,38 @@ const input = "mt-2 block w-full rounded-md border border-line bg-canvas p-3 tex
 function LoadError({ message, retry }: { message: string; retry: () => void }) {
   return <div role="alert" className="rounded-md border border-danger bg-danger-soft p-4 text-sm text-danger">{message} <button className="ml-3 underline" onClick={retry}>Try again</button></div>;
 }
+export function DeleteLeadButton({leadId,label,deleted}:{leadId:string;label:string;deleted?:()=>void}){
+  const navigate=useNavigate();const [busy,setBusy]=useState(false);const [error,setError]=useState("");
+  async function remove(){
+    if(!window.confirm(`Delete ${label}? Its saved CRM history will also be removed. This cannot be undone.`))return;
+    setBusy(true);setError("");
+    try{await api<void>(`/leads/${leadId}`,"DELETE");window.dispatchEvent(new Event("leads-changed"));if(deleted)deleted();else navigate("/leads",{replace:true});}
+    catch(error){setError(error instanceof Error?error.message:"Could not delete this lead.");}
+    finally{setBusy(false);}
+  }
+  return <span className="inline-flex flex-col items-start gap-2"><button type="button" className="rounded-md border border-danger px-3 py-2 text-sm text-danger disabled:opacity-50" aria-label={`Delete lead ${label}`} disabled={busy} onClick={()=>void remove()}>{busy?"Deleting...":"Delete lead"}</button>{error&&<span role="alert" className="text-xs text-danger">{error}</span>}</span>;
+}
 export function Leads() {
   const [offset, setOffset] = useState(0);
   const [data, setData] = useState<{ leads: Lead[]; nextOffset: number | null } | null>(null);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
+  useEffect(()=>{
+    const refresh=()=>{if(document.visibilityState!=="hidden")setAttempt(value=>value+1);};
+    const timer=setInterval(refresh,5000);
+    window.addEventListener("focus",refresh);
+    return()=>{clearInterval(timer);window.removeEventListener("focus",refresh);};
+  },[]);
   useEffect(() => {
-    const controller = new AbortController(); setData(null); setError("");
+    const controller = new AbortController(); setError("");
     void api<{ leads: Lead[]; nextOffset: number | null }>(`/leads?limit=20&offset=${offset}`, "GET", undefined, controller.signal)
       .then(setData).catch(error => { if (!controller.signal.aborted) setError(error.message); });
     return () => controller.abort();
   }, [offset, attempt]);
-  return <CrmPage title="Leads"><div className="mb-5 flex items-center justify-between gap-4"><p className="text-sm text-muted">Your saved contacts and their sources.</p><Link to="/leads/new" className={button}>New lead</Link></div>
+  return <CrmPage title="Leads"><div className="mb-5 flex flex-wrap items-center justify-between gap-4"><p className="text-sm text-muted">Your saved contacts and their sources.</p><div className="flex items-center gap-4"><Link to="/workflows" className="text-sm text-brand underline">Campaign settings</Link><Link to="/leads/new" className="text-sm text-brand underline">Add manually</Link></div></div>
+    <LeadFinderPicker />
     {error ? <LoadError message={error} retry={() => setAttempt(attempt + 1)} /> : !data ? <p role="status">Loading leads...</p> : <>
-      {data.leads.length === 0 ? <p className="rounded-lg border border-line bg-canvas p-8">No leads here yet. Create a manual lead to get started.</p> : <div className="overflow-x-auto rounded-lg border border-line bg-canvas"><table className="w-full text-left text-sm"><thead className="bg-paper text-muted"><tr>{["Contact", "Company", "Job title", "Source"].map(label => <th key={label} className="px-5 py-3 font-medium">{label}</th>)}</tr></thead><tbody>{data.leads.map(lead => <tr key={lead.id} className="border-t border-line"><td className="px-5 py-4"><Link className="font-medium text-brand underline" to={`/leads/${lead.id}`}>{lead.contactName ?? lead.email}</Link><p className="mt-1 text-xs text-muted">{lead.contactName ? lead.email : "Name unknown"}</p></td><td className="px-5 py-4">{lead.company?.name ?? lead.company?.domain ?? "Unknown"}</td><td className="px-5 py-4">{lead.jobTitle ?? "Unknown"}</td><td className="px-5 py-4">{lead.provider}</td></tr>)}</tbody></table></div>}
+      {data.leads.length === 0 ? <div className="rounded-lg border border-line bg-canvas p-8"><p>No leads saved yet. Choose your business above and click Find leads. Results appear here automatically.</p><Link className="mt-4 inline-block text-brand underline" to="/workflows">Start a campaign</Link></div> : <div className="overflow-x-auto rounded-lg border border-line bg-canvas"><table className="w-full text-left text-sm"><thead className="bg-paper text-muted"><tr>{["Contact", "Company", "Job title", "Source", "Actions"].map(label => <th key={label} className="px-5 py-3 font-medium">{label}</th>)}</tr></thead><tbody>{data.leads.map(lead => <tr key={lead.id} className="border-t border-line"><td className="px-5 py-4"><Link className="font-medium text-brand underline" to={`/leads/${lead.id}`}>{lead.contactName ?? lead.email}</Link><p className="mt-1 text-xs text-muted">{lead.contactName ? lead.email : "Name unknown"}</p></td><td className="px-5 py-4">{lead.company?.name ?? lead.company?.domain ?? "Unknown"}</td><td className="px-5 py-4">{lead.jobTitle ?? "Unknown"}</td><td className="px-5 py-4">{lead.provider}</td><td className="px-5 py-4"><DeleteLeadButton leadId={lead.id} label={lead.email} deleted={()=>{setData(current=>current?{...current,leads:current.leads.filter(row=>row.id!==lead.id)}:current);if(data.leads.length===1&&offset>0)setOffset(Math.max(0,offset-20));else setAttempt(value=>value+1);}}/></td></tr>)}</tbody></table></div>}
       <div className="mt-5 flex items-center gap-4"><button className={button} disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - 20))}>Previous</button><span className="text-sm">Page {offset / 20 + 1}</span><button className={button} disabled={data.nextOffset === null} onClick={() => setOffset(data.nextOffset!)}>Next</button></div>
     </>}
   </CrmPage>;
@@ -78,7 +97,7 @@ export function LeadDetail() {
       <ResponsesPanel key={`responses:${lead.id}:${lead.email}`} leadId={lead.id} changed={() => setEngagementVersion(value => value + 1)} />
       <LeadTimeline key={`timeline:${lead.id}`} leadId={lead.id} refreshKey={engagementVersion} />
       <section className="my-5 rounded-lg border border-line bg-canvas p-6"><h2 className="mb-3 text-sm font-medium">Source evidence</h2><pre className="whitespace-pre-wrap break-words text-xs text-muted">{lead.sourceEvidence ? JSON.stringify(lead.sourceEvidence, null, 2) : "No source evidence recorded."}</pre></section>
-      <button className={button} onClick={() => setEdit(true)}>Edit lead</button>
+      <div className="flex flex-wrap items-center gap-3"><button className={button} onClick={() => setEdit(true)}>Edit lead</button><DeleteLeadButton leadId={lead.id} label={lead.email}/></div>
     </>}
   </CrmPage>;
 }
@@ -139,7 +158,7 @@ function ProfileActions({ profileId, onDeleted }: { profileId: string; onDeleted
     finally { setBusy(false); }
   }
   return <div className="mt-4"><div className="flex flex-wrap items-center gap-3">
-    <Link to={`/business-profiles/${profileId}/edit`} className="rounded-md border border-line px-4 py-2 text-sm text-brand">Edit</Link>
+    <Link to={`/workflows?profileId=${profileId}`} className={button}>Start agent campaign</Link><Link to={`/business-profiles/${profileId}/edit`} className="rounded-md border border-line px-4 py-2 text-sm text-brand">Edit</Link>
     <button disabled={busy} onClick={() => void remove()} className="rounded-md border border-danger px-4 py-2 text-sm text-danger disabled:opacity-50">{busy ? "Deleting..." : "Delete"}</button>
   </div>{error && <p className="mt-3 text-sm text-danger" role="alert">{error}</p>}</div>;
 }

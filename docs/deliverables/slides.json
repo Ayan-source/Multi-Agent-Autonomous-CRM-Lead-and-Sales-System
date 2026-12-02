@@ -1,19 +1,235 @@
 [
-  {"eyebrow":"COURSE PROJECT / IMPLEMENTATION","title":"SalesGenie AI","subtitle":"A multi-agent CRM lead and sales workflow","kind":"cover","body":["Business context → research → review → CRM","Local prototype · Simulated outreach"],"notes":"Introduce the project as a working application rather than a chatbot. Explain that autonomy is bounded by saved evidence, validated tools and human review. Do not describe simulated opportunities as actual sales. Add any course-required presenter details before submission."},
-  {"eyebrow":"THE PROBLEM","title":"An introduction needs context.","kind":"statement","body":["Customer criteria, contact evidence and product facts often sit apart.","A generated message does not prove lead fit or factual support.","The project makes decisions and their evidence visible in one workflow."],"notes":"Use a small-shop inventory example. Explain the need to know the target industry, region, company size and decision-maker role before drafting. Avoid claiming measured time savings or commercial results."},
-  {"eyebrow":"PROJECT OBJECTIVES","title":"Useful autonomy. Visible decisions.","body":["Connect specialized agents through shared, persistent state.","Use external tools and retrieve business knowledge before drafting.","Pause uncertainty and outreach decisions for review.","Test repeatability, ownership and failure behavior."],"notes":"Point out that workflow routing and side effects belong to the backend. A language model supplies structured suggestions within that boundary. The project demonstrates agentic behavior without giving the model unrestricted control."},
-  {"eyebrow":"THE EXPERIENCE","title":"From business to next action.","kind":"flow","body":["Business profile / selected ICP","Research / reviewed candidates","Fit assessment / review","Grounded draft / approval","Simulated reply / CRM update"],"notes":"Walk through the five blocks. A user may manage multiple business profiles for different products. A proposed ICP is stored as a version and selected before downstream work. Both fit and draft reviews are separate checkpoints."},
-  {"eyebrow":"SYSTEM ARCHITECTURE","title":"A familiar web app, with agents.","kind":"architecture","body":["React + TypeScript + Tailwind / Private workspace and review screens","Express + Prisma + LangGraph / Validated services and workflow worker","PostgreSQL + pgvector / CRM, checkpoints and product knowledge"],"notes":"The frontend calls Express through the local Vite proxy. Routes register endpoints, controllers handle HTTP and services own business logic and Prisma queries. Hunter and Groq are backend adapters. PostgreSQL is the database; pgvector is its vector extension, not a second database server."},
-  {"eyebrow":"SPECIALIZED RESPONSIBILITIES","title":"Six roles. One coordinated workflow.","kind":"agents","body":["BusinessProfileAgent / Structured ICP","LeadFinderAgent / Bounded research","QualifierAgent / Evidence and fit","OutreachAgent / Grounded draft","ResponseAgent / Intent and review","CRMUpdateAgent / Durable outcomes"],"notes":"These names describe specialized responsibilities and graph/service boundaries. They are not six independently trained models. Business-profile generation happens through the ICP service; the workflow consumes the selected stored ICP. Some nodes are deterministic."},
-  {"eyebrow":"LLM AND APPLICATION BOUNDARY","title":"The model proposes. Services enforce.","body":["LLM: propose an ICP, choose allowed research tools and draft from sources.","Rules: calculate scores, validate output, enforce ownership and budgets.","Human: resolve uncertain fit, approve drafts and review ambiguous replies."],"notes":"Explain why the LLM does not write directly to the database. Its structured output is validated by backend code before persistence. It cannot override deterministic scores, invent missing company facts or grant itself external-research permission."},
-  {"eyebrow":"TOOLS AND EXTERNAL INTEGRATION","title":"Hunter finds evidence. Tools bound access.","body":["Company discovery, business-contact lookup and email verification.","LangChain structured tools validate inputs and audit bounded results.","External research is explicit; cache reuse avoids unnecessary requests.","An MCP server is optional and is not required for these internal tools."],"notes":"Distinguish Hunter from a generic search engine. Mention the application daily/monthly limits separately from Hunter account credits. All automated verification uses mocked providers; do not initiate a live search during this presentation unless you deliberately choose to spend the allowance."},
-  {"eyebrow":"RETRIEVAL-AUGMENTED GENERATION","title":"Product facts beside every draft.","kind":"flow","body":["Versioned product source text","Overlapping source passages","Local MiniLM / 384-dimensional vectors","Owner-scoped pgvector retrieval","Structured draft / source validation"],"notes":"A product document is divided into chunks, embedded locally and searched for relevant passages. The LLM sees retrieved context, then its claim references are checked. The pinned q8 model weights are about 23 MB; runtime and additional cache files take more space. Missing support holds the draft."},
-  {"eyebrow":"EXPLAINABLE QUALIFICATION","title":"A score is evidence, not buying intent.","kind":"weights","body":["Industry / 35","Region / 25","Company size / 20","Job role / 20"],"notes":"High Fit begins at 75 and Medium Fit at 40. Mandatory industry or region mismatches exclude. Unknown evidence and borderline thresholds can require review even when a numeric score looks promising. Company size uses range containment. Changing facts invalidates earlier decisions."},
-  {"eyebrow":"PERSISTENCE AND RECOVERY","title":"Pause, review, resume.","body":["LangGraph saves compact IDs, stage, scores and usage.","PostgreSQL checkpoints preserve progress across worker restarts.","Saved decisions and input fingerprints prevent stale approvals.","Current ceilings: 3 leads, 30 steps, 6 model calls, 10 tool calls per run."],"notes":"Explain the difference between relational records and graph checkpoints. Resume does not itself approve a review. Replay and idempotency protections avoid duplicating a logical action; recovery tests use actual PostgreSQL with mocked external providers."},
-  {"eyebrow":"SECURITY AND USER CONTROL","title":"Private workspaces. Explicit actions.","body":["Session-derived ownership, protected routes and origin-checked writes.","Password hashes, token digests and private no-store API responses.","Draft approval precedes simulated contact.","Unsubscribe persists suppression and blocks future outreach."],"notes":"The prototype stores no session token in localStorage. Production would require HTTPS, deployment configuration, shared rate limiting and retention/deletion planning. This is a local project review, not a penetration-test certification."},
-  {"eyebrow":"AUTOMATED EVIDENCE","title":"Test behavior before claiming quality.","kind":"evidence","body":["124 / Regular backend tests passed","26 / React server renders across two themes","12 / Synthetic evaluation cases","Pending / Browser and real-data acceptance"],"notes":"These are observed software checks, not live sales-quality metrics. See verification.json for the database suite and commands. The UI checks render actual React screens but do not simulate a complete browser session. Hunter/Groq are mocked. The GitHub workflow is added; its hosted run still needs confirmation after push."},
-  {"eyebrow":"EVALUATION DESIGN","title":"Keep measurement honest.","body":["Reserved CSV stays outside CRM; permitted use must be confirmed.","Independent labels and separate development / held-out sets.","Precision, recall, F1 and accuracy include sample and confusion counts.","Human draft rubric: relevance, personalization, support, tone and CTA."],"notes":"The synthetic harness has repeated simple scenario patterns and does not measure real-world generalization. Its perfect fixture result must never be presented as 100% lead accuracy. Real held-out metrics, human ratings, live duration and provider cost remain pending."},
-  {"eyebrow":"DEMONSTRATION","title":"Follow one lead. Inspect every decision.","kind":"flow","body":["Register / seed fictional profile and leads","Prepare knowledge / inspect selected ICP","Run saved-lead fit checks / resolve review","Approve draft / simulate contact and reply","Resume / inspect timeline and dashboard"],"notes":"Use docs/DEMO.md. The saved-lead, fit-only run needs no provider request. Generating a draft requires explicit Groq configuration and permission. Do not enable Hunter research casually. Repeat an interested reply and inspect one opportunity, then demonstrate opt-out on a suitable separate path. Reseeding preserves previous progress."},
-  {"eyebrow":"LIMITATIONS AND NEXT WORK","title":"What remains to be demonstrated.","body":["User browser, keyboard and mobile acceptance.","Permitted real-data evaluation and independently rated drafts.","Optional live-provider rehearsal and observed usage/cost.","Public hosting hardening and real messaging are separate extensions."],"notes":"Separate implementation readiness from acceptance and measurement. No email/SMS delivery, conversion uplift or production readiness has been demonstrated. The current setup is a local course demo; ask the course evaluator whether hosting is required."},
-  {"eyebrow":"CONCLUSION","title":"A workflow you can inspect.","kind":"cover","subtitle":"Specialized agents. Shared context. Human judgement.","body":["Structured generation + tools + retrieval + durable CRM","Questions and demonstration"],"notes":"Close by connecting the contribution to the original objective: this is a multi-step, persistent, tool-using application rather than only text generation. Refer to the implementation report for verified evidence and pending evaluation. Main references: LangGraph JavaScript docs; Lewis et al. 2020 RAG; Reimers and Gurevych 2019 Sentence-BERT; pgvector documentation."}
+  {
+    "eyebrow": "COURSE PROJECT / IMPLEMENTATION",
+    "title": "SalesGenie AI",
+    "subtitle": "Multi-Agent Autonomous CRM Lead and Sales System",
+    "kind": "cover",
+    "body": [
+      "Business context → research → review → CRM",
+      "Local prototype · Simulated outreach"
+    ],
+    "notes": "Introduce the project as a working application rather than a chatbot. Explain that autonomy is bounded by saved evidence, validated tools and human review. Do not describe simulated opportunities as actual sales. Add any course-required presenter details before submission."
+  },
+  {
+    "eyebrow": "THE PROBLEM",
+    "title": "Problem statement",
+    "kind": "statement",
+    "body": [
+      "Customer criteria, contact evidence and product facts often sit apart.",
+      "A generated message does not prove lead fit or factual support.",
+      "The project makes decisions and their evidence visible in one workflow."
+    ],
+    "notes": "Use a small-shop inventory example. Explain the need to know the target industry, region, company size and decision-maker role before drafting. Avoid claiming measured time savings or commercial results."
+  },
+  {
+    "eyebrow": "PROJECT OBJECTIVES",
+    "title": "Project objectives",
+    "body": [
+      "Connect specialized agents through shared, persistent state.",
+      "Use external tools and retrieve business knowledge before drafting.",
+      "Pause uncertainty and outreach decisions for review.",
+      "Test repeatability, ownership and failure behavior."
+    ],
+    "notes": "Point out that workflow routing and side effects belong to the backend. A language model supplies structured suggestions within that boundary. The project demonstrates agentic behavior without giving the model unrestricted control."
+  },
+  {
+    "eyebrow": "THE EXPERIENCE",
+    "title": "End-to-end workflow",
+    "kind": "flow",
+    "body": [
+      "Business profile / selected ICP",
+      "Reuse or research / automatic saving",
+      "Fit assessment / exception review",
+      "Sourced draft / saved approval",
+      "Reply / sourced follow-up / CRM"
+    ],
+    "notes": "Start one automatic campaign after selecting an ICP. The LeadFinderAgent can reuse suitable evidence or choose Hunter tools and save returned records. Qualification, knowledge preparation, drafting and CRM handoffs follow automatically. Save fit/draft/reply decisions where required; the worker continues without routine Resume clicks. Contact remains simulated. The primary Find leads action reserves up to two saved-lead slots and one Hunter-contact slot, with one company search and one contact lookup at most. Contacts are saved and displayed without manual import."
+  },
+  {
+    "eyebrow": "SYSTEM ARCHITECTURE",
+    "title": "System architecture",
+    "kind": "architecture",
+    "body": [
+      "React + TypeScript + Tailwind / Private workspace and review screens",
+      "Express + Prisma + LangGraph / Validated services and workflow worker",
+      "PostgreSQL + pgvector / CRM, checkpoints and product knowledge"
+    ],
+    "notes": "The frontend calls Express through the local Vite proxy. Routes register endpoints, controllers handle HTTP and services own business logic and Prisma queries. Hunter and Groq are backend adapters. PostgreSQL is the database; pgvector is its vector extension, not a second database server."
+  },
+  {
+    "eyebrow": "SPECIALIZED RESPONSIBILITIES",
+    "title": "Specialized agent responsibilities",
+    "kind": "agents",
+    "body": [
+      "BusinessProfileAgent / LLM-generated structured ICP",
+      "LeadFinderAgent / Reuse, research and auto-save",
+      "QualifierAgent / Rule-based fit; review exceptions",
+      "OutreachAgent / Prepare RAG and sourced drafts",
+      "ResponseAgent / Intent and grounded follow-up",
+      "CRMUpdateAgent / Validated, idempotent CRM writes"
+    ],
+    "notes": "These names describe specialized responsibilities and graph/service boundaries. They are not six independently trained models. Business-profile generation happens through the ICP service; the workflow consumes the selected stored ICP. Some nodes are deterministic. Automatic saving belongs to LeadFinderAgent only; the other responsibilities handle qualification, product context, drafts, replies and CRM. They share LangGraph state and validated service boundaries."
+  },
+  {
+    "eyebrow": "LLM AND APPLICATION BOUNDARY",
+    "title": "LLM, backend and human roles",
+    "body": [
+      "LLM: propose an ICP, choose allowed research tools and draft from sources.",
+      "Rules: calculate scores, validate output, enforce ownership and budgets.",
+      "Human: resolve uncertain fit, approve drafts and review ambiguous replies."
+    ],
+    "notes": "Explain why the LLM does not write directly to the database. Its structured output is validated by backend code before persistence. It cannot override deterministic scores, invent missing company facts or grant itself external-research permission."
+  },
+  {
+    "eyebrow": "TOOLS AND EXTERNAL INTEGRATION",
+    "title": "External tools and API integration",
+    "body": [
+      "Company discovery, business-contact lookup and email verification.",
+      "LangChain structured tools validate inputs and audit bounded results.",
+      "External research is explicit; cache reuse avoids unnecessary requests.",
+      "An MCP server is optional and is not required for these internal tools."
+    ],
+    "notes": "Distinguish Hunter from a generic search engine. Mention the application daily/monthly limits separately from Hunter account credits. All automated verification uses mocked providers; do not initiate a live search during this presentation unless you deliberately choose to spend the allowance."
+  },
+  {
+    "eyebrow": "RETRIEVAL-AUGMENTED GENERATION",
+    "title": "Retrieval-augmented generation",
+    "kind": "flow",
+    "body": [
+      "Product sources / Business brief + notes",
+      "Source passages / Overlapping chunks",
+      "Local embeddings / MiniLM: 384 dimensions",
+      "Vector retrieval / Owner and profile filters",
+      "Draft checks / Source support and review"
+    ],
+    "notes": "A product document is divided into chunks, embedded locally and searched for relevant passages. The LLM sees retrieved context, then its claim references are checked. The pinned q8 model weights are about 23 MB; runtime and additional cache files take more space. Missing support holds the draft. Automatic drafting creates a traceable business brief from the owner's description/notes and indexes current sources locally. Follow-up retrieval uses the saved reply question; unsupported answers remain held."
+  },
+  {
+    "eyebrow": "EXPLAINABLE QUALIFICATION",
+    "title": "Explainable lead qualification",
+    "kind": "weights",
+    "body": [
+      "Industry / 35",
+      "Region / 25",
+      "Company size / 20",
+      "Job role / 20"
+    ],
+    "notes": "High Fit begins at 75 and Medium Fit at 40. Mandatory industry or region mismatches exclude. Unknown evidence and borderline thresholds can require review even when a numeric score looks promising. Company size uses range containment. Changing facts invalidates earlier decisions."
+  },
+  {
+    "eyebrow": "PERSISTENCE AND RECOVERY",
+    "title": "Persistent workflow and recovery",
+    "body": [
+      "LangGraph saves compact IDs, stage, scores and usage.",
+      "PostgreSQL checkpoints preserve progress across worker restarts.",
+      "Saved decisions and input fingerprints prevent stale approvals.",
+      "Current ceilings: 3 leads, 30 steps, 6 model calls, 10 tool calls per run."
+    ],
+    "notes": "Explain the difference between relational records and graph checkpoints. Resume does not itself approve a review. Replay and idempotency protections avoid duplicating a logical action; recovery tests use actual PostgreSQL with mocked external providers. Automatic campaigns continue after saved reviews and replies. The worker never invents approval. One reviewed follow-up batch completes the prototype; exhausted lookup allowance uses saved evidence and a visible decision summary."
+  },
+  {
+    "eyebrow": "SECURITY AND USER CONTROL",
+    "title": "Security and user control",
+    "body": [
+      "Session-derived ownership, protected routes and origin-checked writes.",
+      "Password hashes, token digests and private no-store API responses.",
+      "Draft approval precedes simulated contact.",
+      "Unsubscribe persists suppression and blocks future outreach."
+    ],
+    "notes": "The prototype stores no session token in localStorage. Production would require HTTPS, deployment configuration, shared rate limiting and retention/deletion planning. This is a local project review, not a penetration-test certification. Owners can confirm deletion from list/details; related CRM rows are removed while existing opt-out hashes survive."
+  },
+  {
+    "eyebrow": "AUTOMATED EVIDENCE",
+    "title": "Automated verification results",
+    "kind": "evidence",
+    "body": [
+      "134 / Backend tests passed",
+      "30 / PostgreSQL tests passed",
+      "26 / React render checks passed",
+      "Pending / Independent human evaluation"
+    ],
+    "notes": "These are observed software checks, not live sales-quality metrics. See verification.json for the database suite and commands. The UI checks render actual React screens but do not simulate a complete browser session. Hunter/Groq are mocked. The GitHub workflow is added; its hosted run still needs confirmation after push."
+  },
+  {
+    "eyebrow": "EVALUATION DESIGN",
+    "title": "Evaluation methodology",
+    "body": [
+      "763 source records / 98 missing industry values",
+      "20-record diagnostic / Frozen 10 + 10 split",
+      "Reference labels / Assistant-authored; human review pending",
+      "Separate measurements / Filtering, scoring and review coverage"
+    ],
+    "notes": "The supplied CSV remains outside the CRM. Its Windows-1252 source copy and source hash were preserved. A purposive twenty-record sample was annotated before production predictions. The labels are provisional assistant references, not independent human ground truth; no population-accuracy claim is justified."
+  },
+  {
+    "eyebrow": "REAL-DATA DIAGNOSTIC / PROVISIONAL LABELS",
+    "title": "Measured CSV results and review coverage",
+    "kind": "real-evaluation",
+    "body": [
+      "20 records: 5 industry/region matches; 15 excluded.",
+      "All 5 matches need review; 0 automatically approved.",
+      "Held-out binary approval: accuracy 0.70; recall 0; precision undefined.",
+      "Small purposive sample; not full-system or population accuracy."
+    ],
+    "notes": "The mandatory industry/region filter agrees with the provisional references: development TP2/TN8 and held-out TP3/TN7, with zero FP/FN. This is a narrow retrieval check on a purposive sample. Score-only and automatic-approval decisions predict no positives: development accuracy .80 and held-out .70; both have recall/F1 zero and precision undefined. All twenty lack company size, and exact role matching misses semantic title variants. The routing result is fifteen exclusions plus five review abstentions, not five definitive rejections. Offline measurement made zero provider requests and zero CRM writes. Groq ICP generation and the separate saved functional demo must be reported separately."
+  },
+  {
+    "eyebrow": "SAVED LIVE-PROVIDER DEMONSTRATION",
+    "title": "Completed agent workflow evidence",
+    "kind": "live-demo-evidence",
+    "body": [
+      "2 saved fixtures + 1 Hunter contact; one search and one lookup.",
+      "4 source-backed drafts; 3 replies; 1 simulated opportunity.",
+      "12 steps, 2 tool calls, 6 workflow model calls.",
+      "Opt-out and replay checks passed; demo approvals are automated."
+    ],
+    "notes": "The saved primary-account workflow completed using real Groq and bounded Hunter access. It generated three initial drafts and one grounded follow-up, recorded four simulated contact activities, classified three prescribed clear replies, created one simulated opportunity and persisted one opt-out. Post-run verification checked five claim excerpts against five citations in owned sources, blocked another opted-out simulation, and confirmed a completed run cannot replay. Two account logins and owner isolation passed. The six workflow model calls exclude separate ICP generation and failed earlier local attempts; the instrumented total was nine attempts, including those earlier failures. Approvals were explicitly labelled automated evaluation reviews, not independent human ratings. No real outbound messages were sent; no CSV contacts were imported into CRM."
+  },
+  {
+    "eyebrow": "DEMONSTRATION",
+    "title": "Demonstration sequence",
+    "kind": "flow",
+    "body": [
+      "Register / Fictional demo account",
+      "Start campaign / Selected ICP and lead goal",
+      "Agent research / Reuse or save tool results",
+      "Draft approval / Simulated contact and reply",
+      "Follow-up review / CRM and timeline"
+    ],
+    "notes": "Use docs/DEMO.md. The saved-lead, fit-only run needs no provider request. Generating a draft requires explicit Groq configuration and permission. Do not enable Hunter research casually. Repeat an interested reply and inspect one opportunity, then demonstrate opt-out on a suitable separate path. Reseeding preserves previous progress."
+  },
+  {
+    "eyebrow": "LIMITATIONS AND NEXT WORK",
+    "title": "Limitations and future work",
+    "body": [
+      "User browser, keyboard and mobile acceptance.",
+      "Independent reference labels and human draft-quality ratings.",
+      "Live functional evidence is separate from population-quality claims.",
+      "Public hosting hardening and real messaging remain separate extensions."
+    ],
+    "notes": "Separate implementation readiness from acceptance and measurement. No email/SMS delivery, conversion uplift or production readiness has been demonstrated. The current setup is a local course demo; ask the course evaluator whether hosting is required."
+  },
+  {
+    "eyebrow": "CONCLUSION",
+    "title": "Conclusion",
+    "kind": "cover",
+    "subtitle": "Specialized agents. Shared context. Human judgement.",
+    "body": [
+      "Structured generation + tools + retrieval + durable CRM",
+      "Questions and demonstration"
+    ],
+    "notes": "Close by connecting the contribution to the original objective: this is a multi-step, persistent, tool-using application rather than only text generation. Refer to the implementation report for verified evidence and pending evaluation. Main references: LangGraph JavaScript docs; Lewis et al. 2020 RAG; Reimers and Gurevych 2019 Sentence-BERT; pgvector documentation."
+  },
+  {
+    "eyebrow": "SOURCES",
+    "title": "References",
+    "kind": "references",
+    "body": [
+      "LangGraph — JavaScript orchestration documentation",
+      "Lewis et al. (2020) — Retrieval-Augmented Generation",
+      "Reimers & Gurevych (2019) — Sentence-BERT",
+      "pgvector — PostgreSQL vector extension"
+    ],
+    "notes": "Primary references: https://docs.langchain.com/oss/javascript/langgraph/overview ; https://arxiv.org/abs/2005.11401 ; https://aclanthology.org/D19-1410/ ; https://github.com/pgvector/pgvector . Project-specific behavior is evidenced by the repository source and verification ledger."
+  }
 ]

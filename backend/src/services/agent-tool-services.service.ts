@@ -9,12 +9,15 @@ import { createKnowledgeRetrievalService } from "./knowledge-retrieval.service.t
 import { CompanySearchNotFoundError } from "./company-search.service.ts";
 import type { AgentToolServices } from "./ai/agent-tools.ts";
 import { validateWorkflowState, type SalesWorkflowState } from "./ai/workflow-state.ts";
+import { createCampaignCandidatesService } from "./campaign-candidates.service.ts";
 
 type ToolServiceOptions = {
   companies?: ReturnType<typeof createCompanySearchService>;
   contacts?: ReturnType<typeof createContactSearchService>;
   verification?: ReturnType<typeof createEmailVerificationService>;
   knowledge?: ReturnType<typeof createKnowledgeRetrievalService>;
+  automaticSaving?: boolean;
+  targetLeadCount?: number;
 };
 /** No model-supplied owner/profile/ICP IDs are accepted by these closures. */
 export function createAgentToolServices(state: SalesWorkflowState, database: () => PrismaClient = getDatabase, options: ToolServiceOptions = {}): AgentToolServices {
@@ -30,7 +33,14 @@ export function createAgentToolServices(state: SalesWorkflowState, database: () 
     return icpId;
   }
   return {
-    async findLeads(args) { return { leadIds: await nodes.findLeads(state.ownerId, await context(), args.limit!) }; },
+    async findLeads(args) {
+      const icpId = await context();
+      if (options.automaticSaving) {
+        const candidates = await createCampaignCandidatesService(database).inspect(state.ownerId,state.profileId,icpId,Math.min(args.limit!,options.targetLeadCount??3));
+        return { leadIds: candidates.selected.filter(row=>!row.stale).map(row=>row.leadId) };
+      }
+      return { leadIds: await nodes.findLeads(state.ownerId, icpId, args.limit!) };
+    },
     async scoreLead(args) {
       const row = await nodes.qualify(state.ownerId, args.leadId!, await context());
       return { qualificationId: row.id, reviewId: row.reviewItem?.id ?? null, score: row.score, category: row.category, uncertain: row.uncertain, gate: row.gate.status };
@@ -42,15 +52,32 @@ export function createAgentToolServices(state: SalesWorkflowState, database: () 
     },
     async searchCompanies(args) {
       await context();
-      const result = await companies.searchForProfile(state.ownerId, state.profileId, args.limit!, false);
-      return { searchId: result.id, source: result.source, companies: result.companies.map(company => ({ domain: company.domain, name: company.name, prospectId: company.prospectId })),
-        sourceUrls: ["https://api.hunter.io/v2/discover"], requiresCompanyReview: result.companies.some(company => !company.prospectId) };
+      const result = await companies.searchForProfile(state.ownerId, state.profileId, Math.min(args.limit!,options.targetLeadCount??3), false);
+      const saved = [];
+      for (const company of result.companies) {
+        const prospectId = options.automaticSaving ? (await companies.saveReviewed(state.ownerId,result.id,company.domain,"agent")).id : company.prospectId;
+        saved.push({ domain:company.domain,name:company.name,prospectId });
+      }
+      return { searchId: result.id, source: result.source, companies: saved,
+        sourceUrls: ["https://api.hunter.io/v2/discover"], requiresCompanyReview: saved.some(company => !company.prospectId) };
     },
     async findBusinessContacts(args) {
       await context();
-      const result = await contacts.lookup(state.ownerId, args.prospectId!, args.limit!, false);
-      return { searchId: result.id, source: result.source, contacts: result.contacts.map(contact => ({ email: contact.email, leadId: contact.leadId, confidence: contact.confidence })),
-        sourceUrls: result.contacts.flatMap(contact => contact.sourceEvidence.sources.map(source => source.uri)), requiresContactReview: result.contacts.some(contact => !contact.leadId) };
+      const result = await contacts.lookup(state.ownerId, args.prospectId!, Math.min(args.limit!,options.targetLeadCount??3), false);
+      const saved = [];
+      const count = options.targetLeadCount ?? 3;
+      const alreadySaved = options.automaticSaving ? await database().lead.count({where:{ownerId:state.ownerId,sourceEvidence:{path:["campaignRunId"],equals:state.runId}}}) : 0;
+      let remaining = Math.max(0,count-alreadySaved);
+      for (const contact of result.contacts) {
+        let leadId=contact.leadId;
+        if (options.automaticSaving && !leadId && remaining>0) {
+          const savedLead=await contacts.importReviewed(state.ownerId,result.id,contact.email,"agent",state.runId);leadId=savedLead?.id??null;
+          if(savedLead)remaining--;
+        }
+        if (!options.automaticSaving || leadId) saved.push({email:contact.email,leadId,confidence:contact.confidence});
+      }
+      return { searchId: result.id, source: result.source, contacts: saved,
+        sourceUrls: result.contacts.flatMap(contact => contact.sourceEvidence.sources.map(source => source.uri)), requiresContactReview: saved.some(contact => !contact.leadId) };
     },
     async verifyBusinessEmail(args) {
       await context();

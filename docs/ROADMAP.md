@@ -1,4 +1,4 @@
-﻿# SalesGenie AI — Roadmap
+# SalesGenie AI — Roadmap
 
 Implementation proceeds sequentially; completed code is checked off separately from pending user/browser/live acceptance in [TASKS.md](TASKS.md). The user has authorized finishing independent work while away. Hunter/Groq are mocked in automated tests; live requests remain explicit. If a required environment command is blocked, provide its exact command and wait. Git commits/pushes remain manual unless specifically requested.
 
@@ -13,10 +13,11 @@ Implementation proceeds sequentially; completed code is checked off separately f
 | 6. Workflow orchestration | Shared state, validated tools, persistent checkpoints, worker and owned run APIs/UI. | Implemented; graph/restart/database checks pass. |
 | 7. Outreach and replies | Sourced drafts, saved approval, simulated contact/replies, opt-out and CRM updates. | Implemented; full-flow mocked PostgreSQL checks pass. |
 | 8. Dashboard and design | Activity timeline, real summary counts and approved Studio React design with both themes. | Implemented; production build and 26 server-render checks pass; browser review pending. |
-| 9. Evaluation and delivery | Offline metrics/rubric, security review, CI, repeatable demo, report and PowerPoint. | Tooling and documents prepared; real evaluation, rehearsal, Office review and hosted CI confirmation pending. |
+| 9. Evaluation and delivery | Offline metrics/rubric, security review, CI, repeatable demo, report and PowerPoint. | Provisional real-data diagnostic, completed live workflow and English deliverables recorded; independent labels/ratings, browser/Office review and hosted CI confirmation pending. |
+| 10. Campaign autonomy | Saved-lead assessment, automatic research saving, source preparation, automatic handoffs, grounded response drafts and campaign activity. | Implemented; mocked checks pass. New campaign browser/live-provider acceptance remains pending at A07/A08/A09/A10. |
 
-**Verified checkpoint:** 124 regular backend tests, 28 isolated database tests, frontend production build and 13 screens rendered in two themes pass. Extended outreach/reporting assertions pass independently. No live Hunter/Groq calls were made during this work. Exact commands and evidence are in `docs/deliverables/verification.json`.
+**Verified checkpoint:** The campaign integration suite includes 30 isolated database tests; frontend production build and 13 screens rendered in two themes pass. Regular-test and deliverable evidence is recorded in `docs/deliverables/verification.json`. No live Hunter/Groq calls were made during this work.
 
 **Remaining human checkpoints:** confirm permitted dataset use; independently label and measure real held-out contacts; rate drafts; seed a registered demo account; rehearse browser/keyboard/mobile and optional live model behavior; review Word/PowerPoint formatting; confirm GitHub Actions after pushing; confirm whether the course needs hosting. These are not checked off by automated tests.
 
-**Deliverables:** [Project report](PROJECT_REPORT.md), editable DOCX and 17-slide PPTX in `docs/deliverables/`, [evaluation method](EVALUATION.md), [demo guide](DEMO.md), [security review](SECURITY.md), and [deliverables plan](DELIVERABLES.md). The temporary design-preview folder was removed; the approved guide remains `docs/DESIGN_GUIDE.md`.
+**Deliverables:** [Project report](PROJECT_REPORT.md), editable DOCX and 20-slide PPTX with PDF copies in `docs/deliverables/`, [evaluation method](EVALUATION.md), [demo guide](DEMO.md), [security review](SECURITY.md), and [deliverables plan](DELIVERABLES.md). The temporary design-preview folder was removed; the approved guide remains `docs/DESIGN_GUIDE.md`.

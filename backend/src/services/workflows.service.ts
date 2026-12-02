@@ -21,7 +21,7 @@ export function createWorkflowsService(database: () => PrismaClient = getDatabas
     const state = validateWorkflowState(row.state);
     const replyReviews = state.replyIds.length ? await database().followUpReview.findMany({ where: { ownerId, responseId: { in: state.replyIds }, response: { sourceRunId: row.id } }, select: { id: true } }) : [];
     return { id: row.id, profileId: row.profileId, status: row.status, state: validateWorkflowState(row.state), allowExternalResearch: row.allowExternalResearch,
-      prepareOutreach: row.prepareOutreach, replyReviewIds: replyReviews.map(review => review.id), resumeVersion: row.resumeVersion, errorCode: row.errorCode, createdAt: row.createdAt, updatedAt: row.updatedAt,
+      prepareOutreach: row.prepareOutreach, autonomous: row.autonomous, targetLeadCount: row.targetLeadCount, includeHunterContact:row.includeHunterContact, replyReviewIds: replyReviews.map(review => review.id), resumeVersion: row.resumeVersion, errorCode: row.errorCode, createdAt: row.createdAt, updatedAt: row.updatedAt,
       events: events.slice(0, 100).reverse().map(({ id, kind, details, createdAt }) => ({ id, kind, details, createdAt })), olderEventsOmitted: events.length > 100 };
   }
   return {
@@ -35,7 +35,13 @@ export function createWorkflowsService(database: () => PrismaClient = getDatabas
       const input = workflowStartInput(value); const requestHash = createHash("sha256").update(JSON.stringify(input)).digest("hex");
       const existing = await database().workflowRun.findFirst({ where: { id: input.requestId, ownerId }, include: { events: { where: { eventKey: "created" } } } });
       if (existing) {
-        if ((existing.events[0]?.details as { requestHash?: string })?.requestHash !== requestHash) throw new WorkflowConflictError("Use a new request ID for a different workflow.");
+        const {includeHunterContact:_includeHunter,...previousInput}=input;
+        const {autonomous:_mode,targetLeadCount:_goal,...legacyInput}=previousInput;
+        const legacyHash=createHash("sha256").update(JSON.stringify(legacyInput)).digest("hex");
+        const savedHash=(existing.events[0]?.details as { requestHash?: string })?.requestHash;
+        const compatibleLegacyRetry=!input.autonomous&&input.targetLeadCount===3&&!existing.autonomous&&existing.targetLeadCount===3&&savedHash===legacyHash;
+        const compatiblePreviousRetry=!input.includeHunterContact&&!existing.includeHunterContact&&savedHash===createHash("sha256").update(JSON.stringify(previousInput)).digest("hex");
+        if(savedHash!==requestHash&&!(compatibleLegacyRetry&&!input.includeHunterContact)&&!compatiblePreviousRetry)throw new WorkflowConflictError("Use a new request ID for a different workflow.");
         return detail(ownerId, existing.id);
       }
       const services = createWorkflowNodeServices(database);
@@ -47,6 +53,7 @@ export function createWorkflowsService(database: () => PrismaClient = getDatabas
           await tx.user.update({ where: { id: ownerId }, data: { updatedAt: new Date() } });
           if (await tx.workflowRun.count({ where: { ownerId, status: { in: ["queued", "running"] } } }) >= 2) throw new WorkflowConflictError("Two workflows are already active. Wait for one to pause or finish.");
           await tx.workflowRun.create({ data: { id: state.runId, ownerId, profileId: state.profileId, state: json(state), allowExternalResearch: input.allowExternalResearch, prepareOutreach: input.prepareOutreach,
+            autonomous: input.autonomous, targetLeadCount: input.targetLeadCount,includeHunterContact:input.includeHunterContact,
             events: { create: { eventKey: "created", kind: "run", details: { requestHash, stage: "created" } } } } });
         });
       } catch (error) {
@@ -67,7 +74,7 @@ export function createWorkflowsService(database: () => PrismaClient = getDatabas
         return detail(ownerId, runId);
       }
       if (row.status !== "paused" || row.resumeVersion !== input.expectedVersion) throw new WorkflowConflictError("Reload this paused workflow before resuming.");
-      if ((state.stage !== "fit_review" && input.reviewId) || (state.stage !== "draft_review" && input.draftId) || (state.stage !== "reply_review" && input.replyReviewId)) throw new InputError({ body: "This decision reference does not match the current pause." });
+      if ((state.stage !== "fit_review" && input.reviewId) || (!["draft_review","followup_draft_review"].includes(state.stage) && input.draftId) || (state.stage !== "reply_review" && input.replyReviewId)) throw new InputError({ body: "This decision reference does not match the current pause." });
       if (state.stage === "fit_review") {
         if (!input.reviewId || !state.reviewIds.includes(input.reviewId)) throw new InputError({ reviewId: "Choose a saved decision belonging to this run." });
         const reviews = await database().reviewItem.findMany({ where: { id: { in: state.reviewIds }, ownerId } });
@@ -77,7 +84,7 @@ export function createWorkflowsService(database: () => PrismaClient = getDatabas
         if (!await createWorkflowNodeServices(database).selectedIcp(ownerId, row.profileId, null)) throw new WorkflowConflictError("Generate and select an ICP before resuming.");
       } else if (state.stage === "research_review") {
         if (input.reviewId) throw new InputError({ reviewId: "Review saved research before resuming." });
-      } else if (state.stage === "draft_review") {
+      } else if (state.stage === "draft_review" || state.stage === "followup_draft_review") {
         if (!input.draftId || !state.draftIds.includes(input.draftId)) throw new InputError({ draftId: "Choose a saved draft decision from this run." });
         const drafts = await database().outreachDraft.findMany({ where: { id: { in: state.draftIds }, ownerId, sourceRunId: runId }, select: { status: true } });
         if (drafts.length !== state.draftIds.length || drafts.some(draft => !["approved", "rejected"].includes(draft.status))) throw new WorkflowConflictError("Approve or reject every run draft before resuming. Held drafts can only be rejected.");

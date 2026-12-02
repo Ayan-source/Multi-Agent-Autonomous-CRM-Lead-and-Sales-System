@@ -33,14 +33,16 @@ export function agentResearchDecision(raw: string) {
   let value: unknown;
   try { value = JSON.parse(raw); } catch { throw new InputError({ model: "Expected a JSON research decision." }); }
   const body = objectBody(value);
-  if (Object.keys(body).sort().join() !== "arguments,tool" || typeof body.tool !== "string") throw new InputError({ model: "Invalid research decision." });
+  if (Object.keys(body).some(key=>!["arguments","tool","reason"].includes(key)) || !Object.hasOwn(body,"arguments") || typeof body.tool !== "string") throw new InputError({ model: "Invalid research decision." });
+  if(body.reason!==undefined&&(typeof body.reason!=="string"||!body.reason.trim()||body.reason.length>300||/[\u0000-\u001f]/.test(body.reason)))throw new InputError({model:"Use a short decision summary."});
+  const reason=typeof body.reason==="string"?body.reason.trim():undefined;
   if (body.tool === "finish") {
     if (Object.keys(objectBody(body.arguments)).length) throw new InputError({ model: "Finish takes no arguments." });
-    return { tool: "finish" as const, arguments: {} };
+    return { tool: "finish" as const, arguments: {},...(reason?{reason}:{}) };
   }
   if (!AGENT_TOOL_NAMES.includes(body.tool as AgentToolName)) throw new InputError({ model: "Unknown research tool." });
   const name = body.tool as AgentToolName;
-  return { tool: name, arguments: agentToolInput(name, body.arguments) };
+  return { tool: name, arguments: agentToolInput(name, body.arguments),...(reason?{reason}:{}) };
 }
 
 /** Whitelist tool output fields before they enter a model observation or saved audit summary. */

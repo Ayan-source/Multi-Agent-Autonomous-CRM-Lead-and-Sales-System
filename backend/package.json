@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "eval:demo": "node --experimental-strip-types src/evaluation-demo.ts",
     "eval:drafts": "node --experimental-strip-types src/eval-drafts.ts",
     "demo:seed": "node --experimental-strip-types src/demo-seed.ts",
     "demo:seed:preview": "node --experimental-strip-types src/demo-seed.ts --dry-run",

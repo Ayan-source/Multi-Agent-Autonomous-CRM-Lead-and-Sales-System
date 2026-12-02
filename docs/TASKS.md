@@ -2101,37 +2101,40 @@ python scripts/validate-deliverables.py
 
 ### P04: Written project report [x]
 
-- [x] P04a: Plan the report: abstract, problem/objectives, requirements, background, architecture, agents/tools, database, RAG, implementation, verification, evaluation, security, demo and references.
-- [x] P04b: Write the report from actual code and observed evidence. Cite primary references and distinguish software checks from quality measurements.
-- [x] P04c: Generate an editable Word DOCX with headings, tables, code blocks and page-number footer; preserve the editable Markdown source.
-- [x] Validate ZIP/XML and internal relationships; make regeneration independent of extra Python packages.
-- [ ] **Your document review:** Open Word, check pagination/tables and add course-required identity/template details. Office rendering is not verified by XML checks.
+**Rebuilt after failed user review:** The manual Office generator was replaced with python-docx and ReportLab. Automated checks pass. The user accepted the rebuilt deliverables in chat.
 
-Files: `docs/PROJECT_REPORT.md`, `docs/deliverables/SalesGenie-Project-Report.docx`, `scripts/generate-deliverables.py`.
+- [x] Restructure the source into a cover, abstract, contents, seven numbered chapters, references and reproduction appendix.
+- [x] Add requirements/verification tables and architecture, logical-data-model and RAG diagrams.
+- [x] Generate editable DOCX and an 18-page PDF with running headers, page numbers and paginated PDF contents.
+- [x] Reopen the DOCX with python-docx and render all PDF pages through Windows.Data.Pdf; inspect actual page previews and fix an orphan heading.
+- [x] User accepted the rebuilt report. Course-required identification and real evaluation results can still be added before submission.
 
 **Commands after P04:**
 
 ```powershell
+python -m pip install -r requirements-documents.txt
 python scripts/generate-deliverables.py
 python scripts/validate-deliverables.py
+Start-Process ".\docs\deliverables\SalesGenie-Project-Report.pdf"
 Start-Process ".\docs\deliverables\SalesGenie-Project-Report.docx"
 ```
 
 ### P05: Project presentation [x]
 
-- [x] P05a: Plan the presentation story from problem through architecture, responsibilities, tools/RAG, evidence, demo and limits.
-- [x] P05b: Generate 17 editable widescreen PowerPoint slides with architecture/workflow layouts, score-weight diagram and presenter notes.
-- [x] P05c: Validate slide/notes counts, XML relationships and shape bounds. Inspect a schematic contact sheet; estimated text overflow is empty.
-- [x] Save slide content and notes separately for easy editing and regeneration.
-- [ ] **Your presentation review:** Open PowerPoint, inspect its actual font layout and rehearse timing/demo. Add course-required presenter information.
+**Rebuilt after failed user review:** The deck now uses python-pptx and has a PDF copy. Native Office automation failed even when saving a new blank control deck in this environment, so no native Office opening success is claimed.
 
-Files: `docs/deliverables/SalesGenie-Presentation.pptx`, `slides.json`, `PRESENTER_NOTES.md`, `presentation-overview.png`; generation/validation scripts in `scripts/`.
+- [x] Rebuild 18 editable widescreen slides with clearer academic titles, architecture/workflow layouts, qualification weights, references and presenter notes.
+- [x] Generate a PDF from the shared layout; detect and correct overflowing text.
+- [x] Reopen the PPTX with python-pptx; check all slide bounds and notes.
+- [x] Render all 18 PDF slides through Windows.Data.Pdf and inspect actual rendered previews; no text overflow remains.
+- [x] User accepted the rebuilt presentation. Presentation rehearsal remains part of P02.
 
 **Commands after P05:**
 
 ```powershell
 python scripts/generate-deliverables.py
 python scripts/validate-deliverables.py
+Start-Process ".\docs\deliverables\SalesGenie-Presentation.pdf"
 Start-Process ".\docs\deliverables\SalesGenie-Presentation.pptx"
 ```
 
@@ -2150,6 +2153,128 @@ Files: `docs/DELIVERABLES.md`, `docs/EVALUATION.md`, `docs/DEMO.md`, `docs/deliv
 python scripts/validate-deliverables.py
 npm run eval:leads --prefix backend
 ```
+
+## Phase 10: Campaign autonomy (implemented; user reviews pending)
+
+The earlier phases implemented the individual features. This phase connects them into the normal agent-led campaign described in `docs/AUTONOMY_PLAN.md`. Its checkboxes do not imply live-provider or browser acceptance.
+
+### A01: Campaign controls
+- [x] Add stored automatic mode and a lead goal of 1–3; retain step-by-step mode.
+- [x] Apply the migration and expose explicit research/draft permissions in the campaign form.
+- [x] Verify defaults, invalid input and retry compatibility in automated tests.
+
+Commands: `npm run db:migrate --prefix backend`; `npm run db:generate --prefix backend`; `npm test --prefix backend`.
+
+### A02: Reuse suitable saved leads
+- [x] Rank owned leads using current ICP facts instead of selecting the newest records.
+- [x] Exclude opted-out/contacted leads; inspect freshness and unknown facts.
+- [x] Test ranking, suppression, stale evidence and reuse without a provider call.
+
+Commands: `npm test --prefix backend`; `npm run test:db --prefix backend`.
+
+### A03: Research and save leads automatically
+- [x] Supply ICP, saved evidence, earlier tool results and allowances to the research decision model.
+- [x] Save provider-returned companies/contacts automatically in campaign mode with provenance and a bounded goal.
+- [x] Preserve manual import as an optional fallback and replay saved tool outcomes after restart.
+- [x] Verify mocked search/contact discovery, duplicate handling, ownership and budget limits.
+
+Commands: `npm test --prefix backend`; `npm run test:db --prefix backend`.
+
+### A04: Prepare product knowledge
+- [x] Create a traceable source from the user's business description and notes.
+- [x] Prepare current source embeddings before automatic drafting; retain additional product documents.
+- [x] Verify source ownership, repeat preparation and grounded drafting with fake embeddings.
+
+Commands: `npm run embeddings:check --prefix backend`; `npm run test:db --prefix backend`.
+
+### A05: Continue after saved decisions
+- [x] Add worker checks that queue eligible automatic runs after saved fit/draft/reply decisions.
+- [x] Keep unresolved reviews paused; never create an approval automatically.
+- [x] Verify pending, resolved and duplicate continuation cases.
+
+Commands: `npm test --prefix backend`; `npm run test:db --prefix backend`.
+
+### A06: Grounded response drafts
+- [x] Link follow-up drafts to saved replies and retrieve product passages for the reply's question.
+- [x] Add review and simulated-contact stages for one bounded follow-up batch.
+- [x] Recheck reply eligibility, suppression and source freshness before approval/contact.
+- [x] Verify supported/unsupported replies, review pauses, model budget and restart behavior.
+
+Commands: `npm run db:migrate --prefix backend`; `npm test --prefix backend`; `npm run test:db --prefix backend`.
+
+### A07: Campaign screens
+- [x] Make agent campaigns the primary lead-finding action; keep manual entry available.
+- [x] Show decision summaries and automatic-continuation guidance.
+- [x] Finish navigation wording and run frontend checks.
+- [ ] **Your browser review:** Start with an empty CRM, select a profile/ICP, inspect the lead goal and permissions, then review campaign activity and saved lead provenance. Live Hunter use is your choice and consumes allowance.
+
+Commands (separate terminals): `npm run dev --prefix backend`; `npm run dev --prefix frontend`.
+Build checks: `npm run build --prefix frontend`; `npm run test:ui --prefix frontend`.
+
+### A08: End-to-end verification and documentation
+- [x] Run mocked campaign → automatic saved leads → qualification → sourced draft → saved review → simulated reply → grounded follow-up → CRM tests.
+- [x] Confirm reuse, ownership, duplicate prevention, limits and restart handling.
+- [x] Update architecture, requirements, demo and deliverables to match verified behavior; regenerated DOCX/PPTX reopen and all 36 PDF pages render.
+- [ ] **Your acceptance:** Review the working campaign and remaining human evaluation/rehearsal tasks. External messages remain simulated.
+
+Commands: `npm test --prefix backend`; `npm run test:db --prefix backend`; `npm run build --prefix frontend`; `npm run test:ui --prefix frontend`.
+
+### A09: One-button combined lead discovery (implemented; browser review pending)
+
+- [x] Add **Find leads** directly to the selected ICP and Leads page; move manual company/import tools under optional controls.
+- [x] Persist a combined-search policy: up to two suitable saved leads plus one Hunter contact, even if enough saved leads exist.
+- [x] Limit this mode to one company result and one contact lookup; prevent extra email-verification calls and duplicate imports.
+- [x] Display contact names, email addresses, companies and roles automatically from saved records. Refresh the main Leads list while open and restore the current search after a page reload.
+- [x] Apply migration `20261202000300_combined_lead_discovery` and regenerate Prisma.
+- [x] Verify combined discovery and automatic visibility through the Leads API with mocked Hunter; backend/frontend checks passed.
+- [ ] **Your browser review:** Open Leads, select the business with a selected ICP, click **Find leads**, and watch saved contacts appear without Save company/Import contact actions. Default Hunter allowance is up to one company search and one contact lookup. A cache hit can avoid live requests; empty/duplicate results can reduce the batch. Review uncertain fit before outreach.
+
+Commands after A09:
+
+```powershell
+npm run db:migrate --prefix backend
+npm run db:generate --prefix backend
+npm test --prefix backend
+npm run test:db --prefix backend
+npm run build --prefix frontend
+npm run test:ui --prefix frontend
+```
+
+Start in separate terminals: `npm run dev --prefix backend` and `npm run dev --prefix frontend`. No live Hunter verification is performed by the agent.
+
+### A10: Delete owned leads (implemented; browser review pending)
+
+- [x] Add `DELETE /api/leads/:leadId` through route/controller/service layers; derive ownership from the session.
+- [x] Add **Delete lead** on list rows and lead details with confirmation, busy/error states and immediate list refresh.
+- [x] Preserve owner-level opt-out hashes while database cascades remove the lead's related CRM records; remove deleted contacts from the current search results.
+- [x] Verify unauthenticated/cross-user deletion is denied, malformed IDs return 404, body owner injection is rejected and deleting twice is safe.
+- [ ] **Your browser review:** Cancel a deletion first; the lead must remain. Confirm deletion of a disposable test lead, refresh and check that it is absent. Deletion is permanent; it is not a new opt-out instruction.
+
+Commands: `npm test --prefix backend`; `npm run test:db --prefix backend`; `npm run build --prefix frontend`; `npm run test:ui --prefix frontend`.
+
+### E03: Real CSV diagnostic evaluation (measured; independent review pending)
+
+- [x] Audit all source rows and encoding; preserve an immutable source hash and keep contacts private.
+- [x] Freeze a written business target and reference-label worksheet before predictions; disclose assistant annotation and pending independent human review.
+- [x] Evaluate a fixed development/held-out sample using actual CSV facts; report confusion matrices, precision, recall, F1, accuracy and review coverage without inventing missing company size.
+- [x] Add measured aggregate results and limitations to the English report and presentation; regenerated Office files reopen and the 20-slide PDF has no detected text overflow.
+- [ ] **Your review:** Inspect the private label worksheet and generated drafts. Assistant-authored reference labels are provisional, not independent human ground truth.
+
+Commands: `python scripts/prepare-dataset-evaluation.py`; `node --experimental-strip-types scripts/record-real-evaluation.mjs`.
+
+### E04: Saved live-provider evaluation demo (completed; browser/human review pending)
+
+- [x] Create two ordinary local demo accounts with credentials documented in `.env.example`; verify password login and owner isolation.
+- [x] Generate one real Groq ICP and persist it under the primary account.
+- [x] Run a bounded campaign: one Hunter company search and one contact lookup saved one real Hunter contact alongside two synthetic reuse fixtures. Three selected leads pause at one fit review.
+- [x] Verify real cached 384-dimension embeddings and local RAG: one supported question retrieves a cited passage (similarity 0.655); an unsupported pricing/guarantee question safely returns no match.
+- [x] Fix production draft retrieval to include the owned business description alongside recipient facts or the reply. Actual MiniLM preflight changed from 0/4 matches to 4/4 matches (similarity 0.900–0.915), without lowering the source threshold. No provider calls were used for this check.
+- [x] Verify four source-backed drafts, five claim/citation pairs, labelled automated approvals, three reply branches, one follow-up, CRM opportunity, opt-out and completed-run replay blocking.
+- [x] Check each terminal stage, update test evidence, and regenerate the English 18-page report and 20-slide presentation; both Office files reopen with their libraries and all 38 PDF pages render.
+- [x] Verify backend/frontend startup and the frontend proxy: real login, three saved leads, dashboard counts and completed workflow read successfully; no provider calls.
+- [ ] **Your browser review:** Log in to both accounts and inspect the saved demo. Check readability/relevance personally; no independent draft-quality ratings will be invented.
+
+Commands from root: `node --experimental-strip-types backend/src/evaluation-demo.ts setup`; `node --experimental-strip-types backend/src/evaluation-demo.ts icp`; `node --experimental-strip-types backend/src/evaluation-demo.ts research`; `node --experimental-strip-types backend/src/evaluation-demo.ts knowledge`; `node --experimental-strip-types backend/src/evaluation-demo.ts engagement`; `node --experimental-strip-types backend/src/evaluation-demo.ts verify`; `node scripts/record-live-demo.mjs`. Flags such as `--retry` must use direct Node on this PowerShell installation; npm forwarding omitted them. Live Hunter/Groq execution explicitly authorized by the user for this evaluation only; no real messages are sent. The engagement stage saves explicitly labelled automated evaluation reviews so simulated downstream branches can be exercised; independent human quality review remains pending.
 
 ## Definition of done for every task
 

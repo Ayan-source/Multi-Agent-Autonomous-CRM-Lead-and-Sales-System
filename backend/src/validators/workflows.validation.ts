@@ -2,12 +2,17 @@ import { InputError, isUuid, objectBody } from "./crm.validation.ts";
 
 export function workflowStartInput(value: unknown) {
   const body = objectBody(value);
-  if (Object.keys(body).some(key => !["requestId", "profileId", "icpId", "allowExternalResearch", "prepareOutreach"].includes(key))) throw new InputError({ body: "Unsupported workflow field." });
+  if (Object.keys(body).some(key => !["requestId", "profileId", "icpId", "allowExternalResearch", "prepareOutreach", "autonomous", "targetLeadCount", "includeHunterContact"].includes(key))) throw new InputError({ body: "Unsupported workflow field." });
   for (const key of ["requestId", "profileId"] as const) if (typeof body[key] !== "string" || !isUuid(body[key])) throw new InputError({ [key]: "Supply a valid ID." });
   if (body.icpId !== undefined && body.icpId !== null && (typeof body.icpId !== "string" || !isUuid(body.icpId))) throw new InputError({ icpId: "Choose a valid selected ICP." });
   if (body.allowExternalResearch !== undefined && typeof body.allowExternalResearch !== "boolean") throw new InputError({ allowExternalResearch: "Use true or false." });
   if (body.prepareOutreach !== undefined && typeof body.prepareOutreach !== "boolean") throw new InputError({ prepareOutreach: "Use true or false." });
-  return { requestId: body.requestId as string, profileId: body.profileId as string, icpId: (body.icpId ?? null) as string | null, allowExternalResearch: body.allowExternalResearch === true, prepareOutreach: body.prepareOutreach === true };
+  if (body.autonomous !== undefined && typeof body.autonomous !== "boolean") throw new InputError({ autonomous: "Use true or false." });
+  const targetLeadCount = body.targetLeadCount ?? 3;
+  if (typeof targetLeadCount !== "number" || !Number.isInteger(targetLeadCount) || targetLeadCount < 1 || targetLeadCount > 3) throw new InputError({ targetLeadCount: "Choose 1 to 3 leads per campaign." });
+  if(body.includeHunterContact!==undefined&&typeof body.includeHunterContact!=="boolean")throw new InputError({includeHunterContact:"Use true or false."});
+  if(body.includeHunterContact===true&&(body.autonomous!==true||body.allowExternalResearch!==true))throw new InputError({includeHunterContact:"Combining saved leads and Hunter requires an automatic campaign with research enabled."});
+  return { requestId: body.requestId as string, profileId: body.profileId as string, icpId: (body.icpId ?? null) as string | null, allowExternalResearch: body.allowExternalResearch === true, prepareOutreach: body.prepareOutreach === true, autonomous: body.autonomous === true, targetLeadCount,includeHunterContact:body.includeHunterContact===true };
 }
 export function workflowResumeInput(value: unknown) {
   const body = objectBody(value);

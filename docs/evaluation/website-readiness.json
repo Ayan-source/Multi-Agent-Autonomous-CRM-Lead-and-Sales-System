@@ -1,0 +1,26 @@
+{
+  "recordedAt": "2026-12-02T10:11:59.865Z",
+  "frontendProxy": "passed",
+  "login": "passed",
+  "email": "evaluation.demo@example.test",
+  "savedLeads": 3,
+  "dashboard": {
+    "leads": 3,
+    "qualified": 2,
+    "contacted": 3,
+    "replied": 3,
+    "responses": 3,
+    "opportunities": 1,
+    "fitReviews": 0,
+    "replyReviews": 0,
+    "draftReviews": 0,
+    "activeWorkflows": 0,
+    "suppressed": 1,
+    "simulatedOutreach": true,
+    "generatedAt": "2026-12-02T10:11:59.856Z",
+    "qualificationPolicy": "Current selected ICP, latest saved fit assessment, unchanged fact timestamps and clear fit gate. Opt-outs excluded."
+  },
+  "workflowStatus": "completed",
+  "browserVisualReview": "pending",
+  "providerCalls": 0
+}

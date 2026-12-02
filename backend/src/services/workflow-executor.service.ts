@@ -11,6 +11,9 @@ import { createAgentToolServices } from "./agent-tool-services.service.ts";
 import { ModelError, type TextModel } from "./ai/model.ts";
 import { createEngagementServices, type EngagementServices } from "./workflow-engagement.service.ts";
 import type { KnowledgeEmbeddings } from "./ai/embeddings.ts";
+import { createCampaignCandidatesService } from "./campaign-candidates.service.ts";
+import { createCampaignResearch } from "./campaign-research.service.ts";
+import { resumeReadyCampaign } from "./campaign-resume.service.ts";
 
 const asJson = (value: unknown) => JSON.parse(JSON.stringify(value)) as Prisma.InputJsonValue;
 type ExecutorOptions = { model?: TextModel; tools?: (state: SalesWorkflowState) => AgentToolServices; engagement?: EngagementServices; embeddings?: () => KnowledgeEmbeddings };
@@ -31,6 +34,7 @@ export function createWorkflowExecutor(database: () => PrismaClient, checkpointe
         const initial = validateWorkflowState(row.state);
         if (initial.runId !== row.id || initial.ownerId !== row.ownerId || initial.profileId !== row.profileId) throw new Error("Invalid saved workflow identity.");
         const services = createWorkflowNodeServices(database);
+        if(row.autonomous)services.findLeads=async(ownerId,icpId,limit)=>(await createCampaignCandidatesService(database).inspect(ownerId,row.profileId,icpId,Math.min(limit,row.targetLeadCount),row.id,row.includeHunterContact)).selected.filter(candidate=>!candidate.stale).map(candidate=>candidate.leadId);
         const research = row.allowExternalResearch ? async (state: SalesWorkflowState) => {
           if (!options.model) throw new ModelError();
           const candidates = await services.findLeads(state.ownerId, state.icpId!, 3);
@@ -52,7 +56,10 @@ export function createWorkflowExecutor(database: () => PrismaClient, checkpointe
           state = set.state();
           return { ...stateUpdate(state), stage: result.requiresCompanyReview || result.requiresContactReview ? "research_review" as const : "research" as const };
         } : undefined;
-        const graph = buildSalesGraph(services, checkpointer, research, row.prepareOutreach ? options.engagement ?? createEngagementServices(database, options.model, options.embeddings) : undefined);
+        const activeResearch = row.autonomous && row.allowExternalResearch
+          ? createCampaignResearch(database,options.model,history,row.targetLeadCount,options.tools,row.includeHunterContact)
+          : research;
+        const graph = buildSalesGraph(services, checkpointer, activeResearch, row.prepareOutreach ? options.engagement ?? createEngagementServices(database, options.model, options.embeddings,row.autonomous) : undefined);
         const config = { configurable: { thread_id: runId }, recursionLimit: 80 };
         let snapshot = await graph.getState(config);
         const hasCheckpoint = Boolean((snapshot.values as Partial<SalesWorkflowState>).runId);
@@ -97,10 +104,20 @@ function stateUpdate(state: SalesWorkflowState) {
 export function startWorkflowWorker(database: () => PrismaClient, executor: ReturnType<typeof createWorkflowExecutor>) {
   let stopped = false; let ticking = false;
   const pending = new Set<Promise<unknown>>();
+  let lastResumeCheck=0;let resumeOffset=0;
   async function tick() {
     if (stopped || ticking || pending.size >= 2) return;
     ticking = true;
     try {
+      if(Date.now()-lastResumeCheck>5000){
+        lastResumeCheck=Date.now();
+        const paused=await database().workflowRun.findMany({where:{autonomous:true,status:"paused"},take:10,skip:resumeOffset,orderBy:[{createdAt:"asc"},{id:"asc"}],select:{id:true}});
+        resumeOffset=paused.length===10?resumeOffset+10:0;
+        for(const row of paused) {
+          try { await resumeReadyCampaign(database,row.id); }
+          catch { /* One invalid paused campaign must not block other queued work. */ }
+        }
+      }
       const rows = await database().workflowRun.findMany({ where: { OR: [{ status: "queued" }, { status: "running", leaseUntil: { lt: new Date() } }] },
         take: 2 - pending.size, orderBy: [{ createdAt: "asc" }, { id: "asc" }], select: { id: true } });
       for (const row of rows) {

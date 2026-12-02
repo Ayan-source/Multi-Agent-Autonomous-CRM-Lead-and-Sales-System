@@ -1,16 +1,16 @@
 # SalesGenie AI
 
-## Multi-Agent CRM Lead and Sales Workflow
+Multi-Agent Autonomous CRM Lead and Sales System
 
-Implementation and evaluation report · 1 December 2026
-
-Status: implemented local prototype. Automated verification is reported below. Browser acceptance, real held-out dataset evaluation, human draft ratings and live-provider quality measurements remain pending. Contact and reply outcomes are simulated.
+Project implementation and evaluation report - 2 December 2026
 
 ## Abstract
 
 SalesGenie AI demonstrates a B2B sales workflow that connects a business description to an ideal customer profile, API-based lead research, explainable qualification, grounded outreach drafting, reply handling and CRM updates. A React interface exposes the workflow to a registered user. An Express backend validates requests, enforces ownership and coordinates specialized agents with LangGraph. PostgreSQL stores CRM records and durable workflow history; pgvector stores embeddings of the user's product knowledge. The language model supports structured generation and bounded tool selection, while application code controls authorization, scoring, review gates and persistence. The prototype demonstrates autonomy within explicit limits rather than unrestricted outbound automation. Automated tests use mocked external providers. The report distinguishes implementation evidence from the real-world quality measurements that still require independent labels and human review.
 
-## 1. Problem and project objectives
+## Chapter 1 - Introduction
+
+### 1.1 Problem statement and motivation
 
 B2B prospecting involves several related decisions: defining a suitable customer, finding contacts, checking incomplete evidence, understanding the product, drafting a relevant introduction and tracking the next action. When these decisions are handled separately, source context and review decisions can become difficult to follow. A generated message alone does not establish that its recipient fits the business or that its product claims are supported.
 
@@ -18,13 +18,35 @@ The project therefore aims to build an inspectable workflow rather than only a c
 
 The primary user is a sales user managing one or more products or campaigns. The student developer needs understandable Express layers and reproducible commands. The course evaluator needs to see agent responsibilities, data flow, evidence, failure handling and a repeatable demonstration.
 
-## 2. Requirements and scope
+### 1.2 Project objectives
+
+- Connect the B2B sales process through specialized, stateful agent responsibilities.
+- Use external provider tools for application discovery and reserve the CSV for independent evaluation.
+- Ground outreach in current product sources and preserve evidence alongside decisions.
+- Pause at fit, draft and ambiguous-reply reviews instead of guessing missing facts.
+- Demonstrate private workspaces, durable recovery and retry-safe CRM updates.
+
+### 1.3 Intended users
+
+Sales users manage products, customer criteria and prospective contacts. The student developer maintains a familiar React/Express application. The evaluator inspects tool use, conditional routing, retrieval, persistence and the evidence behind each decision.
+
+## Chapter 2 - Background and Requirements
+
+### 2.1 Technical background
+
+LangGraph provides graph-based orchestration for workflows that need durable state and human involvement [1]. SalesGenie uses explicit stages and review interruptions to keep a run inspectable. Specialized agents in this project are responsibilities within a coordinated application workflow; they are not separate trained models or autonomous servers.
+
+Retrieval-augmented generation combines a generation step with retrieved external knowledge [2]. SalesGenie applies that principle to user-owned product documents: relevant passages are retrieved before drafting, and the resulting claims must reference saved evidence. This implementation does not reproduce the training method or benchmark results from the research paper.
+
+Sentence embeddings allow related texts to be compared in a vector space [3]. The application uses a pinned MiniLM embedding model through Transformers.js, with normalized 384-dimensional vectors. pgvector adds vector storage and similarity operations to PostgreSQL [4]. Relational CRM records and vectors therefore use one PostgreSQL service with different table/column responsibilities rather than two unrelated database servers.
+
+### 2.2 Functional requirements and scope
 
 | Requirement | Implemented behavior | Evidence |
 | --- | --- | --- |
 | Public access and private workspaces | Register, login, session restoration and logout; owner-scoped CRM data. | Auth, registration and ownership tests. |
 | Business context | Multiple business profiles and versioned, selected ICPs. | Profile/ICP routes, services and frontend. |
-| External research | Hunter company discovery, contact lookup and email verification with bounded attempts and reviewed imports. | Hunter adapters and mocked HTTP/database tests. |
+| External research | Hunter company discovery, contact lookup and email verification with bounded attempts and automatic campaign saving; manual imports remain optional. | Hunter adapters and mocked HTTP/database tests. |
 | Explainable fit | Deterministic score factors, mandatory matching checks, missing-evidence uncertainty and saved human review. | Scoring, qualifications and review tests. |
 | Grounded drafting | Retrieve prepared product passages, validate structured draft claims, then require review. | Knowledge retrieval and outreach tests. |
 | Agent orchestration | Conditional LangGraph routing with persistent checkpoints, bounded state and resume validation. | Graph, workflow restart and database tests. |
@@ -35,30 +57,24 @@ Real email/SMS sending, contact scraping, model training, a separate MCP server 
 
 Non-functional requirements include private ownership boundaries, controlled provider errors, bounded input and execution budgets, retry-safe side effects, traceable source references, accessible controls, responsive layouts and reproducible local setup. Browser-level accessibility and mobile acceptance remain user verification tasks.
 
-## 3. Background and design rationale
+### 2.3 Non-functional requirements
 
-LangGraph provides graph-based orchestration for workflows that need durable state and human involvement [1]. SalesGenie uses explicit stages and review interruptions to keep a run inspectable. Specialized agents in this project are responsibilities within a coordinated application workflow; they are not separate trained models or autonomous servers.
+| ID | Requirement | Implementation approach |
+| --- | --- | --- |
+| NFR-01 | Private access | Session-derived ownership and protected endpoints. |
+| NFR-02 | Bounded execution | Input limits, provider deadlines and workflow budgets. |
+| NFR-03 | Recoverable progress | Durable checkpoints, leases and validated resume requests. |
+| NFR-04 | Traceability | Stored evidence, source versions, review decisions and activity history. |
+| NFR-05 | Reproducibility | Versioned migrations, isolated tests and deterministic synthetic fixtures. |
+| NFR-06 | Usability | Responsive screens, keyboard focus, readable states and persistent themes. |
 
-Retrieval-augmented generation combines a generation step with retrieved external knowledge [2]. SalesGenie applies that principle to user-owned product documents: relevant passages are retrieved before drafting, and the resulting claims must reference saved evidence. This implementation does not reproduce the training method or benchmark results from the research paper.
+## Chapter 3 - System Design
 
-Sentence embeddings allow related texts to be compared in a vector space [3]. The application uses a pinned MiniLM embedding model through Transformers.js, with normalized 384-dimensional vectors. pgvector adds vector storage and similarity operations to PostgreSQL [4]. Relational CRM records and vectors therefore use one PostgreSQL service with different table/column responsibilities rather than two unrelated database servers.
-
-## 4. System architecture
+### 3.1 Architecture and technology stack
 
 The browser runs React, TypeScript, React Router and Tailwind. It submits requests through a same-origin Vite proxy during local development. Express applies the session and origin boundary, then routes a request through a controller to a service. Services perform Prisma queries and call integrations through injectable adapters. A backend workflow worker claims queued runs and executes LangGraph using a PostgreSQL checkpointer.
 
-```text
-React browser interface
-    ↓ same-origin HTTP / session cookie
-Express routes → controllers → validated services
-    ├─ Prisma → PostgreSQL CRM and workflow records
-    ├─ LangGraph worker → persistent checkpoints / review pauses
-    ├─ Hunter adapter → company/contact/verification APIs
-    ├─ Groq adapter → structured language-model output
-    └─ Local MiniLM → pgvector product knowledge retrieval
-
-Reserved CSV → separate offline evaluation only
-```
+![Figure 3.1. System architecture and integration boundaries](deliverables/assets/architecture.png)
 
 | Layer | Technology and purpose |
 | --- | --- |
@@ -71,24 +87,24 @@ Reserved CSV → separate offline evaluation only
 
 The backend remains a conventional Express application. Agent logic is added in services and graph nodes, rather than replacing HTTP routing or giving the model direct unrestricted database access.
 
-## 5. Agent responsibilities and orchestration
+### 3.2 Agents and shared workflow state
 
 | Responsibility | Inputs and behavior | Output or handoff |
 | --- | --- | --- |
 | BusinessProfileAgent | Validated description and explicit business targets; model proposes a structured ICP. | Stored ICP version; human selects the active profile. |
-| LeadFinderAgent | Selected ICP, saved leads and optional external-research permission. | Bounded candidate references or research evidence awaiting reviewed import. |
+| LeadFinderAgent | The LLM chooses bounded tools using the ICP, saved facts, previous outcomes and allowance. | Reused suitable leads or automatically saved provider-returned contacts with provenance. |
 | QualifierAgent | Stored facts and ICP; deterministic matching and score with optional grounded evidence prioritization. | Qualification record and possible fit-review pause. |
-| OutreachAgent | Eligible current qualification and prepared product passages. | Grounded draft requiring saved approval. |
-| ResponseAgent | Explicitly submitted simulated reply. | Deterministic intent or model advice with unresolved cases routed to review. |
-| CRMUpdateAgent | Validated response outcome, owner and current recipient identity. | Idempotent stage/activity/opportunity updates and suppression. |
+| OutreachAgent | Automatically prepare owned business knowledge; retrieve context; the LLM selects cited product excerpts. | Grounded draft requiring saved approval. |
+| ResponseAgent | Rules classify clear replies; optional model advice handles ambiguity; the LLM drafts sourced follow-up content. | Intent/review outcome and a sourced follow-up draft for an eligible saved reply. |
+| CRMUpdateAgent | Deterministic transactions validate response outcome, ownership and recipient identity; no model call. | Idempotent stage/activity/opportunity updates and suppression. |
 
-The graph routes through ICP selection, research, qualification, draft review, simulated contact, reply review and CRM update. It can stop at review, resume after a saved decision or terminate with a safe error. Fit-only runs use saved leads without Hunter or Groq when both external research and draft preparation are disabled.
+Automatic campaigns assess saved-lead fit, freshness, suppression and contact history before research. The research model sees the ICP, saved facts, previous results and allowances, then selects a validated tool or finishes. Returned records are saved with agent provenance and a bounded lead goal. The graph routes through ICP selection, research, qualification, draft review, simulated contact, reply review, grounded follow-up review and CRM update. It can stop at review, resume after a saved decision or terminate with a safe error. Fit-only runs use saved leads without Hunter or Groq when both external research and draft preparation are disabled.
 
 Shared state contains versioned run identity, owner/profile/ICP references, stage, bounded lead/qualification/review/draft/reply IDs, scores, usage and controlled error codes. It avoids raw provider payloads, credentials and entire documents. Current per-run ceilings are three leads, 30 steps, six model calls and ten tool calls. These are application limits, not provider account balances. Standalone user-triggered operations can have separate counters.
 
 LangChain DynamicStructuredTool wrappers expose validated operations including finding saved leads, scoring, retrieving knowledge, saving CRM activity, searching companies, finding business contacts and verifying business email. External tools require the launch option and consume durable audit reservations. Tool use does not require building an MCP server; the wrappers are internal application capabilities.
 
-## 6. Data model and ownership
+### 3.3 Data model and ownership
 
 Users own business profiles, leads, research evidence, knowledge documents, qualifications, reviews, workflows, drafts, replies and opportunities. The acting user is derived from the session. Request bodies cannot choose the owner. Company evidence can be referenced by owned lead records; authenticated saved-result lookup and cache reuse remain owner scoped.
 
@@ -104,7 +120,11 @@ Users own business profiles, leads, research evidence, knowledge documents, qual
 
 Prisma migrations create and evolve these tables in a repeatable sequence. The integration runner validates a dedicated database identity before applying migrations; it never falls back to the development database. Unique constraints and transactional service operations support retry-safe writes. A contact email is unique within its owner, allowing two users to maintain independent CRMs.
 
-## 7. Qualification and uncertainty
+![Figure 3.2. Logical data model - grouped entities and ownership](deliverables/assets/data-model.png)
+
+## Chapter 4 - Implementation
+
+### 4.1 Explainable qualification
 
 The current deterministic weights are industry 35, region/country 25, company size 20 and job role 20. A High Fit score begins at 75, Medium Fit at 40, and Low Fit is below 40. Numeric categories alone do not authorize drafting: mandatory industry/region mismatches exclude a lead; unknown facts and threshold-borderline cases can require review. A low category without uncertainty is not a claim of buying intent.
 
@@ -112,37 +132,43 @@ Size matching uses range containment. Missing evidence remains unknown rather th
 
 The LLM can identify useful evidence or propose structured content, but it does not overwrite the deterministic score or persist arbitrary database changes. The backend validates model output and controls the resulting writes.
 
-## 8. RAG and grounded outreach
+### 4.2 Retrieval and grounded generation
 
-The user saves source text under a business profile with source name, location and version. The backend creates overlapping chunks using a versioned chunking procedure. Local MiniLM produces normalized vectors for those chunks; model revision and input hashes allow reuse and prevent accidental cross-model comparison. Search is scoped to the authenticated owner and selected business context.
+Before automatic drafting, the agent prepares a versioned source from the user's business description and notes. The user can also save additional source text under a business profile with source name, location and version. The backend creates overlapping chunks using a versioned chunking procedure. Local MiniLM produces normalized vectors for those chunks; model revision and input hashes allow reuse and prevent accidental cross-model comparison. Search is scoped to the authenticated owner and selected business context.
 
-Draft preparation retrieves relevant passages from current prepared source versions and passes bounded evidence to the model. Structured output must reference valid saved passages. Unsupported or unavailable evidence holds the draft instead of silently accepting a claim. Generation, approval and simulated contact are separate stages. Review does not authorize a real email operation, because no production sending integration is enabled.
+Draft preparation includes the owned product description alongside recipient facts or the saved reply in its retrieval query, then passes bounded passages from current prepared source versions to the model. A live preflight exposed recipient-only queries returning no match; contextual queries retrieved the actual brief in all four checked initial/follow-up cases at the unchanged similarity threshold. Structured output must reference valid saved passages. Unsupported or unavailable evidence holds the draft instead of silently accepting a claim. Generation, approval and simulated contact are separate stages. The worker resumes automatic campaigns after saved reviews or replies without creating approvals. Eligible replies trigger question-specific retrieval and a separate sourced response draft. A newer reply or opt-out blocks stale use; one reviewed follow-up batch completes the prototype conversation. Review does not authorize a real email operation, because no production sending integration is enabled.
 
 The model artifact recorded in source is 22,972,370 bytes for the quantized ONNX weights; total cache/runtime storage is larger and is not represented by that single-file figure. The model revision is pinned. Initial preparation downloads model assets, while normal runtime indexing expects the cached model and does not upload product text to Hugging Face.
 
-## 9. Interface and user workflow
+![Figure 4.1. Retrieval and source validation pipeline](deliverables/assets/rag.png)
+
+### 4.3 User interface and application flow
 
 The approved Studio design is implemented as a public homepage, authentication screens and a shared workspace shell. It uses a restrained blue palette, large medium-weight headings, rounded framed sections and hairline workflow rows. Persistent Light/Dark controls use semantic theme tokens. Fonts are served locally. Landing-page motion respects reduced-motion preferences and cleans up observers/animation frames.
 
-The authenticated navigation opens the dashboard, business profiles, saved companies, leads, workflows, product knowledge, fit reviews and reply reviews. Existing feature forms retain their backend contracts. Errors, loading states, empty lists and disabled actions remain visible. Automated server rendering checks 13 screens in both themes; this is not a substitute for browser navigation, keyboard or mobile testing.
+The primary Find leads action combines up to two suitable saved leads and one Hunter contact, then saves and displays contacts automatically. Manual research is optional. Lead lists refresh while visible; owners can delete a lead after confirmation. Navigation also exposes campaigns, product knowledge and review queues. Automated server rendering checks 13 screens in both themes; interactive browser acceptance remains pending.
 
-## 10. Verification and observed evidence
+## Chapter 5 - Testing and Evaluation
+
+### 5.1 Verification strategy and observed results
 
 The evidence ledger is `docs/deliverables/verification.json`; it records check results, scope and commands. Regular tests combine unit checks and HTTP integration using injected stores/providers. Database tests use a real isolated PostgreSQL service and mocked Hunter/Groq/embedding adapters. The graph tests execute actual orchestration code while avoiding live account usage.
 
 | Check | Observed result and interpretation |
 | --- | --- |
-| Backend regular suite | 124 tests passed in the recorded run; no live Hunter/Groq calls. |
-| Database suite | 28 tests passed; includes migrations, owner isolation, retries, restart/review handling, reporting and demo seed. Extended full-flow reporting assertions also pass in a focused run. |
+| Backend regular suite | 134 tests passed in the recorded run; no live Hunter/Groq calls. |
+| Database suite | 30 tests passed; includes automatic campaign saving/reuse/follow-up, allowances,  migrations, owner isolation, retries, restart/review handling, reporting and demo seed. Extended full-flow reporting assertions also pass in a focused run. |
 | Frontend | Production build passes; 13 screens × 2 themes = 26 server-render checks pass. |
 | Offline fit harness | 12 author-written synthetic cases; zero provider calls and zero CRM writes. |
-| Browser/live verification | Pending user review; no browser screenshots or live-model quality results are claimed. |
+| Browser/live verification | Real Groq/Hunter workflow completed; four sourced drafts, reply branches, opt-out and replay checks passed. Browser/human quality review pending. |
 
 The database runner's original 60-second child-process deadline was too short for the expanded suite on this machine. It was increased to 180 seconds for the complete test process. This changes the test harness deadline, not provider request timeouts or application workflow budgets.
 
-## 11. Evaluation method and current limits
+### 5.2 Evaluation method and interpretation
 
-The supplied B2B CSV is reserved for offline evaluation, not application lead discovery. Its permitted use remains unconfirmed. Real precision, recall, F1 and accuracy therefore remain unmeasured. Independent binary fit labels must be defined against a written ICP and split into development and held-out groups before examining final predictions. Duplicate contacts and unmatched labels are rejected. The CSV's missing company-size evidence remains null.
+The supplied B2B CSV is reserved for offline evaluation, not CRM import. The user authorized local evaluation. An audit found 763 source records, 98 missing industry values and no company-size column. A fixed purposive sample of 20 records was frozen before predictions, split into ten development and ten held-out cases. Five positive and fifteen negative reference labels were assigned by the assistant against the written business target; independent human confirmation remains pending. The source hash, private review worksheet and aggregates are recorded in docs/EVALUATION_RESULTS.md and docs/evaluation/real-results.json. Raw contacts remain private; redistribution licensing has not been independently verified.
+
+On this small diagnostic, industry/region filtering gives development TP=2, TN=8, FP=0, FN=0 and held-out TP=3, TN=7, FP=0, FN=0. Precision, recall, F1 and accuracy are 1.0 for this narrow filter only. It does not establish full lead quality, buying intent or population accuracy. Exact-title score matching fails to recognize several semantically relevant titles suggested by the business reference. Score-only and automatic-approval decisions produce no positives: development accuracy is 0.80 and held-out accuracy is 0.70, with recall/F1 0 and precision undefined. All twenty lack company size. Routing explicitly excludes fifteen records and sends five to review; zero are approved automatically. A withheld approval must not be described as a definitive unsuitable-lead prediction. Offline measurement makes zero provider calls and zero CRM writes; a separate real Groq ICP has been generated and saved for the functional demo.
 
 The synthetic harness contains six development and six held-out labeled cases. Each split produces TP=2, TN=4, FP=0 and FN=0 for the rule baseline and automatic gate in the recorded run. Precision, recall, F1 and accuracy are 1.0 for these deliberately simple fixtures. The same scenario patterns repeat across the synthetic splits; they are a software harness check, not an independent real-world generalization experiment. They must not be presented as 100% real lead accuracy.
 
@@ -150,7 +176,19 @@ Precision is TP/(TP+FP), recall is TP/(TP+FN), F1 is 2TP/(2TP+FP+FN), and accura
 
 Draft evaluation uses a human 1–5 rubric for relevance, personalization, source support, tone and call to action. Its command aggregates submitted ratings, measured durations, model calls, estimated costs and failures without pretending to independently judge them. No human ratings or live token-cost measurements have been recorded yet. Synthetic reply outcomes do not estimate sales conversion.
 
-## 12. Security, privacy and reliability
+The separate saved functional demonstration completed with two fictional reuse fixtures and one real Hunter contact, using one company search and one contact lookup. The durable run recorded 12 steps, two tool calls and six workflow model calls; separate ICP generation and earlier failed local attempts are excluded from that per-run counter. Three initial drafts and one follow-up were generated and approved using explicitly labelled automated evaluation decisions. Post-run checks verified all five claim excerpts against their five citations in owned sources. Three prescribed clear replies exercised interested, not-interested and unsubscribe handling, yielding one simulated opportunity and one persisted opt-out. Four contact activities are labelled simulated; no real messages were sent. A further opted-out simulation was blocked, a completed workflow refused replay, and both account login and cross-user isolation checks passed. These are functional branch checks rather than a natural-language classification or sales-conversion benchmark. Independent human reference labels, draft ratings and browser acceptance remain pending. Measured evidence is saved in docs/evaluation/live-demo-results.json.
+
+### 5.3 Acceptance evidence and remaining evaluation
+
+| Area | Evidence available | Remaining acceptance |
+| --- | --- | --- |
+| API and rules | Unit and HTTP checks with controlled providers. | User end-to-end browser rehearsal. |
+| Persistence and recovery | Isolated PostgreSQL, review, retry and worker tests. | Observe the selected demonstration on the user account. |
+| Lead-fit measurement | Synthetic harness and measured 20-record real-data diagnostic. | Independent reference-label confirmation and representative external validation. |
+| Draft quality | Grounding checks and human-rating rubric. | Independent human ratings of generated drafts. |
+| Deployment | Documented local Docker and npm setup. | Course decision on whether public hosting is required. |
+
+## Chapter 6 - Security and Reliability
 
 Scrypt hashes protect passwords. Sessions use random tokens, stored digests, HttpOnly/SameSite cookies, expiry checks and Secure cookies in production. Mutation requests require an allowed origin. API responses use no-store and anti-sniffing/frame headers. Input, model and tool outputs are bounded and validated. Errors avoid raw provider secrets. Owner-isolation tests cover the key stored resources.
 
@@ -158,7 +196,9 @@ Unsubscribe takes priority and writes an owner-scoped suppression hash before fu
 
 Remaining production limitations include process-local authentication rate limits, absent password recovery/email verification, deployment origin/HTTPS configuration, retention and checkpoint deletion policy, backups and independent security testing. These are documented in `docs/SECURITY.md`. This report approves no public deployment or real campaign.
 
-## 13. Reproducible demonstration
+## Chapter 7 - Demonstration and Conclusion
+
+### 7.1 Reproducible demonstration
 
 Run Docker PostgreSQL, apply migrations, start the backend/frontend and register a normal account. Set DEMO_OWNER_EMAIL to that account and run demo:seed. The seed creates an owner-scoped fictional StockPilot profile, a prewritten selected ICP, three synthetic contacts and two product sources. It does not call a provider, overwrite the password or reset previous progress.
 
@@ -166,13 +206,13 @@ For an offline demonstration, start a fit-only workflow with external research a
 
 Exact commands and expected checkpoints are in `docs/DEMO.md`; browser outcomes must be recorded after the user performs them. The selected delivery remains a local demo. If the course requires hosting, deployment becomes a separate reviewed task.
 
-## 14. Conclusion and future work
+### 7.2 Conclusion and future work
 
 The implemented prototype connects specialized responsibilities through a persistent and reviewable sales workflow. It demonstrates structured LLM generation, external tools, local retrieval, conditional routing and transactional CRM updates within a conventional web application. Automated evidence supports its tested behavior and failure boundaries. Real-world qualification quality, draft usefulness, live-provider performance and browser usability require the pending evaluations; this report does not infer them from passing software tests.
 
 Future work can add independently labeled evaluation, additional provider adapters, observed cost instrumentation, account recovery, deployment hardening and carefully authorized outbound messaging. These extensions should preserve ownership, evidence provenance and review controls.
 
-## References and implementation sources
+## References
 
 [1] LangChain. LangGraph overview, JavaScript documentation. https://docs.langchain.com/oss/javascript/langgraph/overview (accessed 1 December 2026).
 
@@ -185,3 +225,28 @@ Future work can add independently labeled evaluation, additional provider adapte
 Primary implementation evidence: `backend/src/services/ai/sales-graph.ts`, `workflow-state.ts`, `agent-tools.ts`, `embeddings.ts`; services for qualification, retrieval, outreach, responses, CRM reporting and demo seed; `backend/prisma/schema.prisma`; `backend/evaluation/`; `backend/test/`; `frontend/src/`; `frontend/check-ui.mjs`; and `.github/workflows/checks.yml`.
 
 Project requirements derive from the supplied proposal documents, `prompt.md`, `docs/PRD.md` and the user's later decisions: Hunter for application discovery, the CSV reserved for evaluation, local embeddings and simulated outreach. Later explicit user decisions take precedence over earlier proposal assumptions.
+
+## Appendix A - Reproduction Commands
+
+Run from the repository root unless stated otherwise. Keep the frontend and backend in separate terminals.
+
+```powershell
+docker compose up -d db
+npm run db:migrate --prefix backend
+npm run workflows:setup --prefix backend
+npm run dev --prefix backend
+npm run dev --prefix frontend
+```
+
+For isolated verification:
+
+```powershell
+docker compose --profile test up -d db-test
+npm test --prefix backend
+npm run test:db --prefix backend
+npm run build --prefix frontend
+npm run test:ui --prefix frontend
+npm run eval:leads --prefix backend
+```
+
+Set DEMO_OWNER_EMAIL to an already registered account before running demo:seed. Automatic campaigns prepare current local source embeddings before permitted model-enabled drafting; standalone knowledge preparation remains available. Consult docs/DEMO.md for the exact review checkpoints.

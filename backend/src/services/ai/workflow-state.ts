@@ -3,7 +3,7 @@ import { Annotation } from "@langchain/langgraph";
 import { isUuid } from "../../validators/crm.validation.ts";
 import { REPLY_CLASSES, type ReplyClassification } from "./reply-classification.ts";
 
-export const WORKFLOW_STAGES = ["created", "icp", "icp_review", "research", "research_review", "find_leads", "qualify", "fit_review", "draft_ready", "outreach", "draft_review", "simulate", "awaiting_reply", "reply_review", "response", "crm_update", "completed", "failed"] as const;
+export const WORKFLOW_STAGES = ["created", "icp", "icp_review", "research", "research_review", "find_leads", "qualify", "fit_review", "draft_ready", "outreach", "draft_review", "simulate", "awaiting_reply", "reply_review", "response", "crm_update", "followup_draft_review", "followup_simulate", "completed", "failed"] as const;
 export const WORKFLOW_ERROR_CODES = ["provider_unavailable", "invalid_output", "budget_exceeded", "stale_input", "not_found", "internal_error"] as const;
 export const WORKFLOW_LIMITS = Object.freeze({ steps: 30, leads: 3, modelCalls: 6, toolCalls: 10 });
 type Usage = { steps: number; modelCalls: number; toolCalls: number };

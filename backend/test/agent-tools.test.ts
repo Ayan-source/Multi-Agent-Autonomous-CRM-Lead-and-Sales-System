@@ -61,6 +61,12 @@ test("exhausted tool budgets prevent backend calls", async () => {
   await assert.rejects(set.tools[0].invoke({ limit: 1 })); assert.equal(calls, 0);
   assert.equal(set.state().errorCode, "budget_exceeded");
 });
+
+test("a bounded discovery allowlist cannot select email verification or other extra tools",async()=>{
+  const set=createAgentTools(initial(),services(),async()=>{},true,35000,["searchCompanies","findBusinessContacts"]);
+  assert.deepEqual(set.tools.map(tool=>tool.name),["searchCompanies","findBusinessContacts"]);
+  await assert.rejects(set.select({version:"fake",generate:async()=>JSON.stringify({tool:"verifyBusinessEmail",arguments:{leadId:randomUUID()}})},{}));
+});
 test("a hanging tool times out without retrying or logging its raw failure", async () => {
   let calls = 0; const mock = services(); const events: AgentToolEvent[] = [];
   mock.findLeads = async () => { calls++; return new Promise(() => {}); };

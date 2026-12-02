@@ -51,3 +51,27 @@ test("response branches retain all supported intents and pause unresolved review
     assert.equal(crm.stage, classification === "review_needed" || classification === "follow_up_required" ? "reply_review" : "completed");
   }
 });
+
+test("automatic campaigns review a grounded follow-up before one final simulated contact", async () => {
+  const f = fixture();
+  const followUpId = randomUUID(); let followUpApproved = false; let preparations = 0;
+  f.services.prepareFollowUps = async () => { preparations++; return { draftIds: [followUpId], modelCalls: 2, budgetExceeded: false }; };
+  const originalDrafts = f.services.drafts;
+  f.services.drafts = async (owner, run, ids) => ids.includes(followUpId)
+    ? [{ id: followUpId, leadId: f.leadId, status: followUpApproved ? "approved" : "pending_review" }]
+    : originalDrafts(owner, run, ids);
+  const graph = buildSalesGraph({ selectedIcp: async () => randomUUID(), findLeads: async () => [f.leadId], qualify: async () => ({ id: f.qualificationId, leadId: f.leadId, score: 100, category: "High Fit", uncertain: false, stale: false, matchStatus: "matched", gate: { status: "ready" }, reviewItem: null }) }, new MemorySaver(), undefined, f.services);
+  const config = { configurable: { thread_id: f.state.runId }, recursionLimit: 80 };
+  const resume = (count: number) => graph.invoke(new Command<unknown, SalesWorkflowUpdate, "review">({ resume: true, update: { resumeCount: count } }), config);
+  await graph.invoke(f.state, config); f.approve(); await resume(1);
+  f.reply(); await resume(2);
+  assert.equal((await graph.getState(config)).values.stage, "followup_draft_review");
+  assert.equal(f.counts().simulated, 1);
+  await resume(3);
+  assert.equal((await graph.getState(config)).values.stage, "followup_draft_review");
+  assert.equal(f.counts().simulated, 1);
+  followUpApproved = true; await resume(4);
+  assert.equal((await graph.getState(config)).values.stage, "completed");
+  await graph.invoke(null, config);
+  assert.equal(f.counts().simulated, 2); assert.equal(preparations, 1);
+});

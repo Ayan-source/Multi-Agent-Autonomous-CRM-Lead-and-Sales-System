@@ -1,4 +1,4 @@
-﻿# Progress
+# Progress
 
 | Task | Result |
 | --- | --- |
@@ -62,6 +62,16 @@
 | O06-O08 | Outreach, response and CRM graph nodes connected; focused graph tests, PostgreSQL full-flow/retry checks and frontend build pass. Browser checks pending. |
 
 | Phase 8 | Studio React design, dashboard and timeline implemented; build and 26 server-render checks pass. Browser review pending. |
-| Phase 9 | 124 regular / 28 DB tests pass; evaluation, security, CI, demo seed, Word report and 17-slide PPT prepared. Human evaluation and Office/browser reviews pending. |
+| Phase 9 | 124 regular / 28 DB tests pass; evaluation, security, CI, demo seed, Word report and 18-slide PPT prepared. Human evaluation and Office/browser reviews pending. |
 
-**Current:** GitHub install failure diagnosed: optional ONNX CUDA download returned 404. CPU-only CI setting added; hosted rerun pending push. Project/user review checkpoints remain in `docs/TASKS.md`. No live Hunter/Groq calls.
+| Phase 10 | Automatic campaign saving/reuse, knowledge preparation, saved-decision handoffs and grounded follow-ups implemented. 132 regular / 30 DB tests, frontend build and 26 screen renders pass. Report/PPT refreshed; no live provider calls. |
+
+| A09-A10 | One-button saved + Hunter discovery, automatic contact display and confirmed owner-scoped lead deletion added. 132 regular / 30 DB tests and frontend checks pass; no live provider calls. |
+
+| E03/E04 | 20 real CSV records measured with provisional references: 15 excluded, 5 review, 0 auto-approved. Two demo logins/isolation and real Groq ICP pass. 133 regular tests pass; bounded live campaign pending. |
+
+| Live demo | Groq ICP and bounded Hunter research pass: 2 synthetic + 1 Hunter lead, 1 fit review. Product-context RAG fix verified; 134 regular / 30 DB tests pass. |
+
+| Completed live demo | 3 initial drafts + 1 follow-up, 3 reply branches, 1 opportunity and 1 opt-out saved. Five claim/citation pairs, isolation and replay/opt-out checks pass. No real messages sent. |
+
+**Current:** Live functional demo, English report (18 pages), presentation (20 slides), startup and frontend-proxy checks complete. Independent reference labels, human draft ratings and browser visual acceptance remain pending.

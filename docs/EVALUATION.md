@@ -1,6 +1,6 @@
 # Offline evaluation
 
-The dataset is reserved for evaluation. These commands never import it into the CRM, discover leads, contact anyone, or call Hunter/Groq. Raw CSV and private labels stay out of Git. The dataset's permitted use remains unconfirmed; do not run the CSV path until you have confirmed it.
+The dataset is reserved for evaluation. Offline commands never import it into the CRM, discover leads, contact anyone, or call Hunter/Groq. Raw CSV and private labels stay out of Git. The user explicitly authorized local evaluation; redistribution licensing remains unverified. The measured 20-record real-data diagnostic and its provisional-label limitations are in [EVALUATION_RESULTS.md](EVALUATION_RESULTS.md). Independent human validation remains pending.
 
 Run the synthetic harness from the repository root:
 
@@ -23,7 +23,7 @@ For permitted CSV evaluation, create private files under `backend/evaluation/pri
 Run from `backend/` after confirming permitted use:
 
 ```powershell
-npm run eval:leads -- --csv evaluation/private/sample.csv --labels evaluation/private/labels.json --icp evaluation/private/icp.json --permission confirmed
+node --experimental-strip-types src/eval-leads.ts --csv evaluation/private/sample.csv --labels evaluation/private/labels.json --icp evaluation/private/icp.json --permission confirmed
 ```
 
 The rule baseline is the saved score threshold. The automatic gate additionally respects missing evidence, uncertainty and mandatory matching. This is an ablation of deterministic checks, not a comparison with an LLM. A full-flow comparison requires separately observed decisions on exactly the same labeled sample IDs. Supply `--predictions evaluation/private/full-flow.json`, an object mapping each ID to its final boolean decision. Record the run IDs, model/prompt versions, review policy, reviewer and timestamp privately. Do not call those decisions independently measured unless you actually observed them. Human approvals must be disclosed as part of that flow.

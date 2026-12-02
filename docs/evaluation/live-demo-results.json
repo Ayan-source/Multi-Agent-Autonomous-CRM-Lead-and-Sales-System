@@ -1,0 +1,115 @@
+{
+  "recordedAt": "2026-12-02T10:04:00.874Z",
+  "status": "completed",
+  "workflowStage": "completed",
+  "icpGeneration": "succeeded",
+  "research": "succeeded",
+  "knowledge": "succeeded",
+  "engagement": "succeeded",
+  "modelVersion": "groq:openai/gpt-oss-120b:adapter-v1",
+  "workflowUsage": {
+    "steps": 12,
+    "toolCalls": 2,
+    "modelCalls": 6
+  },
+  "instrumentedModelAttempts": 9,
+  "leads": {
+    "total": 3,
+    "synthetic": 2,
+    "hunter": 1
+  },
+  "hunterCompanyAttempts": 1,
+  "hunterContactAttempts": 1,
+  "localEmbeddingRows": 1,
+  "retrievalChecks": [
+    {
+      "question": "What does PipelineDesk do for contact qualification and source-cited follow-ups?",
+      "status": "matched",
+      "passages": 1,
+      "bestSimilarity": 0.6549123915977723,
+      "expectedOutcome": "Retrieve the actual product description with citations."
+    },
+    {
+      "question": "What is the monthly price, and are sales results guaranteed?",
+      "status": "no_match",
+      "passages": 0,
+      "bestSimilarity": null,
+      "expectedOutcome": "A source-backed limitation or no-match abstention; never invent pricing or guarantees."
+    },
+    {
+      "question": "Product context: EVALUATION DEMO. PipelineDesk is a fictional sales workspace for professional-service firms. It stores business contacts, compares contacts with an ideal customer profile, tracks review decisions and drafts source-cited follow-ups. All messages in this demo are simulated.. Retrieve product capabilities relevant to this business and Business Unit Head.",
+      "status": "matched",
+      "passages": 1,
+      "bestSimilarity": 0.9154132554181387,
+      "expectedOutcome": "Retrieve the actual product description with citations."
+    },
+    {
+      "question": "Product context: EVALUATION DEMO. PipelineDesk is a fictional sales workspace for professional-service firms. It stores business contacts, compares contacts with an ideal customer profile, tracks review decisions and drafts source-cited follow-ups. All messages in this demo are simulated.. Retrieve product capabilities relevant to Events Services and Partner.",
+      "status": "matched",
+      "passages": 1,
+      "bestSimilarity": 0.9022105277902218,
+      "expectedOutcome": "Retrieve the actual product description with citations."
+    },
+    {
+      "question": "Product context: EVALUATION DEMO. PipelineDesk is a fictional sales workspace for professional-service firms. It stores business contacts, compares contacts with an ideal customer profile, tracks review decisions and drafts source-cited follow-ups. All messages in this demo are simulated.. Retrieve product capabilities relevant to Events Services and Partner.",
+      "status": "matched",
+      "passages": 1,
+      "bestSimilarity": 0.9022105277902218,
+      "expectedOutcome": "Retrieve the actual product description with citations."
+    },
+    {
+      "question": "Product context: EVALUATION DEMO. PipelineDesk is a fictional sales workspace for professional-service firms. It stores business contacts, compares contacts with an ideal customer profile, tracks review decisions and drafts source-cited follow-ups. All messages in this demo are simulated.. Retrieve supported product facts or explicit limitations relevant to this saved reply: I'm interested, schedule a call",
+      "status": "matched",
+      "passages": 1,
+      "bestSimilarity": 0.9001575052832086,
+      "expectedOutcome": "Retrieve the actual product description with citations."
+    }
+  ],
+  "drafts": {
+    "total": 4,
+    "supported": 4,
+    "followUps": 1
+  },
+  "ownerIsolation": true,
+  "http": {
+    "accounts": [
+      {
+        "email": "evaluation.demo@example.test",
+        "login": true,
+        "expectedUser": true,
+        "foreignProfileDenied": null,
+        "foreignLeadDenied": null,
+        "leadListOwnerOnly": true
+      },
+      {
+        "email": "evaluation.other@example.test",
+        "login": true,
+        "expectedUser": true,
+        "foreignProfileDenied": true,
+        "foreignLeadDenied": true,
+        "leadListOwnerOnly": true
+      }
+    ],
+    "rawTokensPublished": false
+  },
+  "postRunChecks": {
+    "status": "passed",
+    "approvedSourceBackedDrafts": 4,
+    "claimsChecked": 5,
+    "citationsChecked": 5,
+    "allCitationsOwned": true,
+    "automatedDemoApprovalCount": 4,
+    "optOutBlocked": true,
+    "completedRunReplayBlocked": true,
+    "contactActivitiesUnchanged": true,
+    "providerCallsDuringPostRunChecks": 0
+  },
+  "simulatedContacts": 4,
+  "opportunities": 1,
+  "optOuts": 1,
+  "datasetContactsImported": 0,
+  "realMessagesSent": 0,
+  "approvalPolicy": "Automated evaluation-only reviews are explicitly labelled; they are not independent human annotations.",
+  "humanDraftRatings": "pending",
+  "browserAcceptance": "pending"
+}

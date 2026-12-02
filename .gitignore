@@ -8,3 +8,7 @@ coverage/
 /backend/src/generated/prisma/
 /backend/.cache/
 /backend/evaluation/private/
+/.cache/
+__pycache__/
+/docs/deliverables/report-pages/
+/docs/deliverables/presentation-pages/

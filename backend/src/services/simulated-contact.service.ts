@@ -3,7 +3,7 @@ import { getDatabase } from "../database.ts";
 import type { PrismaClient } from "../generated/prisma/client.ts";
 import { CompanySearchNotFoundError } from "./company-search.service.ts";
 import { isUuid } from "../validators/crm.validation.ts";
-import { readyQualification, knowledgeFingerprint, OutreachConflictError } from "./outreach-drafts.service.ts";
+import { readyQualification, knowledgeFingerprint, OutreachConflictError,checkDraftReply } from "./outreach-drafts.service.ts";
 import { lockEvaluation } from "./qualifications.service.ts";
 import { suppressionHash } from "./suppression.service.ts";
 
@@ -26,6 +26,7 @@ export function createSimulatedContactService(database: () => PrismaClient = get
         await lockEvaluation(tx, evaluation);
         const { evaluation: fresh } = await readyQualification(tx, ownerId, draft.qualificationId, draft.leadId);
         const current = await tx.outreachDraft.findFirst({ where: { id: draftId, ownerId, status: "approved" } });
+        if(current)await checkDraftReply(tx,current);
         if (!current || fresh.fingerprint !== current.qualificationFingerprint || await knowledgeFingerprint(tx, ownerId, fresh.icpRow.profileId) !== current.sourceFingerprint) throw new OutreachConflictError("This draft changed or is stale. Generate and review a new draft.");
         // No email/SMS client exists in this path. The only side effect is one labelled CRM activity.
         return tx.activity.upsert({ where: { idempotencyKey: activityKey(ownerId, draftId) }, update: {}, create: {

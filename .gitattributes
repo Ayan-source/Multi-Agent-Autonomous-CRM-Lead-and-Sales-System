@@ -1,0 +1,5 @@
+# Preserve generated document/image bytes and avoid treating PDF syntax as source whitespace.
+*.pdf binary
+*.docx binary
+*.pptx binary
+*.png binary

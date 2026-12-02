@@ -131,6 +131,8 @@ Hunter finds leads; RAG retrieves business knowledge. RAG reduces unsupported cl
 
 ## 5. Replies and CRM updates
 
-The planned LLM-based response handling classifies simulated replies as Interested, Not Interested, Follow-up Required, Unsubscribe, or needing human review. Backend rules enforce opt-outs and validate any proposed next action.
+Automatic campaigns now connect these responsibilities. LeadFinderAgent uses saved ICP/fact summaries and previous tool outcomes to select a research action, while backend tools save returned records. QualifierAgent checks evidence and fit automatically. OutreachAgent prepares product sources from the owner's description/notes and retrieves relevant chunks for its draft. ResponseAgent uses the saved reply as the retrieval question for a grounded follow-up draft. CRMUpdateAgent persists validated outcomes. LangGraph handles the handoffs and the worker continues after saved decisions. Human approval is still required for each initial/follow-up draft; all contact remains simulated.
+
+Implemented response handling uses deterministic rules for clear simulated replies: Interested, Not Interested, Follow-up Required and Unsubscribe. Ambiguous replies receive optional LLM advice with quoted evidence and remain subject to human review. Eligible saved replies use LLM-selected, source-cited product excerpts for follow-up drafts. Backend rules enforce opt-outs and validate the resulting actions.
 
 LangGraph coordinates the relevant agent steps. Backend services perform authorized, idempotent CRM writes, so retries do not create duplicate activities. The LLM interprets information and proposes text or decisions; validated application code controls the resulting actions.

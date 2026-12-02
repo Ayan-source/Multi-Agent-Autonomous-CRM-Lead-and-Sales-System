@@ -120,6 +120,7 @@ model Activity {
 }
 
 model LeadResponse {
+  followUpDrafts OutreachDraft[]
   id String @id @default(uuid()) @db.Uuid
   ownerId String @map("owner_id") @db.Uuid
   owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
@@ -205,6 +206,9 @@ model WorkflowRun {
   state Json
   allowExternalResearch Boolean @default(false) @map("allow_external_research")
   prepareOutreach Boolean @default(false) @map("prepare_outreach")
+  autonomous Boolean @default(false)
+  targetLeadCount Int @default(3) @map("target_lead_count")
+  includeHunterContact Boolean @default(false) @map("include_hunter_contact")
   resumeVersion Int @default(0) @map("resume_version")
   leaseToken String? @map("lease_token") @db.Uuid
   leaseUntil DateTime? @map("lease_until") @db.Timestamptz(3)
@@ -370,6 +374,8 @@ model Qualification {
 }
 
 model OutreachDraft {
+  responseId String? @map("response_id") @db.Uuid
+  response LeadResponse? @relation(fields:[responseId],references:[id],onDelete:Cascade)
   id String @id @default(uuid()) @db.Uuid
   ownerId String @map("owner_id") @db.Uuid
   owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)

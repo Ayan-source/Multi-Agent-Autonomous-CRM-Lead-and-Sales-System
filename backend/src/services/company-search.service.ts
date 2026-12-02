@@ -107,7 +107,7 @@ export function createCompanySearchService(
       if (!row) throw missing();
       return response(row, "saved");
     },
-    async saveReviewed(ownerId: string, searchId: string, domain: string) {
+    async saveReviewed(ownerId: string, searchId: string, domain: string, actor: "user" | "agent" = "user") {
       const row = isUuid(searchId) ? await database().companySearch.findFirst({ where: { id: searchId, ownerId } }) : null;
       if (!row) throw missing();
       const result = savedDiscovery(row.evidence);
@@ -115,7 +115,7 @@ export function createCompanySearchService(
       if (!company) throw new InputError({ domain: "Choose a company from this saved search." });
       return database().prospect.upsert({ where: { ownerId_domain: { ownerId, domain } }, update: {}, create: {
         ownerId, domain, name: company.name, provider: "hunter", sourceSearchId: row.id,
-        sourceEvidence: { ...company.sourceEvidence }, retrievedAt: new Date(result.retrievedAt),
+        sourceEvidence: { ...company.sourceEvidence, savedBy: actor }, retrievedAt: new Date(result.retrievedAt),
       } });
     },
     async listProspects(ownerId: string, take: number, skip: number) {

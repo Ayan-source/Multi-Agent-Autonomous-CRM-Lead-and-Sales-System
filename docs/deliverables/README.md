@@ -1,22 +1,38 @@
 # Project report and presentation
 
-- `SalesGenie-Project-Report.docx`: editable implementation report generated from `../PROJECT_REPORT.md`.
-- `SalesGenie-Presentation.pptx`: 17 editable widescreen slides with embedded presenter notes.
-- `slides.json`: presentation content, slide styles and notes source.
-- `PRESENTER_NOTES.md`: notes for rehearsal without opening PowerPoint.
-- `presentation-overview.png`: schematic contact sheet from the slide shape geometry; not an Office screenshot.
-- `verification.json`: observed automated evidence and pending checks.
-- `validation.json`: generated Office ZIP/XML/relationship/geometry validation result.
+The deliverables were rebuilt using python-docx, python-pptx and ReportLab after the original hand-authored Office files failed the user's opening checks. Use the PDF copies for immediate review.
 
-Regenerate and check from the repository root:
+| File | Purpose |
+| --- | --- |
+| SalesGenie-Project-Report.pdf | 18-page report with cover, paginated contents, numbered chapters, tables, diagrams, references and appendix. |
+| SalesGenie-Project-Report.docx | Editable Word version, reopened successfully with python-docx. |
+| SalesGenie-Presentation.pdf | 20-slide presentation PDF with actual Windows PDF rendering checked. |
+| SalesGenie-Presentation.pptx | Editable widescreen PowerPoint, including presenter notes, reopened with python-pptx. |
+| report-overview.png / presentation-overview.png | Contact sheets made from actual PDF page rasterization, not a schematic recreation. |
+| PRESENTER_NOTES.md | Notes for presentation rehearsal. |
+| slides.json | Editable slide content and speaker notes. |
+| assets/ | Report architecture, logical data model and retrieval diagrams. |
+| validation.json / render-validation.json | Library reopening, file checks, layout checks and actual PDF-render evidence. |
+| verification.json | Application test evidence and the remaining human evaluation checks. |
+
+Install and rebuild from the repository root:
 
 ```powershell
+python -m pip install -r requirements-documents.txt
 python scripts/generate-deliverables.py
 python scripts/validate-deliverables.py
 ```
 
-The generator and validator use Python's standard library. `python scripts/preview-slides.py` optionally uses Pillow, which was already available in the author's environment, to recreate the contact sheet and estimate text bounds. It is not needed to open or regenerate the Office files.
+The generator uses maintained libraries rather than manually assembling Office XML. It creates both PDFs directly, without needing Microsoft Office or network/provider requests during generation. Font fallbacks support Linux CI; the report and deck include only the recorded project evidence and explicitly pending evaluations.
 
-Open the DOCX and PPTX in Word/PowerPoint and review layout before submission. Add your course-required name, student ID, supervisor/institution details and formatting where applicable; these have not been invented. Actual Office rendering, browser acceptance, real dataset metrics, human draft ratings and live-provider measurements are pending. PDF can be exported from the reviewed Word report if required by the course.
+For actual PDF rasterization on Windows:
 
-The presentation/report disclose simulated outreach and synthetic fixtures. They are implementation deliverables, not a claim that the remaining human evaluation has been completed. When new measurements are collected, update the Markdown report, slide content and evidence ledger, then regenerate both files together.
+```powershell
+.\scripts\render-pdf.ps1
+.\scripts\render-pdf.ps1 -PdfPath docs/deliverables/SalesGenie-Presentation.pdf -OutputDirectory docs/deliverables/presentation-pages
+python scripts/review-documents.py
+```
+
+`python scripts/verify-office.py` optionally checks native Office opening/export when pywin32 and functioning Office applications are available. In the agent environment, Word automation could not open the supplied original proposal, and PowerPoint could not save a newly created blank presentation. Native Office compatibility could therefore not be established here. This is recorded separately from the successful document-library and actual Windows PDF checks. Please verify DOCX/PPTX opening on your desktop before submission.
+
+Add course-required identification and formatting where applicable; student/supervisor/institution details have not been invented. Real dataset metrics, independent human draft ratings, browser acceptance and live-provider measurements remain separate pending work.

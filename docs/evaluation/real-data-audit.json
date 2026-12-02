@@ -1,0 +1,19 @@
+{
+  "source": "User-provided globalb2bdataset.csv; Kaggle leadsblue/b2b-contact-database-sample-dataset",
+  "sourceSha256": "f011ab66dde54fd1e9f34d715cfaef6a46cf616e027ccbfcd59131df197d1068",
+  "sourceBytes": 84436,
+  "decodedAs": "windows-1252",
+  "sourceRows": 763,
+  "sampleRows": 20,
+  "development": 10,
+  "heldOut": 10,
+  "referencePositive": 5,
+  "referenceNegative": 15,
+  "missingIndustryRows": 98,
+  "companySizeAvailable": false,
+  "annotationStatus": "assistant-authored; human review pending",
+  "selection": "purposive diagnostic; not representative",
+  "rawContactsPublished": false,
+  "crmImports": 0,
+  "providerCalls": 0
+}

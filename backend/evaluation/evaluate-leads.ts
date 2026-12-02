@@ -14,12 +14,13 @@ export function evaluateFit(samples: Sample[], icp: IcpContent, fullPredictions?
   const decisions=samples.map(sample=>{
     if(!["development","held-out"].includes(sample.split)||typeof sample.actual!=="boolean")throw new Error("Invalid evaluation label.");
     const score=scoreLead(sample.facts,icp); const matched=matchLead(sample.facts,icp);
-    return {...sample,ruleOnly:score.score>=75,autoGate:score.score>=75&&!score.uncertain&&matched.status==="matched"};
+    return {...sample,ruleOnly:score.score>=75,autoGate:score.score>=75&&!score.uncertain&&matched.status==="matched",mandatoryMatch:matched.status==="matched",excluded:matched.status==="excluded",reviewRequired:matched.status!=="excluded"&&score.uncertain};
   });
   if(fullPredictions && (Object.keys(fullPredictions).length!==samples.length || samples.some(sample=>typeof fullPredictions[sample.id]!=="boolean")))throw new Error("Full-flow predictions must cover exactly the labeled sample IDs.");
   return Object.fromEntries((["development","held-out"] as const).map(split=>{
     const selected=decisions.filter(row=>row.split===split);
-    return [split,{ruleOnly:classificationMetrics(selected.map(row=>({actual:row.actual,predicted:row.ruleOnly}))),automaticGate:classificationMetrics(selected.map(row=>({actual:row.actual,predicted:row.autoGate}))),recordedFullFlow:fullPredictions?classificationMetrics(selected.map(row=>({actual:row.actual,predicted:fullPredictions[row.id]}))):null}];
+    const excluded=selected.filter(row=>row.excluded).length;const reviewRequired=selected.filter(row=>row.reviewRequired).length;const autoApproved=selected.filter(row=>row.autoGate).length;
+    return [split,{mandatoryIndustryRegionFilter:classificationMetrics(selected.map(row=>({actual:row.actual,predicted:row.mandatoryMatch}))),ruleOnly:classificationMetrics(selected.map(row=>({actual:row.actual,predicted:row.ruleOnly}))),automaticGate:classificationMetrics(selected.map(row=>({actual:row.actual,predicted:row.autoGate}))),routing:{excluded,reviewRequired,autoApproved,notQualified:selected.length-excluded-reviewRequired-autoApproved,missingCompanySize:selected.filter(row=>!row.facts.companySize).length},recordedFullFlow:fullPredictions?classificationMetrics(selected.map(row=>({actual:row.actual,predicted:fullPredictions[row.id]}))):null}];
   }));
 }
 function readBounded(file:string) { if(statSync(file).size>10_000_000)throw new Error("Input exceeds 10 MB.");return readFileSync(file,"utf8"); }

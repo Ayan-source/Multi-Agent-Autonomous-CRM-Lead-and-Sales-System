@@ -43,5 +43,9 @@ jobs:
       - run: npm run test:ui --prefix frontend
       - run: npm run eval:leads --prefix backend
       - run: npm run demo:seed:preview --prefix backend
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -r requirements-documents.txt
       - run: python scripts/generate-deliverables.py
       - run: python scripts/validate-deliverables.py

@@ -252,7 +252,8 @@ def presentation():
     source[0]['subtitle']=SUBTITLE
     source[8]['body']=['Product sources / Business brief + notes','Source passages / Overlapping chunks','Local embeddings / MiniLM: 384 dimensions','Vector retrieval / Owner and profile filters','Draft checks / Source support and review']
     source[5]['body']=['BusinessProfileAgent / LLM-generated structured ICP','LeadFinderAgent / Reuse, research and auto-save','QualifierAgent / Rule-based fit; review exceptions','OutreachAgent / Prepare RAG and sourced drafts','ResponseAgent / Intent and grounded follow-up','CRMUpdateAgent / Validated, idempotent CRM writes']
-    source[14]['body']=['Register / Fictional demo account','Start campaign / Selected ICP and lead goal','Agent research / Reuse or save tool results','Draft approval / Simulated contact and reply','Follow-up review / CRM and timeline']
+    # Keep narrow flow-card captions short enough for the wider Linux fallback fonts.
+    source[14]['body']=['Register / Fictional demo account','Start campaign / Selected ICP and lead goal','Agent research / Reuse or save tool results','Draft approval / Simulated contact','Follow-up review / CRM and timeline']
     evidence=json.loads((OUT/'verification.json').read_text(encoding='utf-8'))
     source[12]['body']=[f"{evidence['backend']['passed']} / Backend tests passed",f"{evidence['database']['passed']} / PostgreSQL tests passed",f"{evidence['ui']['serverRendersPassed']} / React render checks passed",'Pending / Independent human evaluation']
     if (ROOT/'docs/evaluation/real-results.json').exists():

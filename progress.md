@@ -74,4 +74,6 @@
 
 | Completed live demo | 3 initial drafts + 1 follow-up, 3 reply branches, 1 opportunity and 1 opt-out saved. Five claim/citation pairs, isolation and replay/opt-out checks pass. No real messages sent. |
 
+| CI02 | Fixed slide 17 caption overflow on Linux fonts; reproduced the original failure, verified fallback-font layout and document validation pass. Next GitHub run pending manual push. |
+
 **Current:** Live functional demo, English report (18 pages), presentation (20 slides), startup and frontend-proxy checks complete. Independent reference labels, human draft ratings and browser visual acceptance remain pending.

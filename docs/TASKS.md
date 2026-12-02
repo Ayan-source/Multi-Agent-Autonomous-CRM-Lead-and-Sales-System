@@ -2276,6 +2276,15 @@ Commands: `python scripts/prepare-dataset-evaluation.py`; `node --experimental-s
 
 Commands from root: `node --experimental-strip-types backend/src/evaluation-demo.ts setup`; `node --experimental-strip-types backend/src/evaluation-demo.ts icp`; `node --experimental-strip-types backend/src/evaluation-demo.ts research`; `node --experimental-strip-types backend/src/evaluation-demo.ts knowledge`; `node --experimental-strip-types backend/src/evaluation-demo.ts engagement`; `node --experimental-strip-types backend/src/evaluation-demo.ts verify`; `node scripts/record-live-demo.mjs`. Flags such as `--retry` must use direct Node on this PowerShell installation; npm forwarding omitted them. Live Hunter/Groq execution explicitly authorized by the user for this evaluation only; no real messages are sent. The engagement stage saves explicitly labelled automated evaluation reviews so simulated downstream branches can be exercised; independent human quality review remains pending.
 
+### CI02: Presentation layout on GitHub Linux runners
+
+- [x] Inspect failed push run 46860189701: application checks passed; slide 17 caption overflow failed document validation.
+- [x] Shorten the narrow demonstration-card caption and regenerate the presentation without weakening layout validation.
+- [x] Reproduce the original 57.6-point caption overflow with the portable fallback font; verify the updated 20-slide deck has no overflow. Office package and PDF validation pass locally.
+- [ ] **After your next push:** Confirm the GitHub Project checks run passes on Ubuntu.
+
+Commands: `python scripts/generate-deliverables.py`; `python scripts/validate-deliverables.py`.
+
 ## Definition of done for every task
 
 - [ ] Its listed checkboxes and acceptance check are satisfied.

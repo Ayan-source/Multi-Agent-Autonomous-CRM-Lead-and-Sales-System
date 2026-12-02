@@ -193,7 +193,7 @@
       "Register / Fictional demo account",
       "Start campaign / Selected ICP and lead goal",
       "Agent research / Reuse or save tool results",
-      "Draft approval / Simulated contact and reply",
+      "Draft approval / Simulated contact",
       "Follow-up review / CRM and timeline"
     ],
     "notes": "Use docs/DEMO.md. The saved-lead, fit-only run needs no provider request. Generating a draft requires explicit Groq configuration and permission. Do not enable Hunter research casually. Repeat an interested reply and inspect one opportunity, then demonstrate opt-out on a suitable separate path. Reseeding preserves previous progress."

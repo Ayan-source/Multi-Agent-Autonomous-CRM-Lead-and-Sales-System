@@ -23,10 +23,11 @@ export function createOutreachDraftsController(database?: () => PrismaClient, mo
     const { take, skip } = pagination(req.query); res.json(await service.list(res.locals.user.id, String(req.params.leadId), take, skip));
   };
   const review: RequestHandler = async (req, res) => { const { decision, reason } = reviewDecisionInput(req.body); res.json({ draft: await service.review(res.locals.user.id, String(req.params.draftId), decision, reason) }); };
+  const manualReply: RequestHandler = async (req, res) => { res.json({ draft: await service.saveManualReply(res.locals.user.id, String(req.params.draftId), req.body) }); };
   const simulate: RequestHandler = async (req, res) => {
     if (Object.keys(objectBody(req.body ?? {})).length) throw new InputError({ body: "Simulated contact takes no message or recipient fields." });
     res.json({ activity: await contact.simulate(res.locals.user.id, String(req.params.draftId)), simulated: true });
   };
   const simulation: RequestHandler = async (req, res) => { res.json({ activity: await contact.detail(res.locals.user.id, String(req.params.draftId)) }); };
-  return { generate, detail, queue, list, review, simulate, simulation };
+  return { generate, detail, queue, list, review, manualReply, simulate, simulation };
 }

@@ -2385,6 +2385,65 @@ Commands: `npm run test:db --prefix backend`; `npm run build --prefix frontend`;
 
 Commands: `npm test --prefix backend`; `npm run test:db --prefix backend`; `npm run build --prefix frontend`; `npm run test:ui --prefix frontend`.
 
+### RX02: Interrupted follow-up recovery and product-specific testing
+
+- [x] Show the exact saved ResponseAgent draft inline under its incoming reply instead of scrolling to the generic introduction form. Refresh pending draft status automatically with read-only requests.
+- [x] Add visible reload feedback; preserve successful draft reads when fit-check loading fails. Distinguish an interrupted generation after two minutes from active work; bound product retrieval to 45 seconds separately from the model timeout.
+- [x] Add explicit retry for the latest owned manual failed/held/interrupted product follow-up. Repeated retry clicks reuse the same child draft; reject active/approved drafts and prevent abandoned attempts overwriting completed states. Retain current-fit, newest-reply, opt-out and human approval gates. Reload never calls providers.
+- [x] Put Customer test reply, Expected classification, Expected response draft and Pricing test outcome directly beneath each of the seven product profiles in `samplebusiness.md`. Do not invent prices absent from product sources.
+- [x] Backend compilation, 10 focused regular tests, 3 PostgreSQL manual/campaign/outreach checks, frontend build and 28 renders pass with mocked providers. Read-only application-data inspection confirms the reported stuck record is interrupted, has zero recorded model calls and is eligible for explicit retry.
+- [ ] **Your browser review:** Reload the lead, expand View ResponseAgent follow-up draft, then explicitly click Retry ResponseAgent follow-up on the interrupted card. Inspect the new draft or held reason and its Product context used. Test a supported feature question from the same profile; pricing remains unconfirmed unless you supply confirmed pricing in Notes. Every usable draft needs approval.
+
+Commands: `npm run dev --prefix backend`; `npm run dev --prefix frontend` in separate terminals. Checks: `npm test --prefix backend`; `npm run test:db --prefix backend`; `npm run build --prefix frontend`; `npm run test:ui --prefix frontend`. No install or migration required; no live provider calls made by the agent.
+
+### RV01: Review lead fit directly inside lead details
+
+- [x] Reuse the same reason-required fit decision form on pending qualification cards and the review queue. After a decision, reload the qualification and outreach eligibility in place. Already resolved cards do not offer duplicate approval; stale approvals remain blocked.
+- [x] Frontend build and render assertions cover inline approve/reject controls and their absence for resolved assessments. The existing owner-scoped review endpoint remains the authority; approving fit does not approve a draft or send contact.
+- [ ] **Your browser review:** Open a lead with a pending fit review, enter a reason and approve/reject from its Lead qualification card. Check the saved gate and refreshed outreach eligibility without visiting the queue. A card already showing Fit gate clear needs no further fit approval.
+
+Commands: `npm run dev --prefix backend`; `npm run dev --prefix frontend`; `npm run build --prefix frontend`; `npm run test:ui --prefix frontend`.
+
+### RX03: Clear answer/hand-off states and human-written follow-up
+
+- [x] Improve the follow-up prompt to select short question-relevant excerpts, respect explicit feature limitations and hand off when a price/answer is unsupported. Preserve exact-source validation; do not answer pricing questions with unrelated features.
+- [x] Show Your reply draft is ready for pending replies and Your reply is needed for held/failed replies, including older saved drafts. Provide an in-place human reply form with a correction reason instead of offering approval of an unsupported AI answer.
+- [x] Save the owner's reply as human_authored, preserving previous grounding and retrieval evidence without claiming it verifies the human's words. Saving is idempotent, calls no model and requires a separate approval before simulated contact. Keep owner, latest reply/draft, current qualification/source and opt-out checks; campaigns keep the same draft reference and resume after approval.
+- [x] Backend compilation, 11 focused regular tests, manual/campaign/outreach PostgreSQL checks and frontend build/28 renders pass with mocked providers. Database checks cover owner injection, repeated saves, human attribution, approval separation, campaign completion and opt-out blocking.
+- [ ] **Your browser review:** Ask a question missing from product sources, write your own reply in the handoff form and save it. Confirm human attribution, approve separately and simulate contact. For a supported feature question, inspect the ready draft and approve it normally. No real message delivery exists.
+
+Commands: `npm run dev --prefix backend`; `npm run dev --prefix frontend`. Checks: `npm test --prefix backend`; `npm run test:db --prefix backend`; `npm run build --prefix frontend`; `npm run test:ui --prefix frontend`. No install/migration or live provider request required.
+
+### R07: Prepared knowledge and answerable replies for all sample products
+
+- [x] Add ready-to-copy source name, version, source location and short fictional feature/pricing facts directly under all seven product profiles in `samplebusiness.md`. Revise old unconfirmed-pricing Notes to avoid conflicts.
+- [x] Pair each source with a feature reply, pricing reply and expected sourced response. Explain Save source, View passages, Prepare for search and the difference between retrieval and generation. Keep demo prices explicitly fictional and currencies/billing units specific.
+- [x] Check all 14 feature/pricing examples against their actual source text using the grounding/parser path with a mocked model. These checks establish extractable supported examples, not a live retrieval/model benchmark. Product knowledge screen now explains its optional extra-facts role and preparation steps.
+- [x] Reorganize every sample in this order: ResponseAgent testing with a feature question answerable from the existing Business description; Retrieval testing with a question, maximum passages and expected business-brief content; optional Extra source information with pricing fields. Extra source entry is not a prerequisite for the first two tests. Check all seven section orders and retain existing source content/version values.
+- [ ] **Your browser review:** First use the feature reply under ResponseAgent testing without adding a source. Then run the Retrieval testing question against the existing prepared business brief. Optionally add/prepare the matching pricing source afterwards and test pricing; update old contradictory pricing Notes only for this optional source test. Existing database profiles/sources were not changed by these documentation edits.
+
+Commands: `npm run dev --prefix backend`; `npm run dev --prefix frontend`; `npm run build --prefix frontend`; `npm run test:ui --prefix frontend`. No dependency/migration command; adding/preparing sample sources is a browser task for you.
+
+### E06: Current-code dataset re-evaluation and agent/report presentation refresh
+
+- [x] Check the original CSV SHA-256, preserve the prior public result under `docs/evaluation/history/` and rerun the same frozen 20-row/10+10 split with unchanged provisional labels. Results unchanged: 5 narrow matches, 15 exclusions, 5 review abstentions and 0 automatic approvals. Keep all CSV contacts outside CRM.
+- [x] Record an anonymized seven-stage offline walkthrough: PipelineDesk business input, saved Groq ICP revalidation, CSV matching/qualification, controlled sourced outreach, supported response, unsupported-answer handoff and CRM rule cases. Explicitly mark injected passages and four mocked model calls; no new live provider calls or CRM writes.
+- [x] Rerun current backend compilation, all 145 regular tests, all 32 real isolated PostgreSQL tests, frontend build and 28 render checks. Current handoff, manual writing, approval, graph continuation, ownership and opt-out checks pass.
+- [x] Update report agent responsibilities and current UI behavior. Add step-by-step inputs/actions/observed outcomes, full ICP target excerpt, rendered draft example, worked lead cases, six-row score and confusion tables, metric locations and explicit verdicts. Separate dataset scores, current controlled checks and the saved 2 December real-API demonstration; do not claim independent human quality or whole-agent accuracy.
+- [x] Preserve the approved navy/white PPT style; add business/ICP/example/score/verdict slides, supported reply example, current human handoff, separate live API workflow and measurement scope. Regenerate English DOCX/PDF report and PPTX/PDF with speaker notes: 27 report PDF pages, 31 slides, 14 report tables.
+- [x] Office packages reopen and validate; no detected slide overflow with Windows and portable fonts. Final PDF page rendering and visual acceptance are recorded in deliverable validation files.
+- [ ] **Your review:** Open DOCX/PPTX in Word/PowerPoint. Review report Chapter 5 and PPT slides 17-27: dataset and live tracks must remain separate; confirm the worked inputs, test outcomes and score interpretation. Independent reference confirmation, human draft ratings and newer live-provider/browser acceptance remain pending.
+
+Commands (repository root): `node --experimental-strip-types scripts/record-real-evaluation.mjs`; `node --experimental-strip-types scripts/record-current-evaluation.mjs`; `python scripts/update-evaluation-docs.py`; `python scripts/generate-deliverables.py`; `python scripts/validate-deliverables.py`. Tests: `npm test --prefix backend`; `npm run test:db --prefix backend`; `npm run build --prefix frontend`; `npm run test:ui --prefix frontend`. Rendering: `powershell -NoProfile -File scripts/render-pdf.ps1 -PdfPath docs/deliverables/SalesGenie-Project-Report.pdf -OutputDirectory docs/deliverables/report-pages`; repeat for `SalesGenie-Presentation.pdf` / `presentation-pages`, then `python scripts/review-documents.py`. Dataset scripts require the existing ignored private inputs; public document generation uses public recorded evidence only.
+
+### UI08: Campaign company-budget dropdown
+
+- [x] Keep the 1-5 company-lookup budget selectable while Hunter research is off; disable it only while submitting. Explain that the budget applies after explicit research opt-in and selecting it never starts a provider request. Retain the independent research checkbox and backend limits.
+- [x] Frontend rendering checks verify all five options, an enabled select with research off, and its explanatory text. All 28 render checks pass; production build checked.
+- [ ] **Your browser review:** Reload Campaigns, select a budget from 1 to 5 with Hunter research off, then enable research only if desired before starting a new campaign. The choice does not modify an existing run's saved ceiling. No live test was made by the agent.
+
+Commands: `npm run dev --prefix frontend`; `npm run build --prefix frontend`; `npm run test:ui --prefix frontend`. No backend install or migration required.
+
 ## Definition of done for every task
 
 - [ ] Its listed checkboxes and acceptance check are satisfied.

@@ -1,5 +1,13 @@
 # Measured evaluation results
 
+## Current-code re-evaluation
+
+Rerun recorded on 2026-12-03: same source SHA-256, same frozen 20 cases and provisional labels, same predictions and scores as the retained 2 December result. Historical metrics remain in docs/evaluation/history/dataset-2026-12-02.json. Current aggregates are in real-results.json; current-walkthrough.json records business input, saved ICP, anonymized examples and controlled drafting/reply outputs.
+
+Dataset evaluation and live API demonstration are separate evidence tracks. Dataset scores are for the mandatory industry/region filter and Qualifier score/automatic gate only. Narrow filtering has 100% precision/recall/F1/accuracy in each diagnostic split. Full approval has no positives: development accuracy 80%, held-out 70%, recall/F1 0% and precision undefined. Fifteen records are excluded, five sent to review and none automatically approved. Verdict: filter agreement passes this small diagnostic; automatic qualification coverage is insufficient to claim strong complete lead suitability.
+
+The seven-stage current walkthrough injects a product passage and mocks four model outputs while exercising production parsers, source validation and handoff behavior. It is not live vector search or an independent generative-quality test. The separate 2 December live Groq/Hunter demonstration is retained unchanged. Current human-authored reply, approval and CRM behavior is covered by the latest PostgreSQL regressions. The detailed report chapter and presentation label inputs, expected/actual outcomes, measurement locations and limitations for each track.
+
 ## Dataset and reference protocol
 
 The user-provided B2B CSV contains 763 records. The immutable source SHA-256 is `f011ab66dde54fd1e9f34d715cfaef6a46cf616e027ccbfcd59131df197d1068`. The source was not valid UTF-8; a Windows-1252 decoded copy was used for the private sample. Industry is missing in 98 source records; company size is absent throughout. Raw contacts and reference identifiers remain under ignored private paths, outside the CRM and public report.

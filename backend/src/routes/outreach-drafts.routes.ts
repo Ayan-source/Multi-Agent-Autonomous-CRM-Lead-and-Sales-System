@@ -10,6 +10,7 @@ export function outreachDraftsRouter(database?: () => PrismaClient, model?: Text
   router.get("/outreach-drafts/reviews", controller.queue);
   router.get("/outreach-drafts/:draftId", controller.detail);
   router.patch("/outreach-drafts/:draftId/review", controller.review);
+  router.put("/outreach-drafts/:draftId/manual-reply", controller.manualReply);
   router.post("/outreach-drafts/:draftId/simulate", controller.simulate);
   router.get("/outreach-drafts/:draftId/simulation", controller.simulation);
   return router;

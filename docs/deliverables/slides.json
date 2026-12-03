@@ -65,10 +65,10 @@
       "LeadFinderAgent / Reuse, research and auto-save",
       "QualifierAgent / Rule-based fit; review exceptions",
       "OutreachAgent / Prepare RAG and sourced drafts",
-      "ResponseAgent / Intent and grounded follow-up",
+      "ResponseAgent / Answer or human reply handoff",
       "CRMUpdateAgent / Validated, idempotent CRM writes"
     ],
-    "notes": "These names describe specialized responsibilities and graph/service boundaries. They are not six independently trained models. Business-profile generation happens through the ICP service; the workflow consumes the selected stored ICP. Some nodes are deterministic. Automatic saving belongs to LeadFinderAgent only; the other responsibilities handle qualification, product context, drafts, replies and CRM. They share LangGraph state and validated service boundaries."
+    "notes": "BusinessProfileAgent proposes structured customer criteria; LeadFinder chooses allowed research under backend limits; Qualifier uses deterministic scoring and human exception review. OutreachAgent retrieves owned product context and selects exact supported excerpts. ResponseAgent resolves clear intent with validated evidence, prepares a sourced follow-up or offers a human writing form when unsupported. Human-authored replies preserve attribution and require separate approval; they are not labelled AI-verified. CRMUpdateAgent persists validated outcomes without an LLM. Fit can now be reviewed on lead details; overview cards open matched queues and bulk company saving uses saved evidence."
   },
   {
     "eyebrow": "LLM AND APPLICATION BOUNDARY",
@@ -167,9 +167,9 @@
     "title": "Automated verification results",
     "kind": "evidence",
     "body": [
-      "141 / Backend tests passed",
+      "145 / Backend tests passed",
       "32 / PostgreSQL tests passed",
-      "26 / React render checks passed",
+      "28 / React render checks passed",
       "Pending / Independent human evaluation"
     ],
     "notes": "These are observed software checks, not live sales-quality metrics. See verification.json for the database suite and commands. The UI checks render actual React screens but do not simulate a complete browser session. Hunter/Groq are mocked. The GitHub workflow is added; its hosted run still needs confirmation after push."
@@ -178,36 +178,258 @@
     "eyebrow": "EVALUATION DESIGN",
     "title": "Evaluation methodology",
     "body": [
-      "763 source records / 98 missing industry values",
-      "20-record diagnostic / Frozen 10 + 10 split",
-      "Reference labels / Assistant-authored; human review pending",
-      "Separate measurements / Filtering, scoring and review coverage"
+      "Track A: frozen CSV sample, provisional labels and fit scores.",
+      "Track B: saved real Groq/Hunter workflow, separate leads.",
+      "Track C: current controlled replay and mocked regression.",
+      "No combined whole-system accuracy or invented human ratings."
     ],
-    "notes": "The supplied CSV remains outside the CRM. Its Windows-1252 source copy and source hash were preserved. A purposive twenty-record sample was annotated before production predictions. The labels are provisional assistant references, not independent human ground truth; no population-accuracy claim is justified."
+    "notes": "The report follows business details, saved ICP, candidate matching, qualification, outreach, replies and CRM. Dataset accuracy/precision/recall/F1 apply to the specified filter and qualification decisions only. Live-provider success, current controlled checks and independent quality ratings are separate evidence. New real provider requests were not made for this revision."
   },
   {
-    "eyebrow": "REAL-DATA DIAGNOSTIC / PROVISIONAL LABELS",
-    "title": "Measured CSV results and review coverage",
-    "kind": "real-evaluation",
+    "title": "Dataset evaluation: business input",
+    "eyebrow": "A / OFFLINE DATASET",
+    "kind": "evaluation-stage",
     "body": [
-      "20 records: 5 industry/region matches; 15 excluded.",
-      "All 5 matches need review; 0 automatically approved.",
-      "Held-out binary approval: accuracy 0.70; recall 0; precision undefined.",
-      "Small purposive sample; not full-system or population accuracy."
+      "PipelineDesk: contacts, qualification and sourced follow-ups.",
+      "Target: 8 professional-service and technology industries.",
+      "Regions: United Kingdom, United States and Canada.",
+      "Company size: 1-200; buying intent remains unknown."
     ],
-    "notes": "The mandatory industry/region filter agrees with the provisional references: development TP2/TN8 and held-out TP3/TN7, with zero FP/FN. This is a narrow retrieval check on a purposive sample. Score-only and automatic-approval decisions predict no positives: development accuracy .80 and held-out .70; both have recall/F1 zero and precision undefined. All twenty lack company size, and exact role matching misses semantic title variants. The routing result is fifteen exclusions plus five review abstentions, not five definitive rejections. Offline measurement made zero provider requests and zero CRM writes. Groq ICP generation and the separate saved functional demo must be reported separately."
+    "notes": "Step 1. Use the actual evaluation profile, not the later single-country website sample. PipelineDesk is a fictional sales workspace. Its saved description says it stores business contacts, compares them to an ICP, tracks review decisions and drafts source-cited follow-ups. Product facts do not specify pricing or guaranteed outcomes. The eight target industries are Events Services, Marketing And Advertising, Accounting, Design, Information Technology And Services, Computer Software, Management Consulting and Staffing And Recruiting. This defines the provisional reference rubric; it does not establish real demand."
   },
   {
-    "eyebrow": "SAVED LIVE-PROVIDER DEMONSTRATION",
-    "title": "Completed agent workflow evidence",
-    "kind": "live-demo-evidence",
+    "title": "Dataset evaluation: saved ICP",
+    "eyebrow": "A / OFFLINE DATASET",
+    "kind": "evaluation-stage",
     "body": [
-      "2 saved fixtures + 1 Hunter contact; one search and one lookup.",
-      "4 source-backed drafts; 3 replies; 1 simulated opportunity.",
-      "12 steps, 2 tool calls, 6 workflow model calls.",
-      "Opt-out and replay checks passed; demo approvals are automated."
+      "Saved real Groq output; revalidated without a new API call.",
+      "JSON preserves the supplied industries, regions and size.",
+      "Proposed roles include Partner, Principal and Managing Director.",
+      "Verdict: constraints retained; independent ICP quality unscored."
     ],
-    "notes": "The saved primary-account workflow completed using real Groq and bounded Hunter access. It generated three initial drafts and one grounded follow-up, recorded four simulated contact activities, classified three prescribed clear replies, created one simulated opportunity and persisted one opt-out. Post-run verification checked five claim excerpts against five citations in owned sources, blocked another opted-out simulation, and confirmed a completed run cannot replay. Two account logins and owner isolation passed. The six workflow model calls exclude separate ICP generation and failed earlier local attempts; the instrumented total was nine attempts, including those earlier failures. Approvals were explicitly labelled automated evaluation reviews, not independent human ratings. No real outbound messages were sent; no CSV contacts were imported into CRM."
+    "notes": "Step 2. The real Groq ICP was generated in the saved 2 December demonstration. The current offline evaluation loads its full saved JSON, including seven proposed roles, rationale and unknowns, and checks schema/business constraints. The report reproduces the target and role fields. Suggested titles are not verified job titles: Owner and other semantically suitable dataset titles need not match this list exactly. No accuracy/F1 score is assigned to ICP generation."
+  },
+  {
+    "title": "Dataset evaluation: worked lead cases",
+    "eyebrow": "A / OFFLINE DATASET",
+    "kind": "evaluation-cases",
+    "body": [],
+    "notes": "Step 3. CSV candidates are mapped only inside the evaluation harness. These anonymized cases come from the frozen sample; no names or emails are published. C01 has matching industry/region but unknown size and a semantically relevant Owner title not in the exact generated role list, so its score is 60 and it needs review. C02 has a country mismatch; C03 has an industry mismatch. Do not claim all discovered leads meet the complete ICP. Production lead discovery still uses Hunter and saved CRM data; no CSV records enter CRM.",
+    "columns": [
+      "Case",
+      "Industry / country / role",
+      "Score",
+      "Route"
+    ],
+    "widths": [
+      0.8,
+      6.2,
+      1.2,
+      3.7
+    ],
+    "rows": [
+      [
+        "C01",
+        "Events Services / United Kingdom / Owner",
+        "60",
+        "Needs review"
+      ],
+      [
+        "C02",
+        "Management Consulting / Australia / Sergeant",
+        "35",
+        "Excluded"
+      ],
+      [
+        "C03",
+        "Higher Education / United States / President",
+        "25",
+        "Excluded"
+      ]
+    ],
+    "footer": "20 frozen cases: 5 matches need review; 15 excluded; 0 automatic approvals."
+  },
+  {
+    "title": "Dataset scores and confusion counts",
+    "eyebrow": "A / OFFLINE DATASET",
+    "kind": "evaluation-metrics",
+    "body": [],
+    "notes": "Step 4. These are current rerun results, unchanged from the retained previous run, for the same 20 purposively selected records and provisional assistant references. Dev and held-out each contain ten records. TP/TN/FP/FN mean true positive, true negative, false positive and false negative. P is TP/(TP+FP), R is TP/(TP+FN), F1 is 2TP/(2TP+FP+FN), accuracy is (TP+TN)/N. N/A precision means no positive predictions. Filter is mandatory industry/region matching only, not Hunter company ranking or LLM tool-choice accuracy. Score and approval are qualification ablations. Withheld approval counts as false in the binary comparison; operationally all five matching records are review abstentions, not definitive unsuitable-lead verdicts.",
+    "columns": [
+      "Method / split",
+      "TP",
+      "TN",
+      "FP",
+      "FN",
+      "P",
+      "R",
+      "F1",
+      "Acc"
+    ],
+    "widths": [
+      3.65,
+      0.7,
+      0.7,
+      0.7,
+      0.7,
+      1.1,
+      1.1,
+      1.1,
+      1.7
+    ],
+    "rows": [
+      [
+        "Filter / dev",
+        "2",
+        "8",
+        "0",
+        "0",
+        "100%",
+        "100%",
+        "100%",
+        "100%"
+      ],
+      [
+        "Score / dev",
+        "0",
+        "8",
+        "0",
+        "2",
+        "N/A",
+        "0%",
+        "0%",
+        "80%"
+      ],
+      [
+        "Auto approval / dev",
+        "0",
+        "8",
+        "0",
+        "2",
+        "N/A",
+        "0%",
+        "0%",
+        "80%"
+      ],
+      [
+        "Filter / held-out",
+        "3",
+        "7",
+        "0",
+        "0",
+        "100%",
+        "100%",
+        "100%",
+        "100%"
+      ],
+      [
+        "Score / held-out",
+        "0",
+        "7",
+        "0",
+        "3",
+        "N/A",
+        "0%",
+        "0%",
+        "70%"
+      ],
+      [
+        "Auto approval / held-out",
+        "0",
+        "7",
+        "0",
+        "3",
+        "N/A",
+        "0%",
+        "0%",
+        "70%"
+      ]
+    ],
+    "footer": "N/A: undefined precision. Labels are provisional; these are not full-agent accuracy scores."
+  },
+  {
+    "title": "Dataset verdict: matching versus approval",
+    "eyebrow": "A / OFFLINE DATASET",
+    "kind": "evaluation-stage",
+    "body": [
+      "Filter: perfect agreement on this small diagnostic only.",
+      "Qualification: all 20 lack company-size evidence.",
+      "5 review abstentions; strict titles reduce automatic coverage.",
+      "Verdict: useful filtering; full lead suitability needs review."
+    ],
+    "notes": "The current rerun preserves the source hash and old results. The CSV has 763 source records, including 98 missing industry values, but only twenty frozen diagnostic cases are scored. Five assistant-labelled positives and fifteen negatives are not independently confirmed. Filter precision/recall/F1/accuracy are all 100% in each split. Score-only and automatic approval have no positives, recall/F1 zero and undefined precision; accuracy 80% dev and 70% held-out reflects mostly negative cases, not successful autonomous lead finding. Improve semantic role handling and obtain size evidence before stronger claims. Independent labels and a representative sample remain pending."
+  },
+  {
+    "title": "Current replay: outreach and response",
+    "eyebrow": "C / CURRENT CONTROLLED REPLAY",
+    "kind": "evaluation-stage",
+    "body": [
+      "C01 + product-passage fixture -> sourced introduction.",
+      "Feature question -> product_question + sourced follow-up.",
+      "Unknown price -> held draft; no invented answer.",
+      "Verdict: source-check paths pass; human quality unscored."
+    ],
+    "notes": "This is Track C, separate from live APIs. The replay uses anonymized facts from matching CSV case C01 and injects the actual PipelineDesk product-fact text as a controlled passage. Four mocked generation/classification outputs exercise current production parsers. Initial subject: A quick introduction. Supported reply: Does PipelineDesk store contacts and review history? Unsupported reply: What is the monthly price of PipelineDesk? Both usable drafts await approval; the unsupported one is held. This replay does not run vector retrieval, live model inference or automatic approval of the uncertain CSV lead. Full database tests separately exercise saved fit decisions and graph continuation. Functional source checks are not a human relevance score."
+  },
+  {
+    "title": "Current replay: a supported reply example",
+    "eyebrow": "C / CURRENT CONTROLLED REPLAY",
+    "kind": "evaluation-stage",
+    "body": [
+      "Customer: Does PipelineDesk store contacts and review history?",
+      "Draft excerpt: PipelineDesk records contacts and review history.",
+      "Evidence: cited product passage; mocked excerpt selection.",
+      "Outcome: pending review; the human must approve the draft."
+    ],
+    "notes": "The current replay saves the full rendered draft in docs/evaluation/current-walkthrough.json. The excerpt here is a substring of its cited source sentence. Actual renderer subject: Following up on your reply. It greets Evaluation contact, thanks them for their reply, shows the selected exact source excerpt and asks whether a short conversation would be useful. This is a controlled production-code replay with mocked model output and an injected passage, not a live Groq generation or independent semantic-quality rating. The report shows a complete rendered introduction and the step-by-step follow-up outcomes. Unsupported pricing goes to handoff rather than inventing an amount."
+  },
+  {
+    "title": "Current ResponseAgent: answer or handoff",
+    "eyebrow": "C / CURRENT IMPLEMENTATION",
+    "kind": "evaluation-stage",
+    "body": [
+      "Ready answer: show the text and exact product passages.",
+      "Unsupported answer: Your reply is needed + writing form.",
+      "Human-written replies keep attribution and need approval.",
+      "Database verdict: approval, opt-out and resume checks pass."
+    ],
+    "notes": "The latest behavior distinguishes intent classification from the customer-facing answer. Clear model intent requires certainty and verbatim reply evidence; ambiguous replies remain human intent review. A product question is not buying interest. Unsupported answers show a handoff; the owner writes a reply and explains the correction. The backend saves human_authored, preserves prior grounding and does not claim AI verification of the human text. Saving calls no model and does not approve or send. Separate approval is required. Full campaign regression proves the same draft ID can resume after human approval. Source/fit freshness, ownership, latest reply and suppression still apply. Reload is read-only; interrupted manual attempts have explicit idempotent retry. These are current mocked/database results, not retroactive claims about the earlier live demo."
+  },
+  {
+    "title": "Live API demo: business to contact",
+    "eyebrow": "B / SAVED LIVE API DEMONSTRATION",
+    "kind": "evaluation-stage",
+    "body": [
+      "Real Groq: structured PipelineDesk ICP saved.",
+      "LeadFinder: reuse 2 fixtures + save 1 Hunter contact.",
+      "Research: 1 company search and 1 domain lookup.",
+      "Qualification: 1 saved fit review; then continue."
+    ],
+    "notes": "Track B is the saved 2 December functional demonstration, not a new run. It uses the same fictional business target but different leads from the CSV diagnostic: two clearly labelled saved fixtures and one real Hunter-returned contact. No dataset contact was imported. BusinessProfileAgent uses real Groq; LeadFinder invokes bounded real Hunter research. The fit-review decision was explicitly automated evaluation review, not independent human ground truth. This proves integration and review pause/resume, not Hunter lead precision or recall."
+  },
+  {
+    "title": "Live API demo: drafts, replies and CRM",
+    "eyebrow": "B / SAVED LIVE API DEMONSTRATION",
+    "kind": "evaluation-stage",
+    "body": [
+      "3 introductions + 1 follow-up; 5 claims / 5 citations checked.",
+      "Interested, not-interested and unsubscribe branches reached.",
+      "1 simulated opportunity, 1 opt-out; no real messages sent.",
+      "12 steps / 2 tools / 6 workflow model calls."
+    ],
+    "notes": "Saved historical evidence: actual Groq drafts, local MiniLM/pgvector passages and explicit simulated contact activities. Source checking verified all five claim excerpts against their citations; this is a source-support check, not independent semantic or human-quality accuracy. Supported local product retrieval similarity was .655; unknown price/guarantee returned no match. Four product-context drafting queries matched after the earlier query fix (.900-.915). Three prescribed replies led to expected outcomes, one opportunity and one suppression. Four simulated contacts, replay prevention and owner isolation were recorded. Nine instrumented model attempts include separate ICP and earlier failed attempts; the per-workflow count is six. Approvals were automated evaluation reviews. New human-handoff behavior was tested separately with mocked providers and must not be attributed to this saved live run."
+  },
+  {
+    "title": "Measurement scope and final verdict",
+    "eyebrow": "EVALUATION / SCOPE AND VERDICT",
+    "kind": "evaluation-stage",
+    "body": [
+      "Accuracy / precision / recall / F1: CSV filter and fit gate only.",
+      "Outreach / replies: source checks and scenario outcomes.",
+      "Live APIs: functional evidence; no labelled lead-quality score.",
+      "Overall: bounded workflow works; independent quality pending."
+    ],
+    "notes": "Where are scores calculated? evaluateFit and classificationMetrics calculate the dataset filter/score/gate metrics separately by split. ICP schema checks have no independent quality label set. RAG has matched/no-match examples and similarity, not labelled precision@k or recall@k. Drafts have citation and approval checks but no independent 1-5 human ratings. Reply scenarios and CRM persistence have pass/fail assertions, not a representative classification or conversion benchmark. No whole-system accuracy is claimed. The main limitation exposed by the dataset is missing size evidence and strict exact-title matching. Required future work: independent labels, representative samples, human ratings and interactive browser review."
   },
   {
     "eyebrow": "DEMONSTRATION",
@@ -226,10 +448,10 @@
     "eyebrow": "LIMITATIONS AND NEXT WORK",
     "title": "Limitations and future work",
     "body": [
-      "Current company-status verification is not connected.",
-      "Independent labels, human draft ratings and browser review remain pending.",
-      "Latest features use mocked regression; historic live evidence is separate.",
-      "Public hosting and real messaging remain future extensions."
+      "Missing size and strict title matching constrain automatic qualification.",
+      "Independent labels, human ratings and browser review remain pending.",
+      "Current human handoff uses mocked/database checks, not a new live run.",
+      "Current company-status evidence and real delivery remain future work."
     ],
     "notes": "Separate implementation readiness from acceptance and measurement. No email/SMS delivery, conversion uplift or production readiness has been demonstrated. The current setup is a local course demo; ask the course evaluator whether hosting is required."
   },

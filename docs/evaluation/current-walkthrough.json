@@ -1,0 +1,548 @@
+{
+  "recordedAt": "2026-12-03T02:08:15.025Z",
+  "mode": "offline-current-code-replay-with-mocked-generation",
+  "businessInput": {
+    "description": "EVALUATION DEMO. PipelineDesk is a fictional sales workspace for professional-service firms. It stores business contacts, compares contacts with an ideal customer profile, tracks review decisions and drafts source-cited follow-ups. All messages in this demo are simulated.",
+    "targetIndustries": [
+      "Events Services",
+      "Marketing And Advertising",
+      "Accounting",
+      "Design",
+      "Information Technology And Services",
+      "Computer Software",
+      "Management Consulting",
+      "Staffing And Recruiting"
+    ],
+    "regions": [
+      "United Kingdom",
+      "United States",
+      "Canada"
+    ],
+    "companySize": "1-200",
+    "notes": "PipelineDesk records contacts and review history, checks fit against a chosen ICP, and drafts follow-ups grounded in saved product notes. Pricing is not specified. Buying intent is unknown."
+  },
+  "savedIcp": {
+    "targetIndustries": [
+      "Events Services",
+      "Marketing And Advertising",
+      "Accounting",
+      "Design",
+      "Information Technology And Services",
+      "Computer Software",
+      "Management Consulting",
+      "Staffing And Recruiting"
+    ],
+    "regions": [
+      "United Kingdom",
+      "United States",
+      "Canada"
+    ],
+    "companySize": "1-200",
+    "jobRoles": [
+      "Partner",
+      "Principal",
+      "Managing Director",
+      "Senior Consultant",
+      "Project Manager",
+      "Account Manager",
+      "Business Development Manager"
+    ],
+    "unknowns": [
+      "Buying intent of target firms",
+      "Budget availability for a sales workspace solution",
+      "Exact titles and responsibilities of decision‑makers within the listed industries",
+      "Presence of existing contracts with competing contact‑management tools"
+    ],
+    "rationale": "The supplied profile lists eight target industries and three geographic regions, and specifies a company size of 1‑200 employees. These parameters define the ideal customer for the fictional PipelineDesk product, which is positioned for professional‑service firms that need to store contacts, compare them to an ICP, and draft follow‑ups. Small to mid‑size firms in the listed industries are likely to have dedicated business‑development or consulting roles that would benefit from a sales workspace. The chosen job roles reflect common titles in professional‑service and technology firms that manage client relationships or drive new business."
+  },
+  "icpProvenance": "Saved real Groq ICP from 2 December; parsed and validated again, not newly generated.",
+  "dataset": {
+    "sourceRows": 763,
+    "evaluatedRows": 20,
+    "unchangedFromPriorRun": true,
+    "cases": [
+      {
+        "caseId": "C01",
+        "split": "development",
+        "referenceFit": true,
+        "facts": {
+          "industry": "Events Services",
+          "country": "United Kingdom",
+          "jobTitle": "Owner",
+          "companySize": null
+        },
+        "mandatoryMatch": "matched",
+        "score": 60,
+        "possibleScore": 80,
+        "category": "Medium Fit",
+        "route": "review_required"
+      },
+      {
+        "caseId": "C02",
+        "split": "development",
+        "referenceFit": false,
+        "facts": {
+          "industry": "Management Consulting",
+          "country": "Australia",
+          "jobTitle": "Sergeant",
+          "companySize": null
+        },
+        "mandatoryMatch": "excluded",
+        "score": 35,
+        "possibleScore": 55,
+        "category": "Low Fit",
+        "route": "excluded"
+      },
+      {
+        "caseId": "C03",
+        "split": "development",
+        "referenceFit": false,
+        "facts": {
+          "industry": "Higher Education",
+          "country": "United States",
+          "jobTitle": "President",
+          "companySize": null
+        },
+        "mandatoryMatch": "excluded",
+        "score": 25,
+        "possibleScore": 45,
+        "category": "Low Fit",
+        "route": "excluded"
+      },
+      {
+        "caseId": "C04",
+        "split": "development",
+        "referenceFit": false,
+        "facts": {
+          "industry": "Renewables & Environment",
+          "country": "Canada",
+          "jobTitle": "Senior Project Manager, Development",
+          "companySize": null
+        },
+        "mandatoryMatch": "excluded",
+        "score": 25,
+        "possibleScore": 45,
+        "category": "Low Fit",
+        "route": "excluded"
+      },
+      {
+        "caseId": "C05",
+        "split": "development",
+        "referenceFit": false,
+        "facts": {
+          "industry": "Maritime",
+          "country": "Canada",
+          "jobTitle": "It Audit And Enterprise Risk Manager",
+          "companySize": null
+        },
+        "mandatoryMatch": "excluded",
+        "score": 25,
+        "possibleScore": 45,
+        "category": "Low Fit",
+        "route": "excluded"
+      },
+      {
+        "caseId": "C06",
+        "split": "development",
+        "referenceFit": true,
+        "facts": {
+          "industry": "Accounting",
+          "country": "United States",
+          "jobTitle": "Ceo, Cfo",
+          "companySize": null
+        },
+        "mandatoryMatch": "matched",
+        "score": 60,
+        "possibleScore": 80,
+        "category": "Medium Fit",
+        "route": "review_required"
+      },
+      {
+        "caseId": "C07",
+        "split": "development",
+        "referenceFit": false,
+        "facts": {
+          "industry": "Photography",
+          "country": "Canada",
+          "jobTitle": "Owner - Photographer",
+          "companySize": null
+        },
+        "mandatoryMatch": "excluded",
+        "score": 25,
+        "possibleScore": 45,
+        "category": "Low Fit",
+        "route": "excluded"
+      },
+      {
+        "caseId": "C08",
+        "split": "development",
+        "referenceFit": false,
+        "facts": {
+          "industry": "Internet",
+          "country": "India",
+          "jobTitle": "Human Resources Specialist",
+          "companySize": null
+        },
+        "mandatoryMatch": "excluded",
+        "score": 0,
+        "possibleScore": 20,
+        "category": "Low Fit",
+        "route": "excluded"
+      },
+      {
+        "caseId": "C09",
+        "split": "development",
+        "referenceFit": false,
+        "facts": {
+          "industry": "Mechanical Or Industrial Engineering",
+          "country": "Canada",
+          "jobTitle": "Business Development And Marketing Manager",
+          "companySize": null
+        },
+        "mandatoryMatch": "excluded",
+        "score": 25,
+        "possibleScore": 45,
+        "category": "Low Fit",
+        "route": "excluded"
+      },
+      {
+        "caseId": "C10",
+        "split": "development",
+        "referenceFit": false,
+        "facts": {
+          "industry": "Information Technology And Services",
+          "country": "India",
+          "jobTitle": "Junior Manager - Accounts",
+          "companySize": null
+        },
+        "mandatoryMatch": "excluded",
+        "score": 35,
+        "possibleScore": 55,
+        "category": "Low Fit",
+        "route": "excluded"
+      },
+      {
+        "caseId": "C11",
+        "split": "held-out",
+        "referenceFit": false,
+        "facts": {
+          "industry": "Financial Services",
+          "country": "Canada",
+          "jobTitle": "Chief Executive Officer Of Invis And Mortgage Intelligence",
+          "companySize": null
+        },
+        "mandatoryMatch": "excluded",
+        "score": 25,
+        "possibleScore": 45,
+        "category": "Low Fit",
+        "route": "excluded"
+      },
+      {
+        "caseId": "C12",
+        "split": "held-out",
+        "referenceFit": true,
+        "facts": {
+          "industry": "Marketing And Advertising",
+          "country": "United Kingdom",
+          "jobTitle": "Senior Media Manager",
+          "companySize": null
+        },
+        "mandatoryMatch": "matched",
+        "score": 60,
+        "possibleScore": 80,
+        "category": "Medium Fit",
+        "route": "review_required"
+      },
+      {
+        "caseId": "C13",
+        "split": "held-out",
+        "referenceFit": true,
+        "facts": {
+          "industry": "Design",
+          "country": "Canada",
+          "jobTitle": "Executive Vice President",
+          "companySize": null
+        },
+        "mandatoryMatch": "matched",
+        "score": 60,
+        "possibleScore": 80,
+        "category": "Medium Fit",
+        "route": "review_required"
+      },
+      {
+        "caseId": "C14",
+        "split": "held-out",
+        "referenceFit": false,
+        "facts": {
+          "industry": "Public Relations And Communications",
+          "country": "India",
+          "jobTitle": "Assistant Manager - Integrated Communications",
+          "companySize": null
+        },
+        "mandatoryMatch": "excluded",
+        "score": 0,
+        "possibleScore": 20,
+        "category": "Low Fit",
+        "route": "excluded"
+      },
+      {
+        "caseId": "C15",
+        "split": "held-out",
+        "referenceFit": false,
+        "facts": {
+          "industry": "Computer Software",
+          "country": "India",
+          "jobTitle": "Senior It Engineer",
+          "companySize": null
+        },
+        "mandatoryMatch": "excluded",
+        "score": 35,
+        "possibleScore": 55,
+        "category": "Low Fit",
+        "route": "excluded"
+      },
+      {
+        "caseId": "C16",
+        "split": "held-out",
+        "referenceFit": true,
+        "facts": {
+          "industry": "Staffing And Recruiting",
+          "country": "United Kingdom",
+          "jobTitle": "Senior Business Manager - Building Services",
+          "companySize": null
+        },
+        "mandatoryMatch": "matched",
+        "score": 60,
+        "possibleScore": 80,
+        "category": "Medium Fit",
+        "route": "review_required"
+      },
+      {
+        "caseId": "C17",
+        "split": "held-out",
+        "referenceFit": false,
+        "facts": {
+          "industry": "Retail",
+          "country": "Canada",
+          "jobTitle": "Operations Manager",
+          "companySize": null
+        },
+        "mandatoryMatch": "excluded",
+        "score": 25,
+        "possibleScore": 45,
+        "category": "Low Fit",
+        "route": "excluded"
+      },
+      {
+        "caseId": "C18",
+        "split": "held-out",
+        "referenceFit": false,
+        "facts": {
+          "industry": "Aviation & Aerospace",
+          "country": "Canada",
+          "jobTitle": "Manager, Quality And Continuous Improvement",
+          "companySize": null
+        },
+        "mandatoryMatch": "excluded",
+        "score": 25,
+        "possibleScore": 45,
+        "category": "Low Fit",
+        "route": "excluded"
+      },
+      {
+        "caseId": "C19",
+        "split": "held-out",
+        "referenceFit": false,
+        "facts": {
+          "industry": "Newspapers",
+          "country": "India",
+          "jobTitle": "National Sales Head Sap Education @ Times Professional Learning",
+          "companySize": null
+        },
+        "mandatoryMatch": "excluded",
+        "score": 0,
+        "possibleScore": 20,
+        "category": "Low Fit",
+        "route": "excluded"
+      },
+      {
+        "caseId": "C20",
+        "split": "held-out",
+        "referenceFit": false,
+        "facts": {
+          "industry": "Online Media",
+          "country": "Australia",
+          "jobTitle": "Senior Talent Acquisition Manager",
+          "companySize": null
+        },
+        "mandatoryMatch": "excluded",
+        "score": 0,
+        "possibleScore": 20,
+        "category": "Low Fit",
+        "route": "excluded"
+      }
+    ],
+    "exampleSelectedForWalkthrough": "C01",
+    "metricsAt": [
+      "LeadFinder supporting mandatory industry/region filter (not Hunter or LLM tool-selection accuracy)",
+      "Qualifier score-threshold and automatic-approval gate"
+    ],
+    "verdict": "Narrow filter agrees with provisional labels. Conservative full gate needs review for all five matches; semantic title matching and missing company size limit automatic coverage."
+  },
+  "steps": [
+    {
+      "step": 1,
+      "agent": "BusinessProfileAgent",
+      "input": "PipelineDesk description, eight industries, three regions, 1-200 employees",
+      "actual": "Saved Groq ICP retains supplied industry/region/size values; schema validation passed.",
+      "verdict": "Constraint preservation passed; no independent ICP quality score."
+    },
+    {
+      "step": 2,
+      "agent": "LeadFinder supporting filter",
+      "input": "Frozen 20-record CSV sample plus saved ICP; no Hunter calls",
+      "actual": "5 industry/region matches and 15 exclusions; all matches need qualification review.",
+      "verdict": "Filter agreement passed on this diagnostic; no claim that every complete lead meets the ICP."
+    },
+    {
+      "step": 3,
+      "agent": "QualifierAgent",
+      "input": "C01; missing company size remains unknown",
+      "actual": "60/100; Medium Fit; review_required",
+      "verdict": "Human-review routing demonstrated; no fabricated size or automatic approval."
+    },
+    {
+      "step": 4,
+      "agent": "OutreachAgent",
+      "input": "Anonymized matching CSV facts and a controlled product-passage fixture; model output mocked",
+      "actual": {
+        "status": "pending_review",
+        "subject": "A quick introduction",
+        "body": "Hi Evaluation contact,\n\nI'm reaching out to you in your role as Owner.\n\nFrom our product notes:\n- PipelineDesk records contacts and review history, checks fit against a chosen ICP, and drafts follow-ups grounded in saved product notes.\n\nWould a short conversation be useful?",
+        "tone": "professional",
+        "grounding": {
+          "status": "supported",
+          "reason": "Every product claim is supported by a supplied source excerpt; outreach still requires human approval.",
+          "claims": [
+            {
+              "text": "PipelineDesk records contacts and review history, checks fit against a chosen ICP, and drafts follow-ups grounded in saved product notes.",
+              "supported": true,
+              "reason": "Exact source excerpt with valid citations.",
+              "citations": [
+                {
+                  "chunkId": "886312b9f58790dca3b586418fa96f7b0d6fad9854db82e3f69048b8f2fa7637",
+                  "documentId": "00000000-0000-4000-8000-000000000001",
+                  "sourceName": "Controlled PipelineDesk business-brief fixture",
+                  "version": "v1",
+                  "sourceLocation": "evaluation:business-description",
+                  "startOffset": 0,
+                  "endOffset": 137
+                }
+              ]
+            }
+          ],
+          "requiresHumanReview": true,
+          "version": "extractive-v1"
+        }
+      },
+      "verdict": "Current renderer/claim-validation path produces a source-supported pending-review draft. Human relevance rating pending."
+    },
+    {
+      "step": 5,
+      "agent": "ResponseAgent",
+      "input": "Does PipelineDesk store contacts and review history?",
+      "actual": {
+        "intent": {
+          "classification": "product_question",
+          "certainty": "clear",
+          "evidence": "store contacts and review history",
+          "modelVersion": "mock-current-intent"
+        },
+        "draft": {
+          "status": "pending_review",
+          "subject": "Following up on your reply",
+          "body": "Hi Evaluation contact,\n\nThank you for your reply. Here is information from our product notes relevant to your message:\n\nFrom our product notes:\n- PipelineDesk records contacts and review history, checks fit against a chosen ICP, and drafts follow-ups grounded in saved product notes.\n\nWould a short conversation be useful?",
+          "tone": "professional",
+          "grounding": {
+            "status": "supported",
+            "reason": "Every product claim is supported by a supplied source excerpt; outreach still requires human approval.",
+            "claims": [
+              {
+                "text": "PipelineDesk records contacts and review history, checks fit against a chosen ICP, and drafts follow-ups grounded in saved product notes.",
+                "supported": true,
+                "reason": "Exact source excerpt with valid citations.",
+                "citations": [
+                  {
+                    "chunkId": "886312b9f58790dca3b586418fa96f7b0d6fad9854db82e3f69048b8f2fa7637",
+                    "documentId": "00000000-0000-4000-8000-000000000001",
+                    "sourceName": "Controlled PipelineDesk business-brief fixture",
+                    "version": "v1",
+                    "sourceLocation": "evaluation:business-description",
+                    "startOffset": 0,
+                    "endOffset": 137
+                  }
+                ]
+              }
+            ],
+            "requiresHumanReview": true,
+            "version": "extractive-v1"
+          }
+        }
+      },
+      "verdict": "Clear intent and supported follow-up path passed with a mocked model; not live LLM accuracy."
+    },
+    {
+      "step": 6,
+      "agent": "ResponseAgent / human handoff",
+      "input": "What is the monthly price of PipelineDesk?",
+      "actual": {
+        "status": "held",
+        "subject": "Your reply is needed",
+        "body": "I could not prepare a supported answer from the retrieved product information. Please write the reply yourself below, or add confirmed product facts and explicitly retry. This is a handoff notice, not a message to the customer.",
+        "tone": "professional",
+        "grounding": {
+          "status": "held",
+          "reason": "Unsupported or missing product claims require review.",
+          "claims": [],
+          "requiresHumanReview": true,
+          "version": "extractive-v1"
+        }
+      },
+      "verdict": "Unsupported answer withheld; manual writing and separate approval verified in PostgreSQL regression."
+    },
+    {
+      "step": 7,
+      "agent": "CRMUpdateAgent",
+      "input": "Interested, not-interested and opt-out fixtures",
+      "actual": [
+        {
+          "text": "I am interested, schedule a call",
+          "expected": "interested",
+          "actual": "interested",
+          "passed": true
+        },
+        {
+          "text": "Not interested",
+          "expected": "not_interested",
+          "actual": "not_interested",
+          "passed": true
+        },
+        {
+          "text": "Please unsubscribe me",
+          "expected": "unsubscribe",
+          "actual": "unsubscribe",
+          "passed": true
+        }
+      ],
+      "verdict": "Rules pass here; actual opportunity, suppression, approval and owner-isolation persistence covered by separate database tests."
+    }
+  ],
+  "scoreScope": "Accuracy/precision/recall/F1 apply only to labelled CSV filtering and qualification decisions. No human draft-quality, ICP-quality, Hunter ranking or full-system accuracy score was calculated.",
+  "generationEvidence": "Mock outputs exercise current production parsers, grounded renderers and handoff behavior. The passage is injected; this replay does not run vector retrieval or independent LLM inference.",
+  "savedLiveEvidence": "docs/evaluation/live-demo-results.json (2 December historical run; separate data and evidence)",
+  "providerCalls": 0,
+  "mockedModelCalls": 4,
+  "crmWrites": 0,
+  "realMessagesSent": 0,
+  "rawContactNamesOrEmailsPublished": false
+}

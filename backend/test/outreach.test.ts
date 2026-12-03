@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
 import { parseOutreach, generateOutreach } from "../src/services/ai/outreach.ts";
-import { draftInput } from "../src/validators/outreach.validation.ts";
+import { draftInput, manualReplyInput } from "../src/validators/outreach.validation.ts";
 import type { KnowledgePassage } from "../src/services/knowledge-retrieval.service.ts";
 import { outreachKnowledgeQuestion } from "../src/services/outreach-drafts.service.ts";
 const passage: KnowledgePassage = { chunkId: "a".repeat(64), documentId: randomUUID(), text: "StockPilot provides inventory reorder reminders.", sourceName: "Synthetic notes", version: "v1", sourceLocation: "notes.txt", position: 0, startOffset: 0, endOffset: 48, similarity: 1 };
@@ -51,5 +51,12 @@ test("follow-up drafts use the saved reply and cited product passages without in
   assert.match(result.body, /Thank you for your reply/);
   assert.doesNotMatch(result.body, /discount/);
   assert.equal(parseOutreach(JSON.stringify({ subject: "follow_up", tone: "professional", cta: "short_call", claims: [] }), replyFacts, [passage]).status, "held");
+  const handoff=parseOutreach(JSON.stringify({ subject: "follow_up", tone: "professional", cta: "short_call", claims: [] }), replyFacts, [passage]);
+  assert.equal(handoff.subject,"Your reply is needed");assert.match(handoff.body,/write the reply yourself/);
   assert.throws(() => parseOutreach(output(), replyFacts, [passage]));
+});
+
+test("human reply payloads require a reason and cannot provide attribution or approvals",()=>{
+  assert.deepEqual(manualReplyInput({body:" A human reply ",reason:" Confirmed by the owner "}),{body:"A human reply",reason:"Confirmed by the owner"});
+  for(const bad of [{body:"",reason:"Known"},{body:"Reply",reason:""},{body:"Reply",reason:"Known",authorId:randomUUID()},{body:"Reply",reason:"Known",status:"approved"},{body:"x".repeat(4001),reason:"Known"}])assert.throws(()=>manualReplyInput(bad));
 });

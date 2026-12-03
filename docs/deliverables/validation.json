@@ -2,23 +2,23 @@
   "docx": {
     "reopenedBy": "python-docx",
     "parts": 22,
-    "paragraphs": 156,
-    "tables": 7,
+    "paragraphs": 228,
+    "tables": 14,
     "figures": 3
   },
   "pptx": {
     "reopenedBy": "python-pptx",
-    "parts": 127,
-    "slides": 22,
-    "presenterNotes": 22
+    "parts": 163,
+    "slides": 31,
+    "presenterNotes": 31
   },
   "reportPdf": {
-    "pages": 20,
-    "bytes": 388745
+    "pages": 27,
+    "bytes": 411258
   },
   "presentationPdf": {
-    "pages": 22,
-    "bytes": 86386
+    "pages": 31,
+    "bytes": 97695
   },
   "textOverflow": [],
   "desktopOffice": "Native automation is unavailable here, including saving a new blank deck; user desktop opening remains pending."

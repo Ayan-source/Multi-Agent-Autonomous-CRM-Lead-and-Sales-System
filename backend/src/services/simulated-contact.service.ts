@@ -20,7 +20,7 @@ export function createSimulatedContactService(database: () => PrismaClient = get
     },
     async simulate(ownerId: string, draftId: string) {
       const draft = await owned(ownerId, draftId);
-      if (draft.status !== "approved") throw new OutreachConflictError("Approve this supported draft before simulating contact.");
+      if (draft.status !== "approved") throw new OutreachConflictError("Approve this draft before simulating contact.");
       const { evaluation } = await readyQualification(database(), ownerId, draft.qualificationId, draft.leadId);
       return database().$transaction(async tx => {
         await lockEvaluation(tx, evaluation);

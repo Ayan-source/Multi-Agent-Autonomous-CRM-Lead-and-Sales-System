@@ -8,6 +8,16 @@ The saved Business description and Notes become a Business profile brief automat
 
 The ICP describes prospective customers, while the business brief describes your product. ICP versions for one profile share that profile's product knowledge. Separate products use separate profiles. All sample products are fictional: their listed capabilities are test facts, not claims about real companies. Each of the seven profiles below targets one country to make region tests easier.
 
+## How to use the three test sections
+
+Each profile has three independent sections, in this order:
+
+1. ResponseAgent testing: paste the feature question as a simulated customer reply. The answer is already supported by Business description; no extra pricing source is needed. First approve an initial outreach draft and simulate contact so there is a recorded contact to reply to. Draft preparation automatically prepares that profile's business brief.
+2. Retrieval testing: paste the question into Search product knowledge, choose Maximum passages 5 and click Find passages. This only retrieves source text; it does not generate an answer. Use the existing prepared Business profile brief from the previous drafting step. If it is not prepared, open that existing source's passages and click Prepare for search; do not create a pricing source just for this test.
+3. Extra source information (pricing): an optional, separate example for adding more product knowledge. Copy its fields only when you want to test added pricing facts. Save it under the matching product, open View passages and click Prepare for search. All listed prices are fictional demo values.
+
+Expected answers describe the supported meaning; generated wording can vary. Do not paste testing headings into business-profile fields. These examples do not change your existing database profiles or sources.
+
 ## Profile 1: StockPilot — Retail inventory software
 
 ### Business description
@@ -23,12 +33,79 @@ Retail, Grocery, Consumer Goods
 Pakistan
 
 ### Target company size
-
+x
 1-50 employees
 
 ### Notes (optional)
 
-Target business owners, founders, operations managers and store managers. Focus outreach on stock visibility, low-stock alerts and replacing manual inventory spreadsheets. Only mention the capabilities described above. Pricing, free trials, point-of-sale integrations, offline access and guaranteed savings are not confirmed. If a prospect asks about an unconfirmed detail, flag it for human review instead of inventing an answer.
+Target business owners, founders, operations managers and store managers. Focus outreach on stock visibility, low-stock alerts and replacing manual inventory spreadsheets. Only mention the capabilities described above. Use the separate StockPilot demo product source for pricing and trial terms. Point-of-sale integrations, offline access and guaranteed savings are not confirmed. If a prospect asks about an unconfirmed detail, flag it for human review instead of inventing an answer.
+
+### ResponseAgent testing - StockPilot
+
+#### Customer reply
+
+Does StockPilot support barcode scanning and low-stock alerts?
+
+#### Expected response
+
+Yes. StockPilot supports barcode scanning and low-stock alerts.
+
+This answer is supported by Business description above. No extra source or pricing information is needed. ResponseAgent should classify the reply as product_question and prepare a sourced follow-up draft for your approval. Inspect Product context used for the Business profile brief. This question alone must not create an opportunity.
+
+### Retrieval testing - StockPilot
+
+Use Search product knowledge for this profile. This test retrieves passages only; no customer reply is generated.
+
+#### Question
+
+Which StockPilot features help track stock and identify low inventory?
+
+#### Maximum passages
+
+5
+
+#### Expected retrieved information
+
+The prepared Business profile brief should return a passage containing these existing business details:
+
+> StockPilot is inventory management software for small retail businesses. It lets store teams record incoming stock, track quantities, scan product barcodes and view low-stock alerts.
+
+The passage may include surrounding description or Notes. Check the product name and relevant features, rather than expecting an AI-written answer or an exact passage count. This test does not require the extra pricing source below.
+
+### Extra source information - StockPilot pricing
+
+Optional: add these fields on Product knowledge when you want to test additional pricing facts. This is separate from the ResponseAgent and retrieval tests above.
+
+#### Source name
+
+StockPilot demo product facts and pricing
+
+#### Version
+
+v1
+
+#### Source location
+
+stockpilot-demo-guide.md, features and pricing
+
+#### Product facts or guidelines
+
+```text
+StockPilot supports barcode scanning and low-stock alerts.
+StockPilot tracks stock quantities and records incoming stock.
+StockPilot costs PKR 3,000 per month per store.
+No free trial or discount is offered in this fictional demo.
+```
+
+#### Prepare this extra source
+
+Save source, open View passages and click Prepare for search. Wait until all its passages show prepared. If this source/version already exists with different text, use a new version such as v2. These prices are fictional demo values, not real commercial offers.
+
+#### Optional pricing question after preparation
+
+What is the price of StockPilot?
+
+Use this question in Search product knowledge to inspect the pricing passage, or as a new simulated reply to test ResponseAgent with the extra source. It should use the exact listed currency, amount and billing unit. Without a prepared pricing source, do not expect a price answer; unsupported replies should hand off to a human.
 
 ## Profile 2: PipelineDesk — Sales workspace for service firms
 
@@ -50,7 +127,74 @@ United Arab Emirates
 
 ### Notes (optional)
 
-Target founders, managing directors, partners, sales managers and business development managers. Focus outreach on keeping contact history organized and reviewing follow-ups in one workspace. This product does not promise more sales or verified buying intent. Pricing, integrations, security certifications and free-trial availability are not confirmed. Request human review for commercial questions that cannot be answered from the business description.
+Target founders, managing directors, partners, sales managers and business development managers. Focus outreach on keeping contact history organized and reviewing follow-ups in one workspace. This product does not promise more sales or verified buying intent. Use the separate PipelineDesk demo product source for pricing and trial terms. Integrations and security certifications are not confirmed. Request human review for commercial questions that cannot be answered from the business description.
+
+### ResponseAgent testing - PipelineDesk
+
+#### Customer reply
+
+Can PipelineDesk organize contacts and draft sales follow-ups?
+
+#### Expected response
+
+Yes. PipelineDesk stores business contacts and drafts follow-up messages for review.
+
+This answer is supported by Business description above. No extra source or pricing information is needed. ResponseAgent should classify the reply as product_question and prepare a sourced follow-up draft for your approval. Inspect Product context used for the Business profile brief. This question alone must not create an opportunity.
+
+### Retrieval testing - PipelineDesk
+
+Use Search product knowledge for this profile. This test retrieves passages only; no customer reply is generated.
+
+#### Question
+
+How does PipelineDesk organize business contacts and follow-up messages?
+
+#### Maximum passages
+
+5
+
+#### Expected retrieved information
+
+The prepared Business profile brief should return a passage containing these existing business details:
+
+> PipelineDesk is a sales workspace for small professional-service firms. It lets teams store business contacts, organize leads by sales stage, record conversation notes and draft follow-up messages for review.
+
+The passage may include surrounding description or Notes. Check the product name and relevant features, rather than expecting an AI-written answer or an exact passage count. This test does not require the extra pricing source below.
+
+### Extra source information - PipelineDesk pricing
+
+Optional: add these fields on Product knowledge when you want to test additional pricing facts. This is separate from the ResponseAgent and retrieval tests above.
+
+#### Source name
+
+PipelineDesk demo product facts and pricing
+
+#### Version
+
+v1
+
+#### Source location
+
+pipelinedesk-demo-guide.md, features and pricing
+
+#### Product facts or guidelines
+
+```text
+PipelineDesk stores contacts and drafts sales follow-ups for human review.
+PipelineDesk tracks sales stages, conversation notes and contact history.
+PipelineDesk costs AED 149 per month per team.
+No free trial or discount is offered in this fictional demo.
+```
+
+#### Prepare this extra source
+
+Save source, open View passages and click Prepare for search. Wait until all its passages show prepared. If this source/version already exists with different text, use a new version such as v2. These prices are fictional demo values, not real commercial offers.
+
+#### Optional pricing question after preparation
+
+What is the price of PipelineDesk?
+
+Use this question in Search product knowledge to inspect the pricing passage, or as a new simulated reply to test ResponseAgent with the extra source. It should use the exact listed currency, amount and billing unit. Without a prepared pricing source, do not expect a price answer; unsupported replies should hand off to a human.
 
 ## Profile 3: TeamLearn — Employee training software
 
@@ -72,7 +216,74 @@ Singapore
 
 ### Notes (optional)
 
-Target heads of people, HR managers, people operations managers, operations directors and founders. Focus outreach on organizing onboarding tasks, sharing training guides and tracking completion. Do not claim automated compliance certification, payroll integration, a particular hosting location or measurable productivity gains. Pricing and trial terms are not confirmed. Ask for human review when a prospect requests unsupported details.
+Target heads of people, HR managers, people operations managers, operations directors and founders. Focus outreach on organizing onboarding tasks, sharing training guides and tracking completion. Do not claim automated compliance certification, payroll integration, a particular hosting location or measurable productivity gains. Use the separate TeamLearn demo product source for pricing and trial terms. Ask for human review when a prospect requests unsupported details.
+
+### ResponseAgent testing - TeamLearn
+
+#### Customer reply
+
+Can TeamLearn assign onboarding tasks and track completion?
+
+#### Expected response
+
+Yes. TeamLearn supports onboarding checklists, assigned learning tasks and completion tracking.
+
+This answer is supported by Business description above. No extra source or pricing information is needed. ResponseAgent should classify the reply as product_question and prepare a sourced follow-up draft for your approval. Inspect Product context used for the Business profile brief. This question alone must not create an opportunity.
+
+### Retrieval testing - TeamLearn
+
+Use Search product knowledge for this profile. This test retrieves passages only; no customer reply is generated.
+
+#### Question
+
+Which TeamLearn features help manage employee onboarding?
+
+#### Maximum passages
+
+5
+
+#### Expected retrieved information
+
+The prepared Business profile brief should return a passage containing these existing business details:
+
+> TeamLearn is an employee training workspace for growing software companies. HR and operations teams can publish onboarding checklists, upload internal training guides, assign learning tasks and track completion.
+
+The passage may include surrounding description or Notes. Check the product name and relevant features, rather than expecting an AI-written answer or an exact passage count. This test does not require the extra pricing source below.
+
+### Extra source information - TeamLearn pricing
+
+Optional: add these fields on Product knowledge when you want to test additional pricing facts. This is separate from the ResponseAgent and retrieval tests above.
+
+#### Source name
+
+TeamLearn demo product facts and pricing
+
+#### Version
+
+v1
+
+#### Source location
+
+teamlearn-demo-guide.md, features and pricing
+
+#### Product facts or guidelines
+
+```text
+TeamLearn assigns onboarding tasks and tracks their completion.
+TeamLearn supports onboarding checklists and uploaded internal training guides.
+TeamLearn costs SGD 99 per month per team.
+No free trial or discount is offered in this fictional demo.
+```
+
+#### Prepare this extra source
+
+Save source, open View passages and click Prepare for search. Wait until all its passages show prepared. If this source/version already exists with different text, use a new version such as v2. These prices are fictional demo values, not real commercial offers.
+
+#### Optional pricing question after preparation
+
+What is the price of TeamLearn?
+
+Use this question in Search product knowledge to inspect the pricing passage, or as a new simulated reply to test ResponseAgent with the extra source. It should use the exact listed currency, amount and billing unit. Without a prepared pricing source, do not expect a price answer; unsupported replies should hand off to a human.
 
 ## Profile 4: SiteSchedule - Cleaning team scheduling software
 
@@ -94,7 +305,74 @@ United Kingdom
 
 ### Notes (optional)
 
-Target owners, managing directors, operations managers and scheduling managers. Focus on shift assignment, shared site instructions and visit completion. Do not assume a prospect has scheduling problems; ask whether these features would be useful. Pricing, mobile apps, payroll integrations and trial availability are not confirmed. Do not invent compliance approvals, staffing guarantees or measurable savings. Refer unsupported questions for human review.
+Target owners, managing directors, operations managers and scheduling managers. Focus on shift assignment, shared site instructions and visit completion. Do not assume a prospect has scheduling problems; ask whether these features would be useful. Use the separate SiteSchedule demo product source for pricing and trial terms. Mobile apps and payroll integrations are not confirmed. Do not invent compliance approvals, staffing guarantees or measurable savings. Refer unsupported questions for human review.
+
+### ResponseAgent testing - SiteSchedule
+
+#### Customer reply
+
+Can SiteSchedule assign cleaners to shifts and record completed visits?
+
+#### Expected response
+
+Yes. SiteSchedule assigns cleaners to shifts and records completed visits.
+
+This answer is supported by Business description above. No extra source or pricing information is needed. ResponseAgent should classify the reply as product_question and prepare a sourced follow-up draft for your approval. Inspect Product context used for the Business profile brief. This question alone must not create an opportunity.
+
+### Retrieval testing - SiteSchedule
+
+Use Search product knowledge for this profile. This test retrieves passages only; no customer reply is generated.
+
+#### Question
+
+How does SiteSchedule coordinate cleaner shifts and customer-site visits?
+
+#### Maximum passages
+
+5
+
+#### Expected retrieved information
+
+The prepared Business profile brief should return a passage containing these existing business details:
+
+> SiteSchedule is a scheduling workspace for commercial cleaning companies. Operations teams can maintain customer-site lists, assign cleaners to shifts, publish site instructions and record completed visits.
+
+The passage may include surrounding description or Notes. Check the product name and relevant features, rather than expecting an AI-written answer or an exact passage count. This test does not require the extra pricing source below.
+
+### Extra source information - SiteSchedule pricing
+
+Optional: add these fields on Product knowledge when you want to test additional pricing facts. This is separate from the ResponseAgent and retrieval tests above.
+
+#### Source name
+
+SiteSchedule demo product facts and pricing
+
+#### Version
+
+v1
+
+#### Source location
+
+siteschedule-demo-guide.md, features and pricing
+
+#### Product facts or guidelines
+
+```text
+SiteSchedule assigns cleaners to shifts and records completed visits.
+SiteSchedule stores customer-site lists and shared site instructions.
+SiteSchedule costs GBP 39 per month per team.
+No free trial or discount is offered in this fictional demo.
+```
+
+#### Prepare this extra source
+
+Save source, open View passages and click Prepare for search. Wait until all its passages show prepared. If this source/version already exists with different text, use a new version such as v2. These prices are fictional demo values, not real commercial offers.
+
+#### Optional pricing question after preparation
+
+What is the price of SiteSchedule?
+
+Use this question in Search product knowledge to inspect the pricing passage, or as a new simulated reply to test ResponseAgent with the extra source. It should use the exact listed currency, amount and billing unit. Without a prepared pricing source, do not expect a price answer; unsupported replies should hand off to a human.
 
 ## Profile 5: RouteBoard - Delivery operations workspace
 
@@ -116,7 +394,74 @@ United States
 
 ### Notes (optional)
 
-Target founders, operations managers, dispatch managers and logistics managers. Focus on job assignments, delivery checklists and shared status visibility. If asked about route optimization or live GPS tracking, explain that those features are not provided in this brief. Pricing, driver mobile apps, carrier integrations and free-trial terms are not confirmed. Never promise faster deliveries or specific reductions in costs. Refer unsupported questions for human review.
+Target founders, operations managers, dispatch managers and logistics managers. Focus on job assignments, delivery checklists and shared status visibility. If asked about route optimization or live GPS tracking, explain that those features are not provided in this brief. Use the separate RouteBoard demo product source for pricing and trial terms. Driver mobile apps and carrier integrations are not confirmed. Never promise faster deliveries or specific reductions in costs. Refer unsupported questions for human review.
+
+### ResponseAgent testing - RouteBoard
+
+#### Customer reply
+
+Can RouteBoard assign delivery jobs and show job status updates?
+
+#### Expected response
+
+Yes. RouteBoard assigns delivery jobs to drivers and records job status updates.
+
+This answer is supported by Business description above. No extra source or pricing information is needed. ResponseAgent should classify the reply as product_question and prepare a sourced follow-up draft for your approval. Inspect Product context used for the Business profile brief. This question alone must not create an opportunity.
+
+### Retrieval testing - RouteBoard
+
+Use Search product knowledge for this profile. This test retrieves passages only; no customer reply is generated.
+
+#### Question
+
+Which RouteBoard features help manage delivery jobs and their status?
+
+#### Maximum passages
+
+5
+
+#### Expected retrieved information
+
+The prepared Business profile brief should return a passage containing these existing business details:
+
+> RouteBoard is an operations workspace for regional delivery and logistics businesses. Dispatchers can enter delivery jobs, assign jobs to drivers, maintain delivery checklists and record job status updates.
+
+The passage may include surrounding description or Notes. Check the product name and relevant features, rather than expecting an AI-written answer or an exact passage count. This test does not require the extra pricing source below.
+
+### Extra source information - RouteBoard pricing
+
+Optional: add these fields on Product knowledge when you want to test additional pricing facts. This is separate from the ResponseAgent and retrieval tests above.
+
+#### Source name
+
+RouteBoard demo product facts and pricing
+
+#### Version
+
+v1
+
+#### Source location
+
+routeboard-demo-guide.md, features and pricing
+
+#### Product facts or guidelines
+
+```text
+RouteBoard assigns delivery jobs and shows job status updates.
+RouteBoard maintains delivery checklists and a shared operations dashboard.
+RouteBoard costs USD 49 per month per team.
+No free trial or discount is offered in this fictional demo.
+```
+
+#### Prepare this extra source
+
+Save source, open View passages and click Prepare for search. Wait until all its passages show prepared. If this source/version already exists with different text, use a new version such as v2. These prices are fictional demo values, not real commercial offers.
+
+#### Optional pricing question after preparation
+
+What is the price of RouteBoard?
+
+Use this question in Search product knowledge to inspect the pricing passage, or as a new simulated reply to test ResponseAgent with the extra source. It should use the exact listed currency, amount and billing unit. Without a prepared pricing source, do not expect a price answer; unsupported replies should hand off to a human.
 
 ## Profile 6: StudioBrief - Creative project handoff software
 
@@ -138,7 +483,74 @@ Canada
 
 ### Notes (optional)
 
-Target studio founders, managing directors, account directors and project managers. Focus on clear briefs, assigned responsibilities and internal review history. Do not claim that prospects have missed deadlines or dissatisfied clients. Pricing, design-tool integrations, storage quotas, external sharing and free trials are not confirmed. Request human review for unsupported feature or commercial questions.
+Target studio founders, managing directors, account directors and project managers. Focus on clear briefs, assigned responsibilities and internal review history. Do not claim that prospects have missed deadlines or dissatisfied clients. Use the separate StudioBrief demo product source for pricing and trial terms. Design-tool integrations, storage quotas and external sharing are not confirmed. Request human review for unsupported feature or commercial questions.
+
+### ResponseAgent testing - StudioBrief
+
+#### Customer reply
+
+Can StudioBrief organize project briefs and internal review comments?
+
+#### Expected response
+
+Yes. StudioBrief supports project briefs and internal review comments.
+
+This answer is supported by Business description above. No extra source or pricing information is needed. ResponseAgent should classify the reply as product_question and prepare a sourced follow-up draft for your approval. Inspect Product context used for the Business profile brief. This question alone must not create an opportunity.
+
+### Retrieval testing - StudioBrief
+
+Use Search product knowledge for this profile. This test retrieves passages only; no customer reply is generated.
+
+#### Question
+
+How does StudioBrief organize project briefs and internal handoffs?
+
+#### Maximum passages
+
+5
+
+#### Expected retrieved information
+
+The prepared Business profile brief should return a passage containing these existing business details:
+
+> StudioBrief helps small design studios organize project briefs and internal handoffs. Account managers can create project briefs, attach client-supplied requirements, assign team responsibilities and record internal review comments.
+
+The passage may include surrounding description or Notes. Check the product name and relevant features, rather than expecting an AI-written answer or an exact passage count. This test does not require the extra pricing source below.
+
+### Extra source information - StudioBrief pricing
+
+Optional: add these fields on Product knowledge when you want to test additional pricing facts. This is separate from the ResponseAgent and retrieval tests above.
+
+#### Source name
+
+StudioBrief demo product facts and pricing
+
+#### Version
+
+v1
+
+#### Source location
+
+studiobrief-demo-guide.md, features and pricing
+
+#### Product facts or guidelines
+
+```text
+StudioBrief organizes project briefs and internal review comments.
+StudioBrief assigns team responsibilities and tracks outstanding handoff tasks.
+StudioBrief costs CAD 39 per month per team.
+No free trial or discount is offered in this fictional demo.
+```
+
+#### Prepare this extra source
+
+Save source, open View passages and click Prepare for search. Wait until all its passages show prepared. If this source/version already exists with different text, use a new version such as v2. These prices are fictional demo values, not real commercial offers.
+
+#### Optional pricing question after preparation
+
+What is the price of StudioBrief?
+
+Use this question in Search product knowledge to inspect the pricing passage, or as a new simulated reply to test ResponseAgent with the extra source. It should use the exact listed currency, amount and billing unit. Without a prepared pricing source, do not expect a price answer; unsupported replies should hand off to a human.
 
 ## Profile 7: TalentTrack - Recruitment coordination workspace
 
@@ -160,101 +572,74 @@ Australia
 
 ### Notes (optional)
 
-Target agency owners, managing directors, recruitment operations managers and team leaders. Focus on candidate-stage visibility, interview notes and assigned follow-ups. Do not imply that the product makes hiring decisions or guarantees placements. Pricing, job-board integrations, migration support, certifications and trial availability are not confirmed. Refer unsupported procurement or security questions for human review.
+Target agency owners, managing directors, recruitment operations managers and team leaders. Focus on candidate-stage visibility, interview notes and assigned follow-ups. Do not imply that the product makes hiring decisions or guarantees placements. Use the separate TalentTrack demo product source for pricing and trial terms. Job-board integrations, migration support and certifications are not confirmed. Refer unsupported procurement or security questions for human review.
 
-## Product-specific reply checks
+### ResponseAgent testing - TalentTrack
 
-These are test questions and expected outcomes, not extra fields to paste into the business form. Use the questions as simulated incoming replies. Compare the generated answer and its Product context used panel with the relevant product above. Wording can vary; the facts and stated limitations should remain consistent.
+#### Customer reply
 
-### StockPilot
+Can TalentTrack organize candidate stages and interview notes?
 
-**Test question**
+#### Expected response
 
-Which stock features does StockPilot support?
+Yes. TalentTrack organizes candidate records by hiring stage and stores interview notes.
 
-**Expected supported answer**
+This answer is supported by Business description above. No extra source or pricing information is needed. ResponseAgent should classify the reply as product_question and prepare a sourced follow-up draft for your approval. Inspect Product context used for the Business profile brief. This question alone must not create an opportunity.
 
-Quantity tracking, barcode scanning, delivery records and low-stock alerts. Payment processing and automatic supplier ordering must not be claimed.
+### Retrieval testing - TalentTrack
 
-### PipelineDesk
+Use Search product knowledge for this profile. This test retrieves passages only; no customer reply is generated.
 
-**Test question**
+#### Question
 
-Can PipelineDesk organize our sales follow-ups?
+Which TalentTrack features help track candidate stages and interview notes?
 
-**Expected supported answer**
+#### Maximum passages
 
-It stores business contacts, sales stages, notes and contact history, and drafts follow-ups for review. It must not promise automatic sending or verified buying intent.
+5
 
-### TeamLearn
+#### Expected retrieved information
 
-**Test question**
+The prepared Business profile brief should return a passage containing these existing business details:
 
-Can TeamLearn manage employee onboarding?
+> TalentTrack is a coordination workspace for recruitment agencies. Recruiters can record open job requirements, organize candidate records by hiring stage, add interview notes and assign follow-up tasks to colleagues.
 
-**Expected supported answer**
+The passage may include surrounding description or Notes. Check the product name and relevant features, rather than expecting an AI-written answer or an exact passage count. This test does not require the extra pricing source below.
 
-It supports onboarding checklists, uploaded training guides, assigned tasks and completion tracking. Payroll and compliance certification must not be claimed.
+### Extra source information - TalentTrack pricing
 
-### SiteSchedule
+Optional: add these fields on Product knowledge when you want to test additional pricing facts. This is separate from the ResponseAgent and retrieval tests above.
 
-**Test question**
+#### Source name
 
-Does SiteSchedule help schedule cleaners across customer sites?
+TalentTrack demo product facts and pricing
 
-**Expected supported answer**
+#### Version
 
-It supports site lists, cleaner-to-shift assignments, shared site instructions and completed-visit records. GPS tracking and payroll are not supplied features.
+v1
 
-### RouteBoard
+#### Source location
 
-**Test question**
+talenttrack-demo-guide.md, features and pricing
 
-Does RouteBoard optimize delivery routes or track vehicles live?
+#### Product facts or guidelines
 
-**Expected supported answer**
+```text
+TalentTrack organizes candidate stages and interview notes.
+TalentTrack records job requirements and assigns follow-up tasks to recruiters.
+TalentTrack costs AUD 59 per month per team.
+No free trial or discount is offered in this fictional demo.
+```
 
-No. Its brief explicitly excludes route optimization and live vehicle tracking. It supports job assignment, checklists and job status updates instead.
+#### Prepare this extra source
 
-### StudioBrief
+Save source, open View passages and click Prepare for search. Wait until all its passages show prepared. If this source/version already exists with different text, use a new version such as v2. These prices are fictional demo values, not real commercial offers.
 
-**Test question**
+#### Optional pricing question after preparation
 
-Can clients approve designs through a StudioBrief portal?
+What is the price of TalentTrack?
 
-**Expected supported answer**
-
-An external client approval portal is not provided. The supported features are project briefs, attached requirements, assigned responsibilities and internal review comments.
-
-### TalentTrack
-
-**Test question**
-
-Does TalentTrack source candidates or rank them using AI?
-
-**Expected supported answer**
-
-No. Its brief excludes candidate sourcing and AI ranking. It organizes candidate stages, interview notes, job requirements and follow-up tasks.
-
-## Optional campaign reply samples
-
-Use these as simulated replies when the website offers reply testing. They can be used with any of the profiles above.
-
-### Interested
-
-This sounds relevant to our team. Could you share more about the features you mentioned and how they could fit our current process?
-
-### Needs review: pricing question
-
-How much does it cost per month, and do you offer a free trial?
-
-### Not interested
-
-Thank you for reaching out. We already have a system in place and are not considering alternatives at the moment.
-
-### Unsubscribe
-
-Please stop contacting me and remove me from future outreach.
+Use this question in Search product knowledge to inspect the pricing passage, or as a new simulated reply to test ResponseAgent with the extra source. It should use the exact listed currency, amount and billing unit. Without a prepared pricing source, do not expect a price answer; unsupported replies should hand off to a human.
 
 ## What to check on the website
 
@@ -263,7 +648,8 @@ Please stop contacting me and remove me from future outreach.
 3. Run a campaign for one profile first. Live research uses your configured provider allowance; do not run all seven just to test profile saving.
 4. Check that selected contacts appear in Leads. Missing company size or conflicting facts may require review instead of automatic approval.
 5. For manual outreach, open an approved lead, reload its fit checks, select an eligible qualification and click Generate draft. The business description and notes should be prepared automatically. Check the Business profile brief citation; it should describe the correct product without unsupported pricing or integration claims.
-6. Try simulated reply handling. Check interested, not-interested and unsubscribe outcomes. An unsupported pricing question should require review rather than produce an invented price.
+6. Use the ResponseAgent testing feature question for that profile first. It uses the existing business details and does not require an extra source. Then try the separate Retrieval testing question to inspect the prepared business brief.
+7. Optionally add and prepare Extra source information to test pricing later. Also check interested, not-interested and unsubscribe outcomes separately. Unsupported questions should hand off to a human rather than invent an answer.
 
 For automatic outreach, enable Prepare sourced outreach drafts when creating the campaign. A previously held Product sources needed draft is not regenerated automatically; generate a new draft after the manual preparation fix. No real messages are sent.
 

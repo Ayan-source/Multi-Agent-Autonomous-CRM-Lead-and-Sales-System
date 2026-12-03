@@ -20,7 +20,7 @@ export function createResponsesService(database: () => PrismaClient = getDatabas
   return {
     async list(ownerId: string, leadId: string, take: number, skip: number) {
       const owned = await lead(ownerId, leadId);
-      const rows = await database().leadResponse.findMany({ where: { ownerId, leadId }, take: take + 1, skip, orderBy: [{ createdAt: "desc" }, { id: "desc" }], include: { followUpReview: true, followUpDrafts: { where: { ownerId }, select: { id: true, status: true } } } });
+      const rows = await database().leadResponse.findMany({ where: { ownerId, leadId }, take: take + 1, skip, orderBy: [{ createdAt: "desc" }, { id: "desc" }], include: { followUpReview: true, followUpDrafts: { where: { ownerId }, orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: 1, select: { id: true, status: true } } } });
       const contacts = await database().activity.findMany({ where: { leadId, lead: { ownerId }, type: "simulated_contact" }, take: 100, orderBy: [{ createdAt: "desc" }, { id: "desc" }], select: { id: true, createdAt: true, details: true } });
       const suppressed = Boolean(await database().suppression.findUnique({ where: { ownerId_emailHash: { ownerId, emailHash: suppressionHash(owned.email) } }, select: { id: true } }));
       return { responses: rows.slice(0, take), nextOffset: rows.length > take ? skip + take : null, simulatedContacts: contacts, suppressed, stage: owned.stage };

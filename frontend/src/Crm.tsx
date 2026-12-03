@@ -97,7 +97,7 @@ export function LeadDetail() {
     {error ? <LoadError message={error} retry={() => setAttempt(attempt + 1)} /> : !lead ? <p role="status">Loading lead...</p> : edit ? <><LeadForm lead={lead} saved={value => { setLead(value); setEdit(false); }} /><button className="mt-4 text-sm underline" onClick={() => setEdit(false)}>Cancel</button></> : <>
       <dl className="grid gap-5 rounded-lg border border-line bg-canvas p-6 sm:grid-cols-2">{[...editable.map(key => [labels[key], lead[key] ?? "Unknown"]), ["Company", lead.company?.name ?? lead.company?.domain ?? "Unknown"], ["Provider", lead.provider]].map(([label, value]) => <div key={label}><dt className="text-xs text-muted">{label}</dt><dd className="mt-1 break-words text-sm">{value}</dd></div>)}</dl>
       <VerificationPanel key={`${lead.id}:${lead.email}`} lead={lead} />
-      <QualificationPanel key={`qualification:${lead.id}:${lead.email}`} leadId={lead.id} />
+      <QualificationPanel key={`qualification:${lead.id}:${lead.email}`} leadId={lead.id} changed={()=>setEngagementVersion(value=>value+1)} />
       <OutreachPanel key={`outreach:${lead.id}:${lead.email}:${engagementVersion}`} leadId={lead.id} />
       <ResponsesPanel key={`responses:${lead.id}:${lead.email}`} leadId={lead.id} changed={() => setEngagementVersion(value => value + 1)} />
       <LeadTimeline key={`timeline:${lead.id}`} leadId={lead.id} refreshKey={engagementVersion} />

@@ -5,6 +5,7 @@ ReportLab exports the PDFs from the shared content/layout; PDF rasterization and
 native desktop Office opening are separate verification steps.
 """
 from pathlib import Path
+from presentation_evaluation import evaluation_slides
 import reportlab
 from html import escape
 import json
@@ -135,7 +136,7 @@ def word_report(blocks):
     p=doc.add_paragraph(TITLE,style='Title');p.alignment=1
     p=doc.add_paragraph(SUBTITLE,style='Subtitle');p.alignment=1
     for _ in range(4):doc.add_paragraph()
-    p=doc.add_paragraph('Software engineering project report\n1 December 2026');p.alignment=1
+    p=doc.add_paragraph('Software engineering project report\n'+json.loads((OUT/'verification.json').read_text(encoding='utf-8'))['recordedDate']);p.alignment=1
     p=doc.add_paragraph('React · Express · PostgreSQL · LangGraph\nEvidence-based workflow with human review');p.alignment=1
     doc.add_page_break()
     doc.add_heading('Contents',0)
@@ -246,7 +247,7 @@ def card(slide,x,y,w,h,title,body,number=None):
 
 
 def presentation():
-    source=[item for item in json.loads((OUT/'slides.json').read_text(encoding='utf-8')) if item.get('kind') not in ('references','real-evaluation','live-demo-evidence','discovery-budget','retrieval-proof')]
+    source=[item for item in json.loads((OUT/'slides.json').read_text(encoding='utf-8')) if item.get('kind') not in ('references','real-evaluation','live-demo-evidence','discovery-budget','retrieval-proof') and not item.get('kind','').startswith('evaluation-')]
     # Preserve reviewed factual content and notes; replace promotional headings and weak layouts.
     titles=['SalesGenie AI','Problem statement','Project objectives','End-to-end workflow','System architecture','Specialized agent responsibilities','LLM, backend and human roles','External tools and API integration','Retrieval-augmented generation','Explainable lead qualification','Persistent workflow and recovery','Security and user control','Automated verification results','Evaluation methodology','Demonstration sequence','Limitations and future work','Conclusion']
     for slide,title in zip(source,titles):slide['title']=title
@@ -264,18 +265,15 @@ def presentation():
     source[14]['notes']='Use a profile from samplebusiness.md, select its ICP and set the company ceiling. Find leads alone discovers/saves/qualifies contacts; enable Prepare sourced outreach drafts for the full campaign. Resolve fit reviews, inspect a sourced draft and Product context used, approve it and record simulated contact. Enter a product-specific simulated reply, inspect the grounded follow-up and its source snapshot, then review CRM activity. All seven samples have country-specific targets and expected supported/unsupported answers; these are test prompts, not a measured accuracy benchmark.'
     evidence=json.loads((OUT/'verification.json').read_text(encoding='utf-8'))
     source[12]['body']=[f"{evidence['backend']['passed']} / Backend tests passed",f"{evidence['database']['passed']} / PostgreSQL tests passed",f"{evidence['ui']['serverRendersPassed']} / React render checks passed",'Pending / Independent human evaluation']
-    if (ROOT/'docs/evaluation/real-results.json').exists():
-        source[13]['body']=['763 source records / 98 missing industry values','20-record diagnostic / Frozen 10 + 10 split','Reference labels / Assistant-authored; human review pending','Separate measurements / Filtering, scoring and review coverage']
-        source[13]['notes']='The supplied CSV remains outside the CRM. Its Windows-1252 source copy and source hash were preserved. A purposive twenty-record sample was annotated before production predictions. The labels are provisional assistant references, not independent human ground truth; no population-accuracy claim is justified.'
-        source[15]['body']=['Current company-status verification is not connected.','Independent labels, human draft ratings and browser review remain pending.','Latest features use mocked regression; historic live evidence is separate.','Public hosting and real messaging remain future extensions.']
-        source.insert(14,{'eyebrow':'REAL-DATA DIAGNOSTIC / PROVISIONAL LABELS','title':'Measured CSV results and review coverage','kind':'real-evaluation','body':['20 records: 5 industry/region matches; 15 excluded.','All 5 matches need review; 0 automatically approved.','Held-out binary approval: accuracy 0.70; recall 0; precision undefined.','Small purposive sample; not full-system or population accuracy.'],'notes':'The mandatory industry/region filter agrees with the provisional references: development TP2/TN8 and held-out TP3/TN7, with zero FP/FN. This is a narrow retrieval check on a purposive sample. Score-only and automatic-approval decisions predict no positives: development accuracy .80 and held-out .70; both have recall/F1 zero and precision undefined. All twenty lack company size, and exact role matching misses semantic title variants. The routing result is fifteen exclusions plus five review abstentions, not five definitive rejections. Offline measurement made zero provider requests and zero CRM writes. Groq ICP generation and the separate saved functional demo must be reported separately.'})
-    live_file=ROOT/'docs/evaluation/live-demo-results.json'
-    if live_file.exists():
-        live=json.loads(live_file.read_text(encoding='utf-8'))
-        if live['status']=='completed':
-            source.insert(15,{'eyebrow':'SAVED LIVE-PROVIDER DEMONSTRATION','title':'Completed agent workflow evidence','kind':'live-demo-evidence','body':[f"{live['leads']['synthetic']} saved fixtures + {live['leads']['hunter']} Hunter contact; one search and one lookup.",f"{live['drafts']['total']} source-backed drafts; 3 replies; {live['opportunities']} simulated opportunity.",f"{live['workflowUsage']['steps']} steps, {live['workflowUsage']['toolCalls']} tool calls, {live['workflowUsage']['modelCalls']} workflow model calls.",'Opt-out and replay checks passed; demo approvals are automated.'],'notes':'The saved primary-account workflow completed using real Groq and bounded Hunter access. It generated three initial drafts and one grounded follow-up, recorded four simulated contact activities, classified three prescribed clear replies, created one simulated opportunity and persisted one opt-out. Post-run verification checked five claim excerpts against five citations in owned sources, blocked another opted-out simulation, and confirmed a completed run cannot replay. Two account logins and owner isolation passed. The six workflow model calls exclude separate ICP generation and failed earlier local attempts; the instrumented total was nine attempts, including those earlier failures. Approvals were explicitly labelled automated evaluation reviews, not independent human ratings. No real outbound messages were sent; no CSV contacts were imported into CRM.'})
+    source[13]['body']=['Track A: frozen CSV sample, provisional labels and fit scores.','Track B: saved real Groq/Hunter workflow, separate leads.','Track C: current controlled replay and mocked regression.','No combined whole-system accuracy or invented human ratings.']
+    source[13]['notes']='The report follows business details, saved ICP, candidate matching, qualification, outreach, replies and CRM. Dataset accuracy/precision/recall/F1 apply to the specified filter and qualification decisions only. Live-provider success, current controlled checks and independent quality ratings are separate evidence. New real provider requests were not made for this revision.'
+    source[15]['body']=['Missing size and strict title matching constrain automatic qualification.','Independent labels, human ratings and browser review remain pending.','Current human handoff uses mocked/database checks, not a new live run.','Current company-status evidence and real delivery remain future work.']
+    source[5]['body']=['BusinessProfileAgent / LLM-generated structured ICP','LeadFinderAgent / Reuse, research and auto-save','QualifierAgent / Rule-based fit; review exceptions','OutreachAgent / Prepare RAG and sourced drafts','ResponseAgent / Answer or human reply handoff','CRMUpdateAgent / Validated, idempotent CRM writes']
+    source[5]['notes']='BusinessProfileAgent proposes structured customer criteria; LeadFinder chooses allowed research under backend limits; Qualifier uses deterministic scoring and human exception review. OutreachAgent retrieves owned product context and selects exact supported excerpts. ResponseAgent resolves clear intent with validated evidence, prepares a sourced follow-up or offers a human writing form when unsupported. Human-authored replies preserve attribution and require separate approval; they are not labelled AI-verified. CRMUpdateAgent persists validated outcomes without an LLM. Fit can now be reviewed on lead details; overview cards open matched queues and bulk company saving uses saved evidence.'
     source.insert(next(i for i,item in enumerate(source) if item['title']=='External tools and API integration')+1,{'eyebrow':'LEAD FINDER / CURRENT POLICY','title':'Discovery and contact lookup budgets','kind':'discovery-budget','body':['Discover up to 100 companies; reuse suitable saved leads.','User ceiling: 1-5 company lookups, up to 10 contacts per domain.','Save returned contacts; select at most 3 for this workflow.','Unknown company status stays unknown; fit checks use backend rules.'],'notes':'Company suggestions can be explored without search-credit charges, subject to Hunter access, rate and query allowances. The backend has already scanned saved leads; when companies exist, the model selects a contact target or finishes, rather than repeatedly discovering or scanning. Backend code validates owned company IDs, freshness, duplicate attempts and the saved company ceiling. It saves eligible contacts and enforces separate paid contact/verification attempt caps. A company name/domain does not prove current operating status, size, industry or buying intent. No company-status research source is connected; closure detection is pending.'})
     source.insert(next(i for i,item in enumerate(source) if item['title']=='Retrieval-augmented generation')+1,{'eyebrow':'OUTREACH AND FOLLOW-UP / SOURCE EVIDENCE','title':'Product context visible beside each draft','kind':'retrieval-proof','body':['Business description + notes prepare automatically; extra documents optional.','Product context used shows exact retrieved passages and source versions.','Cited and uncited chunks are labelled; similarity is not confidence.','Snapshots include the source profile and ICP; old drafts are not fabricated.'],'notes':'Manual and automatic drafting now share business-brief preparation. New drafts save the actual retrieval snapshot in owner-scoped grounding JSON: source profile/ICP, product description, question, available embedding metadata, passage text, versions, document/chunk references and similarity. The same card displays evidence for ResponseAgent follow-ups. Source text is escaped, and later source edits preserve historical snapshots while marking stale drafts. The view supports inspection, not independent proof of product truth or answer quality. Older drafts without saved retrieval evidence are labelled as such and need explicit new generation to record a new snapshot.'})
+    evaluation_position=next(i for i,item in enumerate(source) if item['title']=='Demonstration sequence')
+    source[evaluation_position:evaluation_position]=evaluation_slides(ROOT)
     source.append({'eyebrow':'SOURCES','title':'References','kind':'references','body':['LangGraph — JavaScript orchestration documentation','Lewis et al. (2020) — Retrieval-Augmented Generation','Reimers & Gurevych (2019) — Sentence-BERT','pgvector — PostgreSQL vector extension','Hunter — Discover, Domain Search and API credit rules'],'notes':'Primary references: https://docs.langchain.com/oss/javascript/langgraph/overview ; https://arxiv.org/abs/2005.11401 ; https://aclanthology.org/D19-1410/ ; https://github.com/pgvector/pgvector ; https://hunter.io/api-documentation/v2 ; https://help.hunter.io/en/articles/12149400-hunter-api-for-data-plans . Project-specific behavior is evidenced by the repository source and verification ledger.'})
     prs=Presentation();prs.slide_width=Inches(13.333333);prs.slide_height=Inches(7.5)
     layouts=[]
@@ -313,6 +311,20 @@ def presentation():
                 bar=slide.shapes.add_shape(MSO_SHAPE.RECTANGLE,Inches(4),Inches(y+.08),Inches(int(value)/35*6.9),Inches(.29));bar.fill.solid();bar.fill.fore_color.rgb=rgb(BLUE);bar.line.fill.background()
                 GEOMETRY.append({'x':4,'y':y+.08,'w':int(value)/35*6.9,'h':.29,'text':'','font':10,'color':BLUE,'fill':BLUE,'bold':False})
             text(slide,.65,6.05,11.7,.7,'High Fit ≥75 · Medium Fit ≥40. Missing evidence and mandatory mismatches still control the review gate.',17,MUTED)
+        elif kind in ('evaluation-metrics','evaluation-cases'):
+            widths=data['widths'];left=.65;top=2.55;header_h=.53
+            row_h=.49 if kind=='evaluation-metrics' else 1.0
+            text(slide,left,top,sum(widths),header_h,'',fill=NAVY)
+            x=left
+            for label,width in zip(data['columns'],widths):
+                text(slide,x+.07,top+.09,width-.14,header_h-.1,label,16,WHITE,True);x+=width
+            for row_index,row in enumerate(data['rows']):
+                y=top+header_h+row_index*row_h
+                if row_index%2==0:text(slide,left,y,sum(widths),row_h,'',fill=PALE)
+                x=left
+                for cell,width in zip(row,widths):
+                    text(slide,x+.07,y+.08,width-.14,row_h-.1,str(cell),17 if kind=='evaluation-metrics' else 18,INK);x+=width
+            text(slide,.65,6.4,11.9,.46,data['footer'],15,MUTED)
         elif kind=='evidence':
             for j,item in enumerate(data['body']):
                 value,label=item.split(' / ',1);x=.65+(j%2)*6.1;y=2.65+(j//2)*1.65

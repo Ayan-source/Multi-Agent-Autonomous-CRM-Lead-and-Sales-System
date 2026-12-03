@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { api } from "./api/client";
+import { FitReviewDecision } from "./components/FitReviewDecision";
 
 type Factor = { field: string; value: string | null; expected: string[]; points: number; maximum: number; reason: string };
 export type Qualification = {
@@ -10,23 +11,24 @@ export type Qualification = {
   snapshot: { scoring: { factors: Factor[] }; sources: Record<string, string> };
   lead: { id: string; email: string; contactName: string | null };
   icp: { id: string; profile: { description: string } };
-  reviewItem: { status: string; reason: string | null; decidedAt: string | null } | null;
+  reviewItem: { id: string; status: string; reason: string | null; decidedAt: string | null } | null;
 };
 type List = { qualifications: Qualification[]; nextOffset: number | null; availableIcps: { id: string; profileId: string; description: string }[] };
 type Explanation = { status: string; factors: Factor[]; cautions: string[] };
 const button = "rounded-md bg-brand px-4 py-2 text-sm font-medium text-on-brand disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 
-export function QualificationCard({ value }: { value: Qualification }) {
+export function QualificationCard({ value, onSaved }: { value: Qualification; onSaved?: () => void }) {
   return <article className="rounded-md border border-line bg-canvas p-4">
     <div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="text-sm font-medium">{value.score}/100 · {value.uncertain ? "Provisional " : ""}{value.category}</h3><p className="mt-1 text-xs text-muted">{value.icp.profile.description.slice(0, 100)} · {new Date(value.createdAt).toLocaleString()} · {value.rulesVersion}</p></div><span className={`rounded px-2 py-1 text-xs ${value.gate.status === "ready" ? "bg-tint text-brand" : "bg-warning-soft text-warning"}`}>{value.stale ? "Stale qualification" : value.gate.status === "pending_review" ? "Pending review" : value.gate.status === "ready" ? "Fit gate clear" : "Blocked"}</span></div>
     <p className="mt-3 text-xs text-muted">{value.gate.reason}</p>
     <p className="mt-2 text-xs text-muted">Required-field match: {value.matchStatus}. Score ceiling with unresolved evidence: {value.possibleScore}.</p>
     {value.reviewItem?.reason && <p className="mt-3 text-xs text-muted">Review: {value.reviewItem.status} · {value.reviewItem.reason}{value.reviewItem.decidedAt ? ` · ${new Date(value.reviewItem.decidedAt).toLocaleString()}` : ""}</p>}
+    {onSaved && value.reviewItem?.status === "pending" && <FitReviewDecision review={{id:value.reviewItem.id,qualification:value}} onSaved={onSaved}/>}
     <details className="mt-3 text-xs"><summary className="cursor-pointer text-muted">Saved scoring evidence</summary><ul className="mt-3 space-y-3">{value.snapshot.scoring.factors.map(factor => <li key={factor.field} className="border-t border-line pt-2"><strong>{factor.field}: {factor.points}/{factor.maximum}</strong><p className="mt-1 break-words">Stored: {factor.value ?? "Unknown"} · Target: {factor.expected.join(", ")}</p><p className="mt-1 text-muted">{value.snapshot.sources[factor.field]}. {factor.reason}</p></li>)}</ul></details>
   </article>;
 }
 
-export function QualificationPanel({ leadId }: { leadId: string }) {
+export function QualificationPanel({ leadId, changed }: { leadId: string; changed?: () => void }) {
   const [params] = useSearchParams(); const initial = params.get("icpId") ?? "";
   const [data, setData] = useState<List | null>(null);
   const [selected, setSelected] = useState("");
@@ -64,7 +66,7 @@ export function QualificationPanel({ leadId }: { leadId: string }) {
     {!data ? !error && <p role="status" className="mt-4 text-sm">Loading qualifications...</p> : <>
       {!data.availableIcps.length ? <p className="my-4 text-sm">Select an ICP on a <Link className="text-brand underline" to="/business-profiles">business profile</Link> first.</p> : <div className="my-5 flex flex-wrap items-end gap-3"><label className="min-w-0 flex-1 text-sm">Business profile / selected ICP<select value={selected} onChange={event => { setSelected(event.target.value); setExplanation(null); }} disabled={busy} className="mt-2 block w-full rounded-md border border-line bg-canvas p-2"><option value="">Choose a business profile</option>{data.availableIcps.map(option => <option key={option.id} value={option.id}>{option.description}</option>)}</select></label><button className={button} disabled={!selected || busy} onClick={() => void qualify()}>{busy ? "Working..." : "Qualify lead"}</button><button className="rounded-md border border-line px-4 py-2 text-sm disabled:opacity-50" disabled={!selected || busy} onClick={() => void explain()}>Prioritize evidence with AI</button></div>}
       {explanation && <div className="mb-5 rounded-md border border-line bg-paper p-4 text-sm"><h3 className="font-medium">{explanation.status === "ready" ? "Model-prioritized evidence" : "Model explanation unavailable; rule evidence retained"}</h3><ul className="mt-3 space-y-2">{explanation.factors.map(factor => <li key={factor.field}>{factor.field}: {factor.value ?? "Unknown"}. {factor.reason}</li>)}</ul>{explanation.cautions.map(caution => <p key={caution} className="mt-2 text-xs text-warning">{caution}</p>)}</div>}
-      <div className="space-y-3">{data.qualifications.length ? data.qualifications.map(value => <QualificationCard key={value.id} value={value} />) : <p className="text-sm text-muted">No saved qualifications on this page.</p>}</div>
+      <div className="space-y-3">{data.qualifications.length ? data.qualifications.map(value => <QualificationCard key={value.id} value={value} onSaved={()=>{setAttempt(current=>current+1);changed?.();}} />) : <p className="text-sm text-muted">No saved qualifications on this page.</p>}</div>
       <div className="mt-4 flex items-center gap-4 text-sm"><button className="underline disabled:opacity-40" disabled={offset === 0 || busy} onClick={() => setOffset(Math.max(0, offset - 10))}>Previous</button><span>Page {offset / 10 + 1}</span><button className="underline disabled:opacity-40" disabled={data.nextOffset === null || busy} onClick={() => setOffset(data.nextOffset!)}>Next</button><button className="ml-auto text-brand underline" disabled={busy} onClick={() => setAttempt(value => value + 1)}>Reload saved results</button></div>
     </>}
   </section>;

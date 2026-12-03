@@ -1,5 +1,5 @@
 {
-  "recordedAt": "2026-12-02T09:31:30.808Z",
+  "recordedAt": "2026-12-03T01:50:40.248Z",
   "manifest": {
     "source": "User-provided globalb2bdataset.csv; Kaggle leadsblue/b2b-contact-database-sample-dataset",
     "sourceSha256": "f011ab66dde54fd1e9f34d715cfaef6a46cf616e027ccbfcd59131df197d1068",
@@ -136,7 +136,7 @@
     }
   },
   "rejectedRows": 0,
-  "durationMs": 38,
+  "durationMs": 36,
   "modelCalls": 0,
   "providerCalls": 0,
   "estimatedProviderCost": 0,

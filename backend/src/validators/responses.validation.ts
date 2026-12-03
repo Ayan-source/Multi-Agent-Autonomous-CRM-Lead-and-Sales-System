@@ -8,6 +8,11 @@ export function responseInput(value: unknown) {
   if (typeof body.text !== "string" || !body.text.trim() || body.text.length > 4000 || /[\u0000\uD800-\uDFFF]/u.test(body.text)) throw new InputError({ text: "Enter 1-4000 valid text characters." });
   return { requestId: body.requestId as string, activityId: body.activityId as string, text: body.text.trim() };
 }
+export function followUpPreparationInput(value: unknown) {
+  const body = objectBody(value ?? {});
+  if (Object.keys(body).some(key => key !== "retryDraftId") || (body.retryDraftId !== undefined && (typeof body.retryDraftId !== "string" || !isUuid(body.retryDraftId)))) throw new InputError({ body: "Use the saved reply and an optional saved draft to retry." });
+  return { retryDraftId: body.retryDraftId as string | undefined };
+}
 export function followUpDecisionInput(value: unknown) {
   const body = objectBody(value);
   if (Object.keys(body).some(key => !["decision", "reason", "classification"].includes(key))) throw new InputError({ body: "Unsupported review fields." });

@@ -38,7 +38,8 @@ def main():
     doc=Document(OUT/'SalesGenie-Project-Report.docx')
     deck=Presentation(OUT/'SalesGenie-Presentation.pptx')
     source=json.loads((OUT/'slides.json').read_text(encoding='utf-8'))
-    assert len(doc.paragraphs)>100 and len(doc.tables)==7 and len(doc.inline_shapes)==3
+    expected_tables=sum(bool(re.fullmatch(r'\|(?:\s*:?-+:?\s*\|)+',line.strip())) for line in (ROOT/'docs/PROJECT_REPORT.md').read_text(encoding='utf-8').splitlines())
+    assert len(doc.paragraphs)>100 and len(doc.tables)==expected_tables and len(doc.inline_shapes)==3
     assert len(deck.slides)==len(source) and len(source)>=18
     assert len({slide['title'] for slide in source})==len(source)
     for slide in deck.slides:

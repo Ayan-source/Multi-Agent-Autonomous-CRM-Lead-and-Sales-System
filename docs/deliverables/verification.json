@@ -1,9 +1,9 @@
 {
   "recordedDate": "2026-12-03",
-  "scope": "Current implementation regression uses mocked Hunter/Groq and embeddings. The saved 2 December live demo and provisional CSV diagnostic remain separate historical evidence; latest discovery, manual preparation and visible retrieval features have not received a new live-provider/human-quality benchmark.",
+  "scope": "Current full regression uses mocked Hunter/Groq and embeddings. Dataset evaluation rerun on unchanged frozen inputs; current controlled replay and saved 2 December live demonstration are distinct evidence tracks. No new live provider requests.",
   "backend": {
     "command": "node --test backend/dist/test/*.test.js (after TypeScript compilation)",
-    "passed": 141,
+    "passed": 145,
     "failed": 0
   },
   "database": {
@@ -16,7 +16,7 @@
   "fullFlowReporting": {
     "command": "node --test backend/dist/test/database/manual-knowledge.test.js backend/dist/test/database/outreach.test.js backend/dist/test/database/campaign.test.js",
     "status": "passed",
-    "scope": "Focused manual/automatic briefing, exact retrieval snapshots, source gates, owner isolation and full engagement regression passed; followed by the full 32-test database suite."
+    "scope": "Full 32-test PostgreSQL suite passes, including manual human reply handoff and campaign completion after separate approval, exact retrieval snapshots, isolation and opt-out checks."
   },
   "frontend": {
     "command": "npm run build --prefix frontend",
@@ -24,9 +24,9 @@
   },
   "ui": {
     "command": "npm run test:ui --prefix frontend",
-    "screens": 13,
+    "screens": 14,
     "themes": 2,
-    "serverRendersPassed": 26,
+    "serverRendersPassed": 28,
     "browserReview": "pending"
   },
   "evaluation": {
@@ -57,8 +57,8 @@
     "userAccountSeed": "pending user DEMO_OWNER_EMAIL; repeatability tested only in isolated database"
   },
   "githubActions": "Hosted push checks previously failed on presentation text overflow. Caption fix verified locally with Windows and portable fonts. Current revision awaits manual push and hosted confirmation.",
-  "officeRendering": "Current DOCX and PPTX reopen with python-docx/python-pptx; package XML/relationship checks pass. All 20 report PDF pages and 22 presentation PDF pages rasterized with Windows.Data.Pdf. Contact sheets and new slides visually reviewed; Windows and portable Bitstream Vera layout checks report no slide text overflow. Native Word/PowerPoint opening remains a user check.",
-  "deliverablesUserReview": "3 December revision (20-page PDF report / 22-slide deck) pending user opening and content review.",
+  "officeRendering": "Current DOCX/PPTX reopen with python-docx/python-pptx and pass ZIP/XML/relationship checks. All 27 report PDF pages and 31 slide PDF pages rasterized with Windows.Data.Pdf. Contact sheets, score tables and supported-reply example visually inspected. Windows and portable Bitstream Vera checks report no slide overflow. Native Word/PowerPoint user opening remains pending.",
+  "deliverablesUserReview": "Current 27-page PDF report and 31-slide presentation: Chapter 5 / slides 17-27 ready for user content review; native Office opening pending.",
   "campaignAutonomy": {
     "status": "passed with mocked providers and local PostgreSQL",
     "test": "backend/test/database/campaign.test.ts",
@@ -123,7 +123,11 @@
     "heldOutApprovalRecall": 0,
     "heldOutApprovalPrecision": null,
     "humanLabelConfirmation": "pending",
-    "datasetCrmWrites": 0
+    "datasetCrmWrites": 0,
+    "recordedAt": "2026-12-03T01:50:40.248Z",
+    "unchangedFromPreviousRun": true,
+    "previousResult": "docs/evaluation/history/dataset-2026-12-02.json",
+    "walkthrough": "docs/evaluation/current-walkthrough.json"
   },
   "liveIcp": {
     "status": "passed",
@@ -269,5 +273,49 @@
     "portableFallbackTextOverflow": 0,
     "visualReview": "Full contact sheets and added slides inspected",
     "nativeDesktopOpening": "pending user review"
+  },
+  "currentResponseWorkflow": {
+    "status": "passed with mocked providers and real isolated PostgreSQL",
+    "intent": "Validated clear product_question resolution; ambiguity remains human review",
+    "supportedAnswer": "Source-supported pending-review follow-up",
+    "unsupportedAnswer": "Held human handoff; owner-written reply labelled human_authored; separate approval",
+    "checks": [
+      "owner and latest reply/draft checks",
+      "human authorship and prior grounding preserved",
+      "no model call on human writing",
+      "no simulation before approval",
+      "campaign resumes using the same draft ID",
+      "opt-out blocks simulation",
+      "interrupted attempt retry is explicit and idempotent"
+    ],
+    "liveModelQualityBenchmark": "pending"
+  },
+  "currentWalkthrough": {
+    "file": "docs/evaluation/current-walkthrough.json",
+    "stages": 7,
+    "datasetRows": 20,
+    "mockedModelCalls": 4,
+    "liveProviderCalls": 0,
+    "crmWrites": 0,
+    "vectorRetrieval": "injected source fixture; not measured by replay"
+  },
+  "portableSlideLayout": {
+    "font": "Bitstream Vera",
+    "slides": 31,
+    "textOverflow": [],
+    "status": "passed"
+  },
+  "datasetReevaluation": {
+    "sourceHashVerified": true,
+    "sameFrozenSampleAndProvisionalLabels": true,
+    "metricRows": 6,
+    "unchangedFromPriorRun": true,
+    "providerCalls": 0,
+    "crmWrites": 0,
+    "reportSection": "Chapter 5; Track A",
+    "presentationSlides": "17-21",
+    "savedLiveSlides": "25-26",
+    "currentReplayAndHandoffSlides": "22-24",
+    "metricScopeAndVerdictSlide": 27
   }
 }

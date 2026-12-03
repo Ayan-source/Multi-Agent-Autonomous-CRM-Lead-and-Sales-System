@@ -4,13 +4,14 @@ import type { Prisma, PrismaClient, OutreachDraft } from "../generated/prisma/cl
 import type { SearchDatabase } from "./discovery-budget.service.ts";
 import { CompanySearchNotFoundError } from "./company-search.service.ts";
 import { isUuid, InputError } from "../validators/crm.validation.ts";
-import { draftInput } from "../validators/outreach.validation.ts";
+import { draftInput, manualReplyInput } from "../validators/outreach.validation.ts";
 import { loadLeadEvaluation } from "./lead-evaluation.service.ts";
 import { lockEvaluation, qualificationInclude, qualificationView } from "./qualifications.service.ts";
 import { isSuppressed } from "./suppression.service.ts";
 import { generateOutreach, OUTREACH_PROMPT_VERSION } from "./ai/outreach.ts";
 import { ModelError, type TextModel } from "./ai/model.ts";
 import { createKnowledgeRetrievalService, type KnowledgePassage } from "./knowledge-retrieval.service.ts";
+import { boundedDraftRetrieval, generationInterrupted } from "../utils/draft-generation.ts";
 
 export class OutreachConflictError extends Error {}
 export function outreachKnowledgeQuestion(description:string,facts:{industry?:string|null;jobTitle?:string|null},replyText?:string){
@@ -62,7 +63,8 @@ export function createOutreachDraftsService(database: () => PrismaClient = getDa
     } catch (error) { if (!(error instanceof OutreachConflictError) && !(error instanceof CompanySearchNotFoundError) && !(error instanceof InputError)) throw error; }
     const lead = await database().lead.findFirst({ where: { id: row.leadId, ownerId: row.ownerId }, select: { email: true } });
     if (lead) suppressed = await isSuppressed(database(), row.ownerId, lead.email);
-    return { ...row, stale, suppressed, canApprove: !stale && !suppressed && row.status === "pending_review", canSimulate: !stale && !suppressed && row.status === "approved" };
+    const interrupted = generationInterrupted(row);
+    return { ...row, generationInterrupted: interrupted, canWriteManualReply: Boolean(row.responseId && !stale && !suppressed && ["held", "failed"].includes(row.status)), canRetryFollowUp: Boolean(row.responseId && !row.sourceRunId && !stale && !suppressed && (interrupted || ["held", "failed"].includes(row.status))), stale, suppressed, canApprove: !stale && !suppressed && row.status === "pending_review", canSimulate: !stale && !suppressed && row.status === "approved" };
   }
   return {
     async reviewQueue(ownerId: string, take: number, skip: number) {
@@ -110,12 +112,12 @@ export function createOutreachDraftsService(database: () => PrismaClient = getDa
       let retrievalEvidence: Record<string, unknown> | undefined;
       try {
         const question = outreachKnowledgeQuestion(evaluation.icpRow.profile.description,evaluation.facts,reply?.text);
-        const retrieved = await knowledge.retrieveKnowledge(ownerId, { profileId: evaluation.icpRow.profileId, question, limit: 3 });
+        const retrieved = await boundedDraftRetrieval(knowledge.retrieveKnowledge(ownerId, { profileId: evaluation.icpRow.profileId, question, limit: 3 }));
         retrievalEvidence = { profileId: evaluation.icpRow.profileId, icpId: evaluation.icpRow.id, description: evaluation.icpRow.profile.description,
           question, status: retrieved.status, embeddingModel: retrieved.model?.model ?? null, dimensions: retrieved.model?.dimensions ?? null,
           passages: retrieved.passages.map(passage => ({ ...passage })) };
         let generated: Awaited<ReturnType<typeof generateOutreach>>;
-        if (!retrieved.passages.length) generated = { status: "held", subject: "Product sources needed", body: "Add and prepare relevant product knowledge before generating this outreach draft.", tone: "professional", grounding: { status: "held", reason: "No relevant prepared source passages.", claims: [], requiresHumanReview: true, version: "extractive-v1" } };
+        if (!retrieved.passages.length) generated = { status: "held", subject: reply ? "Your reply is needed" : "Product sources needed", body: reply ? "No relevant product passages were retrieved for this question. Please write the reply yourself below, or prepare the missing product facts and explicitly retry. No answer has been sent." : "Add and prepare relevant product knowledge before generating this outreach draft.", tone: "professional", grounding: { status: "held", reason: "No relevant prepared source passages.", claims: [], requiresHumanReview: true, version: "extractive-v1" } };
         else {
           if (!model) throw new ModelError();
           await database().outreachDraft.update({ where: { id: draft.id }, data: { modelCalls: 1 } });
@@ -126,15 +128,35 @@ export function createOutreachDraftsService(database: () => PrismaClient = getDa
           await checkDraftReply(tx,draft);
           const fresh = await readyQualification(tx, ownerId, qualification.id, leadId);
           if (fresh.evaluation.fingerprint !== evaluation.fingerprint || await knowledgeFingerprint(tx, ownerId, evaluation.icpRow.profileId) !== sourceFingerprint) throw new OutreachConflictError("Lead or product sources changed during generation.");
-          await tx.outreachDraft.update({ where: { id: draft.id }, data: { ...generated, grounding: json({ ...generated.grounding,
+          await tx.outreachDraft.updateMany({ where: { id: draft.id, status: "generating" }, data: { ...generated, grounding: json({ ...generated.grounding,
             retrievalEvidence,
           }) } });
         });
       } catch (error) {
-        await database().outreachDraft.update({ where: { id: draft.id }, data: { status: error instanceof InputError ? "held" : "failed", errorCode: error instanceof ModelError ? "model_unavailable" : error instanceof OutreachConflictError ? "inputs_changed_or_suppressed" : error instanceof InputError ? "invalid_model_output" : "generation_failed",
+        await database().outreachDraft.updateMany({ where: { id: draft.id, status: "generating" }, data: { status: error instanceof InputError ? "held" : "failed", errorCode: error instanceof ModelError ? "model_unavailable" : error instanceof OutreachConflictError ? "inputs_changed_or_suppressed" : error instanceof InputError ? "invalid_model_output" : "generation_failed",
           subject: "Draft unavailable", body: "Check the saved lead, fit decision and product knowledge before generating a new draft.", grounding: json({ status: "held", claims: [], requiresHumanReview: true, ...(retrievalEvidence ? { retrievalEvidence } : {}) }) } });
       }
       return view(await owned(ownerId, draft.id));
+    },
+    async saveManualReply(ownerId: string, draftId: string, value: unknown) {
+      const input = manualReplyInput(value);
+      const row = await owned(ownerId, draftId);
+      const prior = row.grounding as Record<string, unknown>;
+      if (row.responseId && prior.status === "human_authored" && prior.authorId === ownerId && prior.editReason === input.reason && row.body === input.body) return view(row);
+      if (!row.responseId || !["held", "failed"].includes(row.status)) throw new OutreachConflictError("Write a human reply only for a held or failed response draft.");
+      await database().$transaction(async tx => {
+        const { evaluation } = await readyQualification(tx, ownerId, row.qualificationId, row.leadId);
+        await lockEvaluation(tx, evaluation);
+        await checkDraftReply(tx, row);
+        const latest = await tx.outreachDraft.findFirst({ where: { ownerId, responseId: row.responseId }, orderBy: [{ createdAt: "desc" }, { id: "desc" }], select: { id: true } });
+        if (latest?.id !== row.id || evaluation.fingerprint !== row.qualificationFingerprint || await knowledgeFingerprint(tx, ownerId, evaluation.icpRow.profileId) !== row.sourceFingerprint) throw new OutreachConflictError("The reply draft or its inputs changed. Reload the latest draft before writing a reply.");
+        const changed = await tx.outreachDraft.updateMany({ where: { id: row.id, ownerId, status: row.status, updatedAt: row.updatedAt }, data: {
+          status: "pending_review", subject: "Following up on your reply", body: input.body, errorCode: null,
+          grounding: json({ status: "human_authored", reason: "Written by the workspace owner; not an AI-grounded or source-verified answer.", authorId: ownerId, authoredAt: new Date().toISOString(), editReason: input.reason, claims: [], requiresHumanReview: true, previousGrounding: prior, ...(prior.retrievalEvidence ? { retrievalEvidence: prior.retrievalEvidence } : {}) }),
+        } });
+        if (!changed.count) throw new OutreachConflictError("Another reply was saved. Reload before continuing.");
+      });
+      return view(await owned(ownerId, draftId));
     },
     async review(ownerId: string, draftId: string, decision: "approved" | "rejected", reason: string) {
       const row = await owned(ownerId, draftId);
@@ -144,7 +166,9 @@ export function createOutreachDraftsService(database: () => PrismaClient = getDa
       }
       await database().$transaction(async tx => {
         if (decision === "approved") {
-          if (row.status !== "pending_review" || (row.grounding as { status?: string }).status !== "supported") throw new OutreachConflictError("Only a supported pending draft can be approved.");
+          const grounding = row.grounding as { status?: string; authorId?: string };
+          const humanReply = Boolean(row.responseId && grounding.status === "human_authored" && grounding.authorId === ownerId);
+          if (row.status !== "pending_review" || (grounding.status !== "supported" && !humanReply)) throw new OutreachConflictError("Only a supported AI draft or an explicitly human-written reply awaiting review can be approved.");
           const { evaluation } = await readyQualification(tx, ownerId, row.qualificationId, row.leadId);
           await lockEvaluation(tx, evaluation);
           await checkDraftReply(tx,row);

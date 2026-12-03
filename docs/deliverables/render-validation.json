@@ -1,11 +1,11 @@
 {
   "report-pages": {
-    "pages": 20,
+    "pages": 27,
     "source": "Actual Windows.Data.Pdf rasterization",
     "overview": "report-overview.png"
   },
   "presentation-pages": {
-    "pages": 22,
+    "pages": 31,
     "source": "Actual Windows.Data.Pdf rasterization",
     "overview": "presentation-overview.png"
   }

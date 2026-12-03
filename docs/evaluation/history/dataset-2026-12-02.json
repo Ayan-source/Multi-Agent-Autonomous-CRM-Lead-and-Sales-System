@@ -1,0 +1,157 @@
+{
+  "recordedAt": "2026-12-02T09:31:30.808Z",
+  "manifest": {
+    "source": "User-provided globalb2bdataset.csv; Kaggle leadsblue/b2b-contact-database-sample-dataset",
+    "sourceSha256": "f011ab66dde54fd1e9f34d715cfaef6a46cf616e027ccbfcd59131df197d1068",
+    "sourceBytes": 84436,
+    "decodedAs": "windows-1252",
+    "sourceRows": 763,
+    "sampleRows": 20,
+    "development": 10,
+    "heldOut": 10,
+    "referencePositive": 5,
+    "referenceNegative": 15,
+    "missingIndustryRows": 98,
+    "companySizeAvailable": false,
+    "annotationStatus": "assistant-authored; human review pending",
+    "selection": "purposive diagnostic; not representative",
+    "rawContactsPublished": false,
+    "crmImports": 0,
+    "providerCalls": 0
+  },
+  "icp": {
+    "targetIndustries": [
+      "Events Services",
+      "Marketing And Advertising",
+      "Accounting",
+      "Design",
+      "Information Technology And Services",
+      "Computer Software",
+      "Management Consulting",
+      "Staffing And Recruiting"
+    ],
+    "regions": [
+      "United Kingdom",
+      "United States",
+      "Canada"
+    ],
+    "companySize": "1-200",
+    "jobRoles": [
+      "Partner",
+      "Principal",
+      "Managing Director",
+      "Senior Consultant",
+      "Project Manager",
+      "Account Manager",
+      "Business Development Manager"
+    ]
+  },
+  "dataset": "reserved-csv-permitted-offline",
+  "results": {
+    "development": {
+      "mandatoryIndustryRegionFilter": {
+        "samples": 10,
+        "truePositive": 2,
+        "trueNegative": 8,
+        "falsePositive": 0,
+        "falseNegative": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "accuracy": 1
+      },
+      "ruleOnly": {
+        "samples": 10,
+        "truePositive": 0,
+        "trueNegative": 8,
+        "falsePositive": 0,
+        "falseNegative": 2,
+        "precision": null,
+        "recall": 0,
+        "f1": 0,
+        "accuracy": 0.8
+      },
+      "automaticGate": {
+        "samples": 10,
+        "truePositive": 0,
+        "trueNegative": 8,
+        "falsePositive": 0,
+        "falseNegative": 2,
+        "precision": null,
+        "recall": 0,
+        "f1": 0,
+        "accuracy": 0.8
+      },
+      "routing": {
+        "excluded": 8,
+        "reviewRequired": 2,
+        "autoApproved": 0,
+        "notQualified": 0,
+        "missingCompanySize": 10
+      },
+      "recordedFullFlow": null
+    },
+    "held-out": {
+      "mandatoryIndustryRegionFilter": {
+        "samples": 10,
+        "truePositive": 3,
+        "trueNegative": 7,
+        "falsePositive": 0,
+        "falseNegative": 0,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "accuracy": 1
+      },
+      "ruleOnly": {
+        "samples": 10,
+        "truePositive": 0,
+        "trueNegative": 7,
+        "falsePositive": 0,
+        "falseNegative": 3,
+        "precision": null,
+        "recall": 0,
+        "f1": 0,
+        "accuracy": 0.7
+      },
+      "automaticGate": {
+        "samples": 10,
+        "truePositive": 0,
+        "trueNegative": 7,
+        "falsePositive": 0,
+        "falseNegative": 3,
+        "precision": null,
+        "recall": 0,
+        "f1": 0,
+        "accuracy": 0.7
+      },
+      "routing": {
+        "excluded": 7,
+        "reviewRequired": 3,
+        "autoApproved": 0,
+        "notQualified": 0,
+        "missingCompanySize": 10
+      },
+      "recordedFullFlow": null
+    }
+  },
+  "rejectedRows": 0,
+  "durationMs": 38,
+  "modelCalls": 0,
+  "providerCalls": 0,
+  "estimatedProviderCost": 0,
+  "crmWrites": 0,
+  "limitations": [
+    "Synthetic results validate the harness, not real-world lead quality.",
+    "CSV company size is unknown; missing evidence is never invented.",
+    "Rule-only and automatic-gate metrics are an ablation, not an LLM evaluation.",
+    "Full-flow comparison requires separately recorded decisions on the same labeled IDs.",
+    "Hashed IDs are pseudonymous; keep input and label files private."
+  ],
+  "annotationStatus": "Assistant-authored provisional reference labels; independent human confirmation pending.",
+  "interpretation": {
+    "mandatoryFilter": "Industry/region retrieval only; not complete qualification or buying-intent prediction.",
+    "automaticGate": "False includes withheld approval. Routing distinguishes review abstention from explicit exclusion.",
+    "populationClaim": "No population accuracy or independent blinded-test claim; 20 purposively selected records."
+  }
+}

@@ -27,7 +27,7 @@ test("automatic campaign discovers/saves provider evidence, prepares knowledge, 
   const emails = [`campaign-${suffix}@example.test`, `campaign-other-${suffix}@example.test`];
   const runId = randomUUID(); const reuseId = randomUUID(); const budgetId=randomUUID();const legacyId=randomUUID(); const productRunId = randomUUID();
   let checkpoints = createWorkflowCheckpointer(loadTestDatabaseUrl(process.env), "salesgenie_graph_test_campaign");
-  let companyCalls = 0; let contactCalls = 0; let researchCalls = 0; let draftCalls = 0; let embeddingCalls = 0;
+  let companyCalls = 0; let contactCalls = 0; let researchCalls = 0; let draftCalls = 0; let embeddingCalls = 0; let needsHumanReply = false;
   const vector = () => [1, ...Array<number>(383).fill(0)];
   const embeddings = (): KnowledgeEmbeddings => ({ spec: { ...MINILM_SPEC, model: "synthetic-campaign", runtime: "test-only" }, embedDocuments: async texts => { embeddingCalls++; return texts.map(vector); }, embedQuery: async () => vector() });
   const model = { version: "mock-campaign", generate: async (prompt: string) => {
@@ -42,7 +42,7 @@ test("automatic campaign discovers/saves provider evidence, prepares knowledge, 
     draftCalls++;
     const sources = JSON.parse(prompt.split("BEGIN_SOURCES_JSON\n")[1].split("\nEND_SOURCES_JSON")[0]) as KnowledgePassage[];
     assert.ok(sources.length);
-    return JSON.stringify({ subject: prompt.includes("BEGIN_CUSTOMER_MESSAGE") ? "follow_up" : "introduction", tone: "professional", cta: "short_call", claims: [{ text: sources[0].text, chunkIds: [sources[0].chunkId] }] });
+    return JSON.stringify({ subject: prompt.includes("BEGIN_CUSTOMER_MESSAGE") ? "follow_up" : "introduction", tone: "professional", cta: "short_call", claims: needsHumanReply && prompt.includes("BEGIN_CUSTOMER_MESSAGE") ? [] : [{ text: sources[0].text, chunkIds: [sources[0].chunkId] }] });
   } };
   try {
     await checkpoints.setup();
@@ -166,16 +166,26 @@ test("automatic campaign discovers/saves provider evidence, prepares knowledge, 
     const intentReview = await db.followUpReview.findUniqueOrThrow({ where: { responseId: question.id } });
     assert.equal(intentReview.status, "approved");
     assert.match(intentReview.reason!, /Automatically resolved/);
+    needsHumanReply = true;
     assert.equal(await resumeReadyCampaign(() => db, productRunId), true);
     await executor.execute(productRunId);
     productRun = await workflows.detail(owner.id, productRunId);
     assert.equal(productRun.state.stage, "followup_draft_review", JSON.stringify(productRun));
     const productFollowUp = await drafts.detail(owner.id, productRun.state.draftIds[0]);
     assert.equal(productFollowUp.responseId, question.id);
-    assert.equal(productFollowUp.status, "pending_review");
+    assert.equal(productFollowUp.status, "held");
     assert.equal(productFollowUp.canSimulate, false);
     assert.equal(await db.opportunity.count({ where: { ownerId: owner.id, leadId: productLead.id } }), 0);
     assert.equal(companyCalls, 1); assert.equal(contactCalls, 1);
+    const callsBeforeHuman = draftCalls;
+    await drafts.saveManualReply(owner.id, productFollowUp.id, { body: "Our product provides inventory reorder reminders. I can help clarify the available features.", reason: "Confirmed the feature against the saved product brief." });
+    assert.equal(await resumeReadyCampaign(() => db, productRunId), false);
+    await drafts.review(owner.id, productFollowUp.id, "approved", "Reviewed the human-written follow-up.");
+    assert.equal(await resumeReadyCampaign(() => db, productRunId), true);
+    await executor.execute(productRunId);
+    productRun = await workflows.detail(owner.id, productRunId);
+    assert.equal(productRun.state.stage, "completed", JSON.stringify(productRun));
+    assert.equal(draftCalls, callsBeforeHuman);
   } finally {
     for(const id of [runId,reuseId,budgetId,legacyId,productRunId])await checkpoints.deleteThread(id);
     await checkpoints.end();

@@ -76,7 +76,7 @@
 
 | CI02 | Fixed slide 17 caption overflow on Linux fonts; reproduced the original failure, verified fallback-font layout and document validation pass. Next GitHub run pending manual push. |
 
-**Current:** Live functional demo, English report (20 pages), presentation (22 slides), startup and frontend-proxy checks complete. Independent reference labels, human draft ratings and browser visual acceptance remain pending.
+**Current:** Dataset re-evaluation and current agent/report refresh complete: English report (27 PDF pages), presentation (31 slides). Dataset, current controlled checks and historical live API evidence are separate. Human labels/ratings and final user review remain pending.
 
 | EX05/EX06 | Free 100-company discovery, up-to-10 contact lookup, saved company budgets and evidence-bounded agent choices added. 138 regular / 31 DB tests, frontend build and 26 render checks pass. Ten-contact migration applied to test and application databases; browser/live and current company-status source pending. Report/PPT unchanged by request. |
 
@@ -87,3 +87,11 @@
 | E05 | Report/PPT refreshed for current agents, budgets and visible RAG evidence. All 141 regular / 32 DB tests pass; 20 report pages and 22 slides validate/render with no detected slide overflow. Native Office/user review pending. |
 
 | RX01/BULK01/NAV01 | Clear product-reply follow-ups, Save all companies and overview/review navigation complete. Migration applied to both DBs; 143 regular / 32 DB tests, builds and 28 renders pass. Browser review pending; no live provider calls. |
+
+| RX02/RV01 | Exact follow-up preview, interrupted-draft retry, visible reload, inline fit review and per-product test replies added. Builds, 10 focused regular / 3 DB checks and 28 renders pass; browser review pending. |
+
+| RX03/R07 | Human handoff and seven samples complete; each separates ResponseAgent, retrieval and optional pricing-source tests. Builds, 11 focused regular tests, 3 DB checks, 14 mocked sample cases and 28 renders pass; browser review pending. |
+
+| E06 | Frozen dataset rerun unchanged; stepwise evidence, scores/verdicts and current agents documented separately from live APIs. All 145 regular / 32 DB tests and 28 renders pass; 27-page report and 31-slide PPT regenerated. User review pending. |
+
+| UI08 | Company-budget selection is independent of Hunter opt-in, with a clear inactive-research hint. Frontend checks pass; browser review pending. |
